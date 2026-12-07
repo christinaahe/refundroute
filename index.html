@@ -329,7 +329,7 @@
       <div class="pass-fields">
         <div><span class="k">Passenger</span>US resident</div>
         <div><span class="k">Shopping</span>Fashion &amp; bags</div>
-        <div><span class="k">Destinations</span>8 countries</div>
+        <div><span class="k" id="pass-dest-k">Destinations</span><span id="pass-dest-v">8 countries</span></div>
       </div>
     </div>
     <div class="stub" aria-hidden="true">
@@ -491,6 +491,9 @@ function paintDest(code3, city, country) {
 // Idle: cycle through every destination. With a comparison on screen: show its country, or how many.
 function showTrip(codes) {
   clearInterval(destTimer); destTimer = null;
+  const total = Object.keys(DESTS).length, n = codes?.length || 0;
+  $("pass-dest-k").textContent = n ? "Comparing" : "Destinations";
+  $("pass-dest-v").textContent = !n ? `${total} countries` : n === total ? `All ${total} countries` : `${n} of ${total} countries`;
   if (!codes || !codes.length) {
     const keys = Object.keys(DESTS);
     const tick = () => { const [c3, city, name] = DESTS[keys[destIndex++ % keys.length]]; paintDest(c3, city, name); };
