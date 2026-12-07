@@ -4,7 +4,7 @@
 
 You describe the purchase in a sentence. The agent finds the product, gets prices (yours, a verified catalog, or a live search of both countries' shops), asks when the variant, price, or US location is unclear, and proposes a comparison. **You review and approve it before anything is calculated.** A deterministic calculator then shows a cost range with each line marked as sourced, calculated, yours, or not calculated, plus a checklist for the shop, the airport, and US customs.
 
-**Live app:** _TBD (Cloud Run URL)_
+**Live app:** https://refundroute-727379569786.us-central1.run.app
 
 Scope: US residents buying in France and returning to the US. This is a planning aid, not tax, customs, or legal advice.
 

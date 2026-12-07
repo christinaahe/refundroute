@@ -76,8 +76,8 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 
 ## 5. Deployment and submission
 
-- [ ] GCP project and region for Cloud Run (confirm the course project you want to deploy to; check with `gcloud config get-value project`).
-- [ ] Vertex AI / Agent Platform API enabled on that project, and the Cloud Run service account can call Gemini.
-- [ ] Create the `pricesapi-key` secret in Secret Manager and grant the Cloud Run service account access (commands in README → Deploy). PricesAPI free credits: 3,000 at signup, about 2,950 left after testing (2026-12-06).
+- [x] GCP project and region: course project, us-central1 (2026-12-06).
+- [x] Vertex AI, Cloud Run, Cloud Build, Artifact Registry, Secret Manager enabled; runtime service account has Vertex AI User.
+- [x] `pricesapi-key` secret created and readable by the runtime service account. PricesAPI free credits: 3,000 at signup, about 2,950 left after testing (2026-12-06).
 - [ ] Both authors' IDs for `submission.json`.
-- [ ] Rehearse the three grader tasks on the deployed URL in a fresh browser.
+- [ ] Rehearse the three grader tasks on the deployed URL in a fresh browser (tasks 1 and 3 already pass via API).
