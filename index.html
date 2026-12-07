@@ -58,7 +58,7 @@
   .stub::before { top: -10px; } .stub::after { bottom: -10px; }
   .barcode { height: 34px; margin-top: auto; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px); opacity: .85; }
 
-  /* Header art: a globe with the NYC → Paris route, plus luggage stickers */
+  /* Header art: a globe with a route from New York to the destination sticker, which cycles through the countries */
   .hero { display: flex; align-items: center; gap: 24px; }
   .hero-text { flex: 1; min-width: 0; }
   .hero-art { position: relative; flex: none; width: 210px; height: 150px; }
@@ -68,6 +68,10 @@
   .sticker small { display: block; margin-top: 3px; font: 400 8px var(--mono); letter-spacing: .16em; opacity: .85; }
   .sticker.paris { right: 0; top: 0; width: 70px; height: 70px; border-radius: 50%; background: var(--accent); outline: 1.5px solid var(--ticket); outline-offset: -6px; transform: rotate(-12deg); }
   .sticker.nyc { left: 0; bottom: 4px; width: 96px; height: 48px; border-radius: 50%; background: var(--sun); outline: 1.5px solid var(--ticket); outline-offset: -5px; transform: rotate(8deg); }
+  .swap-dest { transition: opacity .3s; }
+  .sticker.paris { font-size: 10.5px; letter-spacing: .1em; }
+  .sticker.paris.long { font-size: 8.5px; letter-spacing: .06em; }
+  .swap-out { opacity: 0; }
   .sticker.voyage { right: 14px; bottom: 0; padding: 3px 10px; background: var(--leather); font-size: 10px; border-radius: 3px; transform: rotate(-4deg); }
 
   /* Itinerary: where you are in the three steps */
@@ -146,6 +150,7 @@
   form.ask textarea { flex: 1; resize: vertical; min-height: 48px; padding: 11px 14px; font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--line); border-radius: 12px; }
   textarea:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible, .examples a:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
   .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .row-actions.centered { justify-content: center; }
   .examples { margin-top: 18px; }
   .examples-head { font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .examples-head span { margin-left: 6px; font: 400 12px var(--sans); letter-spacing: 0; text-transform: none; }
@@ -190,8 +195,35 @@
   .needs-you .question { background: var(--ticket); border-color: var(--line); }
   .needs-you .question.unanswered { border-color: var(--sun); }
   .approve-hint { align-self: center; }
+  .req { margin-left: 2px; color: var(--bad); font-weight: 700; }
+  /* "Please fill this out" bubble, used by the chat box and the review card instead of the browser's own. */
+  .field-error { position: absolute; z-index: 50; max-width: 320px; padding: 8px 12px 8px 30px; font: 600 13px/1.35 var(--sans); letter-spacing: normal;
+                 text-transform: none; color: var(--ticket); background: var(--ink); border-radius: 8px; box-shadow: 0 6px 18px rgba(31, 39, 64, .25);
+                 pointer-events: none; animation: field-error-in .15s ease-out; }
+  .field-error::before { content: "!"; position: absolute; left: 9px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; font: 700 11px/15px var(--mono);
+                         text-align: center; color: var(--ticket); background: var(--bad); border-radius: 50%; }
+  .field-error::after { content: ""; position: absolute; left: 18px; top: -6px; border: 6px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+  @keyframes field-error-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .invalid-flash { outline: 2px solid var(--bad); outline-offset: 1px; }
+  label.field.missing input { border-color: var(--sun); background: var(--sun-soft); }
+  .question.confirm.missing { border-color: var(--sun); }
+  .confirm-note { display: block; margin-top: 6px; padding-left: 24px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+  .question.confirm .opts { margin-top: 0; }
+  .confirm-text { position: relative; top: 2px; font: 600 13.5px/1.4 var(--mono); letter-spacing: .02em; color: var(--accent-ink, var(--ink)); }
+  label.field.question.confirm .opts input[type="checkbox"] { width: 16px; height: 16px; }
+  .dest-row { margin: 10px 0; padding: 12px 14px; background: var(--tint); border: 1px solid var(--line); border-left: 4px solid var(--leather); border-radius: 10px; }
+  .dest-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .dest-name { font: 600 17px var(--display); }
+  .dest-name small { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--muted); }
+  button.small { padding: 4px 12px; font-size: 12px; }
+  #dest-add select { padding: 8px 10px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--tint); color: var(--ink); }
+  .rank-table th { text-align: left; font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 6px 4px; }
+  .rank-table td.rank { width: 34px; font: 600 20px var(--display); color: var(--accent); }
+  .rank-table tr.detail-row td { border-top: 0; padding-top: 0; }
+  .rank-table details summary { cursor: pointer; font-size: 13px; color: var(--sun); }
   .question .opts { display: flex; gap: 16px; margin-top: 6px; }
-  .question .opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .question .opts label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  label.field .opts input[type="radio"], label.field .opts input[type="checkbox"] { display: inline-block; flex: none; width: 15px; height: 15px; margin: 0; padding: 0; }
   input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
   .listing { margin-top: 4px; font: 12px/1.45 var(--sans); letter-spacing: normal; text-transform: none; color: var(--muted); }
 
@@ -269,9 +301,9 @@
           <div class="logo">RR</div>
           <svg class="wing r" viewBox="0 0 34 18"><path d="M33 9H8M33 5H12C8 5 4 4 1 2M33 13H14c-4 0-8 1-11 3"/></svg>
         </div>
-        <div><h1>RefundRoute</h1><div class="motto">New York · Paris · Tax-free shopping</div></div>
+        <div><h1>RefundRoute</h1><div class="motto">New York · 8 countries · Tax-free shopping</div></div>
       </div>
-      <p>Should you buy it in Paris or at home? Compare the real cost after the French VAT refund and US customs, with the official rules cited.</p>
+      <p>Should you buy it abroad or at home? Compare the real cost in eight countries, from Paris to Tokyo, after tax refunds and US customs, with the official rules cited. Check one trip, find the cheapest places for an item, or get suggestions.</p>
     </div>
     <div class="hero-art" aria-hidden="true">
       <svg class="globe ic" viewBox="0 0 120 120" style="stroke-width:1.4">
@@ -282,7 +314,7 @@
         <circle cx="30" cy="50" r="4" fill="var(--sun)" stroke="none"/><circle cx="88" cy="44" r="4" fill="var(--sun)" stroke="none"/>
       </svg>
       <div class="sticker nyc">New York<small>USA</small></div>
-      <div class="sticker paris">Paris<small>France</small></div>
+      <div class="sticker paris" id="dest-sticker"><span class="swap-dest"><span id="dest-city">Paris</span><small id="dest-country">France</small></span></div>
       <div class="sticker voyage">Bon voyage</div>
     </div>
   </div>
@@ -292,12 +324,12 @@
       <div class="route">
         <div class="city">USA<small>United States</small></div>
         <div class="path" aria-hidden="true"></div>
-        <div class="city">FRA<small>France</small></div>
+        <div class="city"><span id="pass-code" class="swap-dest">FRA</span><small id="pass-name" class="swap-dest">France</small></div>
       </div>
       <div class="pass-fields">
         <div><span class="k">Passenger</span>US resident</div>
         <div><span class="k">Shopping</span>Fashion &amp; bags</div>
-        <div><span class="k">Return</span>To the US</div>
+        <div><span class="k">Destinations</span>8 countries</div>
       </div>
     </div>
     <div class="stub" aria-hidden="true">
@@ -318,15 +350,15 @@
   <section class="card suitcase">
     <div class="lid">
       <span class="tag"><span class="num">1</span>Check in <small>what are you buying?</small></span>
-      <span class="route-mini">NYC ✈ PAR</span>
+      <span class="route-mini" id="route-mini">USA ✈ FRA</span>
     </div>
     <div class="inner">
     <div id="log" aria-live="polite"></div>
-    <form class="ask" id="ask">
-      <textarea id="input" placeholder="e.g. I live in NYC and I'm going to Paris. Is the LV Neverfull MM cheaper there? It's $2,200 here and €1,700 there." required></textarea>
+    <form class="ask" id="ask" novalidate>
+      <textarea id="input" placeholder="e.g. I live in NYC and I'm going to Tokyo. Is the LV Neverfull MM cheaper there? Or ask where it's cheapest to buy." required></textarea>
       <button id="send">Send</button>
     </form>
-    <div class="row-actions">
+    <div class="row-actions centered">
       <button class="secondary" id="manual" type="button">Fill in a comparison by hand</button>
       <button class="secondary" id="reset" type="button">New conversation</button>
     </div>
@@ -334,16 +366,22 @@
       <div class="examples-head">Try an example <span>click one to put it in the box, then edit or send</span></div>
       <div class="ex-grid">
         <a tabindex="0" data-ex="I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?">
-          <svg class="ic"><use href="#i-bag"/></svg><span><b>Compare a bag, start to finish</b><q>Is the Louis Vuitton Neverfull MM cheaper in Paris? I live in NYC.</q>
-          <small>You get a review card to check, then the real cost in each country.</small></span></a>
+          <svg class="ic"><use href="#i-bag"/></svg><span><b>Check one trip</b><q>Is the Louis Vuitton Neverfull MM cheaper in Paris? I live in NYC.</q>
+          <small>You get a review card to check, then the real cost there vs. at home.</small></span></a>
+        <a tabindex="0" data-ex="I live in NYC. Where are the top 5 places to buy the Louis Vuitton Neverfull MM?">
+          <svg class="ic"><use href="#i-globe"/></svg><span><b>Find the cheapest places</b><q>Where are the top 5 places to buy the Louis Vuitton Neverfull MM?</q>
+          <small>Checks all eight countries and ranks them by what you'd save. Live price searches can take a minute or two.</small></span></a>
+        <a tabindex="0" data-ex="I live in NYC and I'm going shopping abroad. Which handbags have the biggest savings?">
+          <svg class="ic"><use href="#i-plus"/></svg><span><b>Get suggestions</b><q>I'm going shopping abroad. Which handbags have the biggest savings?</q>
+          <small>The top 3 items from checked prices, each with its best country.</small></span></a>
         <a tabindex="0" data-ex="How much is the Chanel Classic Flap in Paris vs New York City?">
           <svg class="ic"><use href="#i-hanger"/></svg><span><b>An item that comes in sizes</b><q>How much is the Chanel Classic Flap in Paris vs New York?</q>
           <small>The agent asks which size before it compares anything.</small></span></a>
         <a tabindex="0" data-ex="Can I get the VAT back if I buy two things in different shops for €60 each?">
           <svg class="ic"><use href="#i-receipt"/></svg><span><b>Check a VAT refund rule</b><q>Can I get the VAT back on two €60 items from different shops?</q>
-          <small>Answered from the official French rules, with sources linked.</small></span></a>
-        <a tabindex="0" data-ex="How much duty will I pay bringing a $1,500 bag back from France?">
-          <svg class="ic"><use href="#i-stamp"/></svg><span><b>Estimate US customs</b><q>How much duty on a $1,500 bag brought back from France?</q>
+          <small>Answered from France's official rules, with sources linked.</small></span></a>
+        <a tabindex="0" data-ex="How much duty will I pay bringing a $1,500 bag back from Japan?">
+          <svg class="ic"><use href="#i-stamp"/></svg><span><b>Estimate US customs</b><q>How much duty on a $1,500 bag brought back from Japan?</q>
           <small>Explains the duty-free allowance and duty, citing US customs rules.</small></span></a>
       </div>
     </div>
@@ -358,16 +396,26 @@
     </div>
     <div class="inner">
     <h2>Review before calculating</h2>
-    <p class="note">Nothing is calculated until you approve. Tags show where each value came from: <span class="badge catalog">catalog</span><span class="badge user">you</span><span class="badge price_search">found online</span><span class="badge inferred">inferred</span><span class="badge">default</span>. Editing a field marks it as yours.</p>
+    <p class="note">Nothing is calculated until you approve. Tags show where each value came from: <span class="badge catalog">catalog</span><span class="badge user">you</span><span class="badge price_search">found online</span><span class="badge inferred">inferred</span><span class="badge">default</span>. Editing a field marks it as yours. Fields marked <span class="req">*</span> must be filled in before you can approve; everything else is optional.</p>
     <div class="needs-you" id="needs-you">
       <div class="needs-head"><span class="stamp">Your answers needed</span><span class="needs-count" id="needs-count"></span></div>
-      <p class="note">RefundRoute can't know these about you, so the agent never fills them in. Answer them yourself before calculating: they decide whether you qualify for the VAT refund.</p>
+      <p class="note">RefundRoute can't know these about you, so the agent never fills them in. Answer them yourself before calculating: each country's age and length-of-stay rules decide whether you qualify for its tax refund. Nothing is stored after this session.</p>
       <div class="grid" id="fields-questions"></div>
     </div>
     <div id="uncertainties"></div>
-    <h3><svg class="ic"><use href="#i-bag"/></svg>Item and prices</h3>
-    <p class="note">Got a quote from a sales associate? Type it in the price field and choose "Sales associate quote". Your price replaces any catalog price.</p>
-    <div class="grid" id="fields-item"></div>
+    <div class="comparison-only">
+      <h3><svg class="ic"><use href="#i-bag"/></svg>Item and US price</h3>
+      <p class="note">Got a quote from a sales associate? Type it in the price field and choose "Sales associate quote". Your price replaces any catalog price.</p>
+      <div class="grid" id="fields-item"></div>
+      <h3><svg class="ic"><use href="#i-globe"/></svg>Where to compare</h3>
+      <p class="note">One row per country, in its own currency with tax included. Approve once and every row is calculated; with several countries you get a ranking.</p>
+      <div id="dest-rows"></div>
+      <div class="row-actions" id="dest-add"></div>
+    </div>
+    <div class="suggest-only hidden">
+      <h3><svg class="ic"><use href="#i-bag"/></svg>Suggested items</h3>
+      <div id="suggest-items"></div>
+    </div>
     <h3><svg class="ic"><use href="#i-receipt"/></svg>US sales tax</h3>
     <div class="grid" id="fields-tax"></div>
     <h3><svg class="ic"><use href="#i-plus"/></svg>Optional</h3>
@@ -387,11 +435,75 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+
+// One on-theme "please fill this out" bubble under a field; it goes away when the field changes or after a few seconds.
+let fieldErrorTimer = null;
+function clearFieldError() {
+  document.querySelectorAll(".field-error").forEach(el => el.remove());
+  document.querySelectorAll(".invalid-flash").forEach(el => el.classList.remove("invalid-flash"));
+  clearTimeout(fieldErrorTimer);
+}
+function showFieldError(el, message, anchor = el) {
+  clearFieldError();
+  const r = anchor.getBoundingClientRect();
+  const bubble = document.createElement("div");
+  bubble.className = "field-error";
+  bubble.setAttribute("role", "alert");
+  bubble.textContent = message;
+  bubble.style.left = `${r.left + window.scrollX}px`;
+  bubble.style.top = `${r.bottom + window.scrollY + 8}px`;
+  document.body.appendChild(bubble);
+  anchor.classList.add("invalid-flash");
+  anchor.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.focus({ preventScroll: true });
+  const done = () => clearFieldError();
+  anchor.addEventListener("input", done, { once: true });
+  anchor.addEventListener("change", done, { once: true });
+  fieldErrorTimer = setTimeout(done, 4000);
+}
 let sessionId = null;
 let proposal = null;
-let config = { required_answers: {}, fx: null, tax_locations: [] };
+let config = { required_answers: {}, fx: {}, countries: {}, tax_locations: [] };
 
 fetch("/api/config").then(r => r.json()).then(c => { config = c; });
+
+// ---------- destination (header sticker, boarding pass, suitcase tag) ----------
+
+// Display only: three-letter codes and a shopping city per supported country.
+const DESTS = {
+  fr: ["FRA", "Paris", "France"], it: ["ITA", "Milan", "Italy"], es: ["ESP", "Madrid", "Spain"], nl: ["NLD", "Amsterdam", "Netherlands"],
+  jp: ["JPN", "Tokyo", "Japan"], gb: ["GBR", "London", "United Kingdom"], kr: ["KOR", "Seoul", "South Korea"], ch: ["CHE", "Zurich", "Switzerland"],
+};
+const iso3 = (code) => DESTS[code]?.[0] || String(code).toUpperCase();
+let destTimer = null, destIndex = 0;
+
+function paintDest(code3, city, country) {
+  const els = document.querySelectorAll(".swap-dest");
+  els.forEach(el => el.classList.add("swap-out"));
+  setTimeout(() => {
+    $("dest-city").textContent = city; $("dest-country").textContent = country;
+    $("dest-sticker").classList.toggle("long", city.length > 6);
+    $("pass-code").textContent = code3; $("pass-name").textContent = country;
+    $("route-mini").textContent = `USA ✈ ${code3}`;
+    els.forEach(el => el.classList.remove("swap-out"));
+  }, 300);
+}
+// Idle: cycle through every destination. With a comparison on screen: show its country, or how many.
+function showTrip(codes) {
+  clearInterval(destTimer); destTimer = null;
+  if (!codes || !codes.length) {
+    const keys = Object.keys(DESTS);
+    const tick = () => { const [c3, city, name] = DESTS[keys[destIndex++ % keys.length]]; paintDest(c3, city, name); };
+    tick();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) destTimer = setInterval(tick, 2800);
+  } else if (codes.length === 1) {
+    const [c3, city, name] = DESTS[codes[0]] || [iso3(codes[0]), codes[0].toUpperCase(), codes[0].toUpperCase()];
+    paintDest(c3, city, name);
+  } else {
+    paintDest("ANY", `${codes.length} places`, `${codes.length} countries`);
+  }
+}
+showTrip(null);
 
 // ---------- itinerary ----------
 
@@ -452,7 +564,7 @@ async function send(text) {
     const data = await r.json();
     sessionId = data.session_id;
     addMessage("bot", data.text, { citations: data.citations, toolCalls: data.tool_calls, error: data.type === "error" });
-    if (data.type === "proposal") showReview(data.proposal);
+    if (data.type === "proposal") showReview(data.proposal, data.proposal_kind);
   } catch (e) {
     addMessage("bot", "Could not reach the server: " + e.message, { error: true });
   } finally {
@@ -465,7 +577,7 @@ async function send(text) {
 $("ask").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = $("input").value.trim();
-  if (!text) return;
+  if (!text) { showFieldError($("input"), "Please type a question first."); return; }
   $("input").value = "";
   send(text);
 });
@@ -481,25 +593,27 @@ $("reset").addEventListener("click", async () => {
   if (sessionId) await fetch(`/api/clear?session_id=${encodeURIComponent(sessionId)}`, { method: "POST" });
   sessionId = null; proposal = null;
   $("log").innerHTML = ""; $("review").classList.add("hidden"); $("result").classList.add("hidden");
+  showTrip(null);
   setStarted(false);
 });
 $("manual").addEventListener("click", () => showReview({
-  product_name: "", us_price_usd: "", fr_price_eur: "", us_tax_mode: "location", us_tax_location: "",
-  other_purchases_usd: "0", shop_offers_tax_free: "unknown", provenance: {}, uncertainties: [],
-}));
+  product_name: "", us_price_usd: "", us_tax_mode: "location", us_tax_location: "", other_purchases_usd: "0",
+  destinations: [{ country: "fr", price_local: "", shop_offers_tax_free: "unknown", price_provenance: "user" }],
+  provenance: {}, uncertainties: [],
+}, "comparison"));
 
 // ---------- review card ----------
 
 const PRICE_BASIS_OPTIONS = [["", "Not specified"], ["sales_associate_quote", "Sales associate quote"], ["brand_website", "Brand website"], ["price_search", "Online price search"], ["catalog", "RefundRoute catalog"], ["other", "Other"]];
 const PROV_LABEL = { user: "you", price_search: "found online" };
+const TAX_FREE_OPTIONS = [["unknown", "I don't know"], ["yes", "Yes"], ["no", "No"]];
+let proposalKind = "comparison";
 
 const FIELDS = {
   item: [
     ["product_name", "Product (exact variant)", "text"],
     ["us_price_usd", "US list price (USD)", "number"],
     ["us_price_basis", "Where's the US price from?", "select", PRICE_BASIS_OPTIONS],
-    ["fr_price_eur", "France list price (EUR, VAT included)", "number"],
-    ["fr_price_basis", "Where's the France price from?", "select", PRICE_BASIS_OPTIONS],
   ],
   tax: [
     ["item_category", "Item type", "select", [["other", "Bag, accessory, jewelry, other"], ["clothing_footwear", "Clothing or footwear"]]],
@@ -508,127 +622,301 @@ const FIELDS = {
     ["us_tax_rate_percent", "Sales tax rate (%)", "number"],
   ],
   questions: [
-    ["age_16_or_over", "Are you 16 or older?", "yesno"],
-    ["stay_under_6_months", "Is your stay in France under 6 months?", "yesno"],
-    ["shop_offers_tax_free", "Does the shop offer tax-free (détaxe) sales?", "select", [["unknown", "I don't know"], ["yes", "Yes"], ["no", "No"]]],
+    ["stay_days", "How many days will you stay abroad?", "number"],
   ],
   optional: [
-    ["same_store_total_eur", "Total in that shop the same day, incl. this item (EUR)", "number"],
     ["other_purchases_usd", "Other goods you'll bring home (USD)", "number"],
-    ["quoted_refund_eur", "Refund the shop quoted (EUR)", "number"],
-    ["usd_per_eur", "Your own EUR→USD rate", "number"],
+    ["duty_rate_percent", "US duty rate for this item (%), if you know it", "number"],
   ],
 };
+const DEST_FIELDS = [
+  ["price_local", "Price ({cur}, tax included)", "number"],
+  ["price_basis", "Where's this price from?", "select", PRICE_BASIS_OPTIONS],
+  ["shop_offers_tax_free", "Shop offers tax-free sales?", "select", TAX_FREE_OPTIONS],
+  ["same_store_total_local", "Total in that shop, incl. this item ({cur})", "number"],
+  ["quoted_refund_local", "Refund the shop quoted ({cur})", "number"],
+  ["usd_per_unit", "Your own rate (USD per 1 {cur})", "number"],
+];
+const countryName = (code) => (config.countries?.[code]?.name) || code.toUpperCase();
+const countryCur = (code) => (config.countries?.[code]?.currency) || "";
 
-function showReview(p) {
+function showReview(p, kind = "comparison") {
+  proposalKind = kind || "comparison";
   proposal = { ...p, provenance: { ...(p.provenance || {}) } };
+  if (proposalKind === "comparison") proposal.destinations = (p.destinations || []).map(d => ({ ...d, listing_confirmed: null }));
+  proposal.us_listing_confirmed = null;
   $("result").classList.add("hidden");
   $("review-errors").innerHTML = "";
   const u = proposal.uncertainties || [];
   $("uncertainties").innerHTML = u.length ? `<p class="note"><strong>Double-check:</strong> ${u.map(escapeHtml).join("; ")}</p>` : "";
+  const isSuggest = proposalKind === "suggestions";
+  document.querySelectorAll(".comparison-only").forEach(el => el.classList.toggle("hidden", isSuggest));
+  document.querySelectorAll(".suggest-only").forEach(el => el.classList.toggle("hidden", !isSuggest));
+  proposal.age_at_least = { ...(p.age_at_least || {}) };
   for (const [group, fields] of Object.entries(FIELDS)) {
     const box = $(`fields-${group}`);
     box.innerHTML = "";
-    fields.forEach(f => box.appendChild(renderField(...f)));
+    if (group === "item" && isSuggest) continue;
+    if (group === "questions") continue;
+    fields.forEach(f => box.appendChild(renderField(proposal, "", ...f)));
   }
-  const fx = config.fx ? `Leave blank to use the latest ECB rate (now 1 EUR = ${config.fx.usd_per_eur} USD, ${config.fx.as_of}${config.fx.live ? "" : ", stored rate"}).` : "No checked rate on file: enter one.";
-  $("fields-optional").insertAdjacentHTML("beforeend", `<p class="note">${escapeHtml(fx)}</p>`);
-  for (const side of ["us", "fr"]) {
-    const listing = proposal[`${side}_price_listing`];
-    const field = document.querySelector(`[data-field="${side === "us" ? "us_price_usd" : "fr_price_eur"}"]`);
-    if (listing && field) {
-      const store = listing.kind === "official" ? "brand's own store" : "retailer";
-      field.insertAdjacentHTML("beforeend", `<div class="listing" data-listing="${side}">Found online: ${escapeHtml(listing.seller || "")} (${store}${listing.found_at ? ", " + escapeHtml(listing.found_at) : ""}) · <a href="${escapeAttr(listing.url)}" target="_blank" rel="noopener">check the listing</a><br>${escapeHtml(listing.title || "")}</div>`);
-    }
-  }
-  proposal.listings_confirmed = null;
-  if (proposal.us_price_listing || proposal.fr_price_listing) {
-    $("fields-item").insertAdjacentHTML("beforeend", `<label class="field question" data-field="listings_confirmed" style="grid-column: 1 / -1">
-      Prices found online can be a different model, size, or colour, especially across two countries.
-      <span class="opts"><label><input type="checkbox" id="listings-confirmed"> I opened the listing links and they are the same item I want</label></span></label>`);
-    $("listings-confirmed").addEventListener("change", (e) => { proposal.listings_confirmed = e.target.checked; });
-  }
+  if (isSuggest) renderSuggestItems(); else { renderUsListing(); renderDestinations(); }
+  renderQuestions();
+  showTrip(isSuggest ? Object.keys(DESTS) : proposal.destinations.map(d => d.country));
   syncTaxFields();
+  syncDutyField(isSuggest);
   updateNeedsYou();
   $("review").classList.remove("hidden");
   $("review").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function renderField(name, label, type, options) {
-  const value = proposal[name];
-  const prov = proposal.provenance[name] || (value === null || value === undefined || value === "" ? null : "default");
-  const badge = prov ? `<span class="badge ${prov}" data-badge="${name}">${PROV_LABEL[prov] || prov}</span>` : `<span class="badge hidden" data-badge="${name}"></span>`;
+function listingHtml(listing, scope) {
+  const store = listing.kind === "official" ? "brand's own store" : "retailer";
+  return `<div class="listing" data-listing="${scope}">Found online: ${escapeHtml(listing.seller || "")} (${store}${listing.found_at ? ", " + escapeHtml(listing.found_at) : ""}) · <a href="${escapeAttr(listing.url)}" target="_blank" rel="noopener">check the listing</a><br>${escapeHtml(listing.title || "")}</div>`;
+}
+
+function confirmHtml(id, where) {
+  return `<label class="field question confirm" style="grid-column: 1 / -1">
+    <span class="opts"><label><input type="checkbox" id="${id}" required><span class="confirm-text">I opened the ${where} listing and it is the same item I want<span class="req">*</span></span></label></span>
+    <span class="confirm-note">Prices found online can be a different model, size, or colour, especially across countries.</span></label>`;
+}
+
+function renderUsListing() {
+  const listing = proposal.us_price_listing;
+  const field = document.querySelector('[data-field="us_price_usd"]');
+  if (!listing || !field) return;
+  field.insertAdjacentHTML("beforeend", listingHtml(listing, "us"));
+  $("fields-item").insertAdjacentHTML("beforeend", confirmHtml("us-confirm", "US"));
+  $("us-confirm").addEventListener("change", (e) => { proposal.us_listing_confirmed = e.target.checked; updateNeedsYou(); });
+}
+
+function renderDestinations() {
+  const box = $("dest-rows");
+  box.innerHTML = "";
+  proposal.destinations.forEach((d, i) => {
+    const row = document.createElement("div");
+    row.className = "dest-row";
+    const cur = countryCur(d.country);
+    row.innerHTML = `<div class="dest-head"><span class="dest-name">${escapeHtml(countryName(d.country))} <small>${escapeHtml(cur)}</small></span>
+      <button type="button" class="secondary small" data-remove="${i}" ${proposal.destinations.length === 1 ? "disabled" : ""}>Remove</button></div>`;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    DEST_FIELDS.forEach(([name, label, type, options]) => {
+      const wrap = renderField(d, `d${i}.`, name, label.replaceAll("{cur}", cur), type, options);
+      if (name === "price_local") {
+        const prov = d.price_provenance || (d.price_local ? "default" : null);
+        const b = wrap.querySelector(".badge");
+        if (b && prov) { b.className = `badge ${prov}`; b.textContent = PROV_LABEL[prov] || prov; }
+      }
+      grid.appendChild(wrap);
+    });
+    row.appendChild(grid);
+    if (d.price_listing) {
+      grid.querySelector(`[data-field="d${i}.price_local"]`).insertAdjacentHTML("beforeend", listingHtml(d.price_listing, `d${i}`));
+      grid.insertAdjacentHTML("beforeend", confirmHtml(`d${i}-confirm`, countryName(d.country)));
+      grid.querySelector(`#d${i}-confirm`).addEventListener("change", (e) => { d.listing_confirmed = e.target.checked; updateNeedsYou(); });
+    }
+    box.appendChild(row);
+  });
+  box.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
+    proposal.destinations.splice(Number(b.dataset.remove), 1);
+    renderDestinations(); renderQuestions(); showTrip(proposal.destinations.map(d => d.country));
+  }));
+  const used = new Set(proposal.destinations.map(d => d.country));
+  const free = Object.keys(config.countries || {}).filter(c => !used.has(c));
+  $("dest-add").innerHTML = free.length ? `<select id="dest-add-select">${free.map(c => `<option value="${c}">${escapeHtml(countryName(c))}</option>`).join("")}</select>
+    <button type="button" class="secondary" id="dest-add-btn">Add a country</button>` : "";
+  $("dest-add-btn")?.addEventListener("click", () => {
+    proposal.destinations.push({ country: $("dest-add-select").value, price_local: "", shop_offers_tax_free: "unknown", price_provenance: "user" });
+    renderDestinations(); renderQuestions(); showTrip(proposal.destinations.map(d => d.country));
+  });
+}
+
+function renderSuggestItems() {
+  const items = proposal.items || proposal.product_ids.map(id => ({ id, name: id, markets: [] }));
+  $("suggest-items").innerHTML = `<p class="note">Category: <strong>${escapeHtml((proposal.category || "").replaceAll("_", " "))}</strong>. Prices come only from RefundRoute's checked catalog (official brand pages); you can remove items but not edit prices.</p>
+    <ul class="compact">${items.map((it, i) => `<li><label><input type="checkbox" data-item="${escapeAttr(it.id)}" checked> ${escapeHtml(it.name)}</label>
+      ${it.markets?.length ? `<span class="note">: checked prices for ${it.markets.map(m => m === "us" ? "US" : escapeHtml(countryName(m))).join(", ")}</span>` : ""}</li>`).join("")}</ul>`;
+  $("suggest-items").querySelectorAll("[data-item]").forEach(cb => cb.addEventListener("change", () => {
+    const ids = [...$("suggest-items").querySelectorAll("[data-item]:checked")].map(x => x.dataset.item);
+    proposal.product_ids = ids;
+    updateNeedsYou();
+  }));
+}
+
+// Fields the server needs before it will calculate (schemas.py). The tax location and rate are each
+// required only in their own US sales tax mode, and only that one is shown.
+const labelHtml = (label) => typeof label === "object" ? `${escapeHtml(label.text)}<span class="req">*</span>` : escapeHtml(label);
+const REQUIRED_FIELDS = new Set(["product_name", "us_price_usd", "us_tax_location", "us_tax_rate_percent", "price_local", "stay_days"]);
+function renderField(target, scope, name, label, type, options) {
+  const value = target[name];
+  if (REQUIRED_FIELDS.has(name)) label = { text: label, required: true };
+  const prov = scope ? null : (proposal.provenance[name] || (value === null || value === undefined || value === "" ? null : "default"));
+  const badge = prov ? `<span class="badge ${prov}" data-badge="${scope}${name}">${PROV_LABEL[prov] || prov}</span>` : `<span class="badge hidden" data-badge="${scope}${name}"></span>`;
   const wrap = document.createElement("label");
   wrap.className = "field";
-  wrap.dataset.field = name;
-  if (type === "yesno") {
-    wrap.className = "field question";
-    wrap.innerHTML = `${escapeHtml(label)} ${badge}<span class="opts">
-      <label><input type="radio" name="${name}" value="true" ${value === true ? "checked" : ""}> Yes</label>
-      <label><input type="radio" name="${name}" value="false" ${value === false ? "checked" : ""}> No</label></span>`;
-    wrap.querySelectorAll("input").forEach(i => i.addEventListener("change", () => { setField(name, i.value === "true"); updateNeedsYou(); }));
-    return wrap;
-  }
+  wrap.dataset.field = scope + name;
   if (type === "select") {
-    wrap.innerHTML = `${escapeHtml(label)} ${badge}<select>${options.map(([v, t]) => `<option value="${v}" ${v === value ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}</select>`;
-    wrap.querySelector("select").addEventListener("change", (e) => { setField(name, e.target.value); syncTaxFields(); });
+    wrap.innerHTML = `${labelHtml(label)} ${badge}<select>${options.map(([v, t]) => `<option value="${v}" ${v === (value ?? "") ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}</select>`;
+    wrap.querySelector("select").addEventListener("change", (e) => { setField(target, scope, name, e.target.value); syncTaxFields(); updateNeedsYou(); });
     return wrap;
   }
-  wrap.innerHTML = `${escapeHtml(label)} ${badge}<input type="${type}" ${type === "number" ? 'step="any" min="0"' : ""} value="${escapeAttr(value ?? "")}">`;
-  wrap.querySelector("input").addEventListener("input", (e) => setField(name, e.target.value));
+  const extra = type === "number" ? (["stay_days"].includes(name) ? 'step="1" min="0"' : 'step="any" min="0"') : "";
+  wrap.innerHTML = `${labelHtml(label)} ${badge}<input type="${type}" ${extra} ${typeof label === "object" ? "required" : ""} value="${escapeAttr(value ?? "")}">`;
+  wrap.querySelector("input").addEventListener("input", (e) => { setField(target, scope, name, e.target.value); updateNeedsYou(); });
   return wrap;
 }
 
-// The yes/no eligibility questions must be answered by the user before Approve is enabled
-// (the server re-checks them in approval.py).
-function updateNeedsYou() {
-  const keys = FIELDS.questions.filter(f => f[2] === "yesno").map(f => f[0]);
-  const answered = keys.filter(k => proposal && typeof proposal[k] === "boolean").length;
-  const done = answered === keys.length;
-  keys.forEach(k => document.querySelector(`[data-field="${k}"]`)?.classList.toggle("unanswered", !(proposal && typeof proposal[k] === "boolean")));
-  $("needs-count").textContent = `${answered} of ${keys.length} answered`;
-  $("needs-you").classList.toggle("done", done);
-  $("approve").disabled = !done;
-  $("approve-hint").textContent = done ? "" : "Answer the questions at the top first.";
+// Age: one yes/no question per minimum age of the countries on the card ("Are you 16 or older?"),
+// so it follows the destination(s). Suggestions can land in any country, so they ask for all known ages.
+function ageThresholds() {
+  const codes = proposalKind === "suggestions" ? Object.keys(config.countries || {}) : (proposal.destinations || []).map(d => d.country);
+  return [...new Set(codes.map(c => config.countries?.[c]?.min_age).filter(a => a != null))].sort((a, b) => a - b);
+}
+function renderQuestions() {
+  const box = $("fields-questions");
+  box.innerHTML = "";
+  for (const age of ageThresholds()) {
+    const key = String(age);
+    const value = proposal.age_at_least[key];
+    const wrap = document.createElement("label");
+    wrap.className = "field question";
+    wrap.dataset.field = `age_${key}`;
+    wrap.innerHTML = `${escapeHtml(`Are you ${age} or older?`)}<span class="req">*</span> <span class="opts">
+      <label><input type="radio" name="age_${key}" value="true" required ${value === true ? "checked" : ""}> Yes</label>
+      <label><input type="radio" name="age_${key}" value="false" ${value === false ? "checked" : ""}> No</label></span>`;
+    wrap.querySelectorAll("input").forEach(i => i.addEventListener("change", () => { proposal.age_at_least[key] = i.value === "true"; updateNeedsYou(); }));
+    box.appendChild(wrap);
+  }
+  FIELDS.questions.forEach(f => box.appendChild(renderField(proposal, "", ...f)));
+  updateNeedsYou();
 }
 
-function setField(name, value) {
-  proposal[name] = value;
-  // A price the user changes is theirs now, not the catalog's.
-  const basisField = { us_price_usd: "us_price_basis", fr_price_eur: "fr_price_basis" }[name];
-  if (basisField && ["catalog", "price_search"].includes(proposal[basisField])) {
-    const side = basisField.slice(0, 2);
-    proposal[basisField] = null;
-    proposal[`${side}_price_url`] = null;
-    proposal[`${side}_price_listing`] = null;
-    const sel = document.querySelector(`[data-field="${basisField}"] select`);
-    if (sel) sel.value = "";
-    document.querySelector(`[data-listing="${side}"]`)?.remove();
+// The eligibility questions must be answered by the user before Approve is enabled
+// (the server re-checks them in approval.py).
+function answered(k) {
+  if (!proposal) return false;
+  if (k.startsWith("age_")) return typeof proposal.age_at_least?.[k.slice(4)] === "boolean";
+  return proposal[k] !== null && proposal[k] !== undefined && String(proposal[k]).trim() !== "";
+}
+const isBlank = (v) => v === null || v === undefined || String(v).trim() === "";
+// Required fields outside the questions box that are still empty: [data-field selector key, what to call it].
+function missingFields() {
+  const out = [];
+  if (proposalKind === "suggestions") {
+    if (!(proposal.product_ids || []).length) out.push([null, "at least one suggested item"]);
+  } else {
+    if (isBlank(proposal.product_name)) out.push(["product_name", "the product"]);
+    if (isBlank(proposal.us_price_usd)) out.push(["us_price_usd", "the US price"]);
+    if (proposal.us_price_listing && proposal.us_listing_confirmed !== true) out.push(["us-confirm", "the tick confirming the US listing"]);
+    (proposal.destinations || []).forEach((d, i) => {
+      if (isBlank(d.price_local)) out.push([`d${i}.price_local`, `the price in ${countryName(d.country)}`]);
+      if (d.price_listing && d.listing_confirmed !== true) out.push([`d${i}-confirm`, `the tick confirming the ${countryName(d.country)} listing`]);
+    });
   }
-  proposal.provenance[name] = "user";
-  const b = document.querySelector(`[data-badge="${name}"]`);
+  if (proposal.us_tax_mode === "location" && isBlank(proposal.us_tax_location)) out.push(["us_tax_location", "the US purchase location (under US sales tax)"]);
+  if (proposal.us_tax_mode === "rate" && isBlank(proposal.us_tax_rate_percent)) out.push(["us_tax_rate_percent", "the sales tax rate (under US sales tax)"]);
+  return out;
+}
+function updateNeedsYou() {
+  if (!proposal) return;
+  const keys = [...ageThresholds().map(a => `age_${a}`), ...FIELDS.questions.map(f => f[0])];
+  const count = keys.filter(answered).length;
+  const questionsDone = count === keys.length;
+  keys.forEach(k => document.querySelector(`[data-field="${k}"]`)?.classList.toggle("unanswered", !answered(k)));
+  $("needs-count").textContent = `${count} of ${keys.length} answered`;
+  $("needs-you").classList.toggle("done", questionsDone);
+  const missing = missingFields();
+  document.querySelectorAll("#review .missing").forEach(el => el.classList.remove("missing"));
+  for (const [key] of missing) {
+    if (!key) continue;
+    const el = key.endsWith("-confirm") ? document.getElementById(key)?.closest(".question") : document.querySelector(`[data-field="${key}"]`);
+    el?.classList.add("missing");
+  }
+  const todo = [...(questionsDone ? [] : ["the questions at the top"]), ...missing.map(m => m[1])];
+  $("approve").disabled = false;
+  $("approve-hint").textContent = todo.length ? `Still needed: ${todo.join("; ")}.` : "";
+}
+
+function setField(target, scope, name, value) {
+  target[name] = value;
+  // A price the user changes is theirs now, not the catalog's or a listing's.
+  const isUs = !scope && name === "us_price_usd";
+  const isDest = scope && name === "price_local";
+  if (isUs && ["catalog", "price_search"].includes(target.us_price_basis)) {
+    target.us_price_basis = null; target.us_price_url = null; target.us_price_listing = null;
+    const sel = document.querySelector('[data-field="us_price_basis"] select'); if (sel) sel.value = "";
+    document.querySelector('[data-listing="us"]')?.remove();
+    $("us-confirm")?.closest(".question").remove();
+  }
+  if (isDest) {
+    if (["catalog", "price_search"].includes(target.price_basis)) {
+      target.price_basis = null; target.price_url = null; target.price_listing = null;
+      const sel = document.querySelector(`[data-field="${scope}price_basis"] select`); if (sel) sel.value = "";
+      document.querySelector(`[data-listing="${scope.slice(0, -1)}"]`)?.remove();
+      document.getElementById(`${scope.slice(0, -1)}-confirm`)?.closest(".question").remove();
+    }
+    target.price_provenance = "user";
+  }
+  if (!scope) proposal.provenance[name] = "user";
+  const b = document.querySelector(`[data-badge="${scope}${name}"]`) || (isDest ? document.querySelector(`[data-badge="${scope}price_local"]`) : null);
   if (b) { b.className = "badge user"; b.textContent = "you"; }
 }
 
 function syncTaxFields() {
   const mode = proposal.us_tax_mode;
-  document.querySelector('[data-field="us_tax_location"]').classList.toggle("hidden", mode !== "location");
-  document.querySelector('[data-field="us_tax_rate_percent"]').classList.toggle("hidden", mode !== "rate");
+  document.querySelector('[data-field="us_tax_location"]')?.classList.toggle("hidden", mode !== "location");
+  document.querySelector('[data-field="us_tax_rate_percent"]')?.classList.toggle("hidden", mode !== "rate");
 }
 
-function payload() {
-  // Blank optional numbers mean "not given".
-  const out = { ...proposal };
-  for (const k of ["us_tax_rate_percent", "same_store_total_eur", "quoted_refund_eur", "usd_per_eur", "us_tax_location", "product_id", "us_price_basis", "fr_price_basis", "us_price_url", "fr_price_url"]) {
-    if (out[k] === "" || out[k] === undefined) out[k] = null;
+// Above the flat-rate band, US duty depends on the item's tariff (HTS) code, which RefundRoute doesn't classify.
+// The user may enter the rate; one rate can't fit several suggested items, so the field is hidden there.
+function syncDutyField(isSuggest) {
+  const f = document.querySelector('[data-field="duty_rate_percent"]');
+  if (!f) return;
+  f.classList.toggle("hidden", isSuggest);
+  if (!f.querySelector(".note")) {
+    const n = document.createElement("div");
+    n.className = "note";
+    n.innerHTML = 'Only matters above $1,800 of goods: that part is dutied at the item\'s own rate in the <a href="https://hts.usitc.gov/" target="_blank" rel="noopener">US tariff schedule</a>. Leave blank to see the saving before that duty.';
+    f.appendChild(n);
   }
+}
+
+const blankToNull = (v) => (v === "" || v === undefined ? null : v);
+function payload() {
+  const out = { ...proposal };
+  for (const k of ["us_tax_rate_percent", "us_tax_location", "product_id", "us_price_basis", "us_price_url", "stay_days", "duty_rate_percent"]) out[k] = blankToNull(out[k]);
+  if (proposalKind === "suggestions") out.duty_rate_percent = null;
+  const ages = new Set(ageThresholds().map(String));
+  out.age_at_least = Object.fromEntries(Object.entries(proposal.age_at_least || {}).filter(([a]) => ages.has(a)));
   if (out.other_purchases_usd === "" || out.other_purchases_usd == null) out.other_purchases_usd = "0";
   if (out.us_tax_mode !== "location") out.us_tax_location = null;
   if (out.us_tax_mode !== "rate") out.us_tax_rate_percent = null;
+  if (out.destinations) {
+    out.destinations = out.destinations.map(d => {
+      const c = { ...d };
+      for (const k of ["price_basis", "price_url", "same_store_total_local", "quoted_refund_local", "usd_per_unit"]) c[k] = blankToNull(c[k]);
+      return c;
+    });
+  }
+  delete out.items;
   return out;
 }
 
+// Like the chat box: clicking Approve with something missing shows the browser's own
+// "Please fill out this field." bubble on the first empty required field, top to bottom.
+function firstInvalid() {
+  return [...document.querySelectorAll("#review input[required]")].find(i => i.offsetParent !== null && !i.checkValidity());
+}
 $("approve").addEventListener("click", async () => {
+  const bad = firstInvalid();
+  if (bad) {
+    if (bad.type === "radio") showFieldError(bad, "Please choose Yes or No.", bad.closest(".question"));
+    else if (bad.type === "checkbox") showFieldError(bad, "Please tick this box to confirm it's the same item.", bad.closest(".question"));
+    else showFieldError(bad, bad.validity.badInput ? "Please enter a plain number." : "Please fill out this field.");
+    return;
+  }
   $("approve").disabled = true;
   $("review-errors").innerHTML = "";
   try {
@@ -642,12 +930,16 @@ $("approve").addEventListener("click", async () => {
       $("review-errors").scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
     }
-    showResult(data.result);
+    showResult(data.kind, data.result);
+  } catch (err) {
+    // Server down or unreachable: say so instead of silently doing nothing.
+    $("review-errors").innerHTML = `<p><strong>Couldn't reach RefundRoute.</strong> The server may have stopped or restarted. Check that it's running, then press Approve again; your answers are still here.</p>`;
+    $("review-errors").scrollIntoView({ behavior: "smooth", block: "nearest" });
   } finally {
     updateNeedsYou();
   }
 });
-$("discard").addEventListener("click", () => { proposal = null; $("review").classList.add("hidden"); });
+$("discard").addEventListener("click", () => { proposal = null; $("review").classList.add("hidden"); showTrip(null); });
 
 // ---------- result ----------
 
@@ -658,7 +950,9 @@ function amount(low, high) {
   if (high === null) return `${fmt(low)} or more`;
   return Number(low) === Number(high) ? fmt(low) : `${fmt(low)} to ${fmt(high)}`;
 }
+const pctText = (lo, hi) => lo === null || lo === undefined ? "" : (hi !== null && hi !== undefined && Number(hi) !== Number(lo) ? `${lo}%–${hi}%` : `${lo}%`);
 const KIND = { calculated: "calculated", sourced: "sourced", user: "you", assumption: "assumption", not_calculated: "not calculated", found_online: "found online" };
+const list = (title, items) => items.length ? `<h3>${title}</h3><ul class="compact">${items.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : "";
 
 function lineRows(lines) {
   return lines.map(l => `<tr><td>${escapeHtml(l.label)} <span class="badge ${l.kind}">${KIND[l.kind]}</span>
@@ -666,36 +960,76 @@ function lineRows(lines) {
     <td class="amt">${amount(l.low, l.high)}</td></tr>`).join("");
 }
 
-function showResult(r) {
-  const el = $("result");
-  el.innerHTML = `
-    <div class="pass-band"><span>3 · Boarding pass · USA ✈ FRA</span><span>${new Date().toISOString().slice(0, 10)}</span></div>
-    <div class="body">
-    <span class="stamp big">Planning estimate</span>
-    <h2>${escapeHtml(r.product_name)}</h2>
-    <p class="headline"><svg class="ic"><use href="#i-bag"/></svg><span>${escapeHtml(r.headline)}</span></p>
+function breakdown(r) {
+  return `
     <div class="grid">
       <div><h3><svg class="ic"><use href="#i-suitcase"/></svg>Buying in the US</h3><table>${lineRows(r.us_lines)}
         <tr class="total"><td>Total</td><td class="amt">${fmt(r.us_total_usd)}</td></tr></table></div>
-      <div><h3><svg class="ic"><use href="#i-globe"/></svg>Buying in France</h3><table>${lineRows(r.fr_lines)}
-        <tr class="total"><td>Estimated net cost</td><td class="amt">${amount(r.fr_net_low_usd, r.fr_net_high_usd)}</td></tr></table></div>
+      <div><h3><svg class="ic"><use href="#i-globe"/></svg>Buying in ${escapeHtml(r.country_name)}</h3><table>${lineRows(r.dest_lines)}
+        <tr class="total"><td>Estimated net cost</td><td class="amt">${amount(r.dest_net_low_usd, r.dest_net_high_usd)}</td></tr></table></div>
     </div>
-    ${r.not_included.length ? `<h3>Not included</h3><ul class="compact">${r.not_included.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
-    <h3>Assumptions</h3><ul class="compact">${r.assumptions.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
-    <h3>Checklist</h3><ul class="compact">${r.checklist.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
-    <h3>Sources</h3><ul class="compact">${r.citations.map(c => `<li><a href="${escapeAttr(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a> (checked ${escapeHtml(c.checked)})</li>`).join("")}</ul>
+    ${list("Not included", r.not_included)}
+    ${list("Assumptions", r.assumptions)}
+    ${list("Checklist", r.checklist)}
+    <h3>Sources</h3><ul class="compact">${r.citations.map(c => `<li><a href="${escapeAttr(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a> (checked ${escapeHtml(c.checked)})</li>`).join("")}</ul>`;
+}
+
+function rankRows(rows, nameOf) {
+  return rows.map(row => {
+    const best = row.best === undefined ? row : row.best;
+    const ok = best && best.rank !== null && best.savings_low_usd !== null;
+    const beforeDuty = best && best.before_duty
+      ? `<div class="note"><span class="badge not_calculated">before duty</span> plus US duty on ${fmt(best.above_band_usd)} at the item's own tariff rate</div>` : "";
+    return `<tr><td class="rank">${row.rank ?? "–"}</td><td>${nameOf(row)}${row.reason ? `<div class="note">Not ranked: ${escapeHtml(row.reason)}</div>` : ""}${beforeDuty}</td>
+      <td class="amt">${ok || (best && best.savings_low_usd !== null) ? amount(best.savings_low_usd, best.savings_high_usd) : "–"}</td>
+      <td class="amt">${best ? pctText(best.percent_low, best.percent_high) : ""}</td></tr>
+      ${best && best.result ? `<tr class="detail-row"><td></td><td colspan="3"><details><summary>Show the breakdown</summary>${breakdown(best.result)}</details></td></tr>` : ""}`;
+  }).join("");
+}
+
+function showResult(kind, r) {
+  const el = $("result");
+  const today = new Date().toISOString().slice(0, 10);
+  let title, body, code;
+  if (kind === "ranking") {
+    title = escapeHtml(r.product_name);
+    code = passCode(r.product_name, "TOP");
+    body = `<p class="note">Ranked by the saving you can count on (the low end of each range). US price with tax: ${fmt(r.us_total_usd)}.</p>
+      <table class="rank-table"><thead><tr><th>#</th><th>Where</th><th>Saving vs US</th><th>%</th></tr></thead><tbody>
+      ${rankRows(r.ranked, row => escapeHtml(row.country_name))}</tbody></table>
+      ${r.unranked.length ? `<h3>Also compared</h3><table class="rank-table"><tbody>${rankRows(r.unranked, row => escapeHtml(row.country_name))}</tbody></table>` : ""}`;
+  } else if (kind === "suggestions") {
+    title = `Top ${r.top_n} ${escapeHtml(r.category.replaceAll("_", " "))}`;
+    code = passCode(r.category, "SUG");
+    body = `<p class="note">Each item at its best destination, ranked by the dollar saving you can count on; the percentage is next to it. Only items with checked catalog prices are included.</p>
+      <table class="rank-table"><thead><tr><th>#</th><th>Item · where</th><th>Saving vs US</th><th>%</th></tr></thead><tbody>
+      ${rankRows(r.ranked, row => `${escapeHtml(row.product_name)}${row.best ? ` · <strong>${escapeHtml(row.best.country_name)}</strong>` : ""}`)}</tbody></table>
+      ${r.unranked.length ? `<h3>Also considered</h3><table class="rank-table"><tbody>${rankRows(r.unranked, row => escapeHtml(row.product_name))}</tbody></table>` : ""}`;
+  } else {
+    title = escapeHtml(r.product_name);
+    code = passCode(r.product_name, iso3(r.country));
+    body = breakdown(r);
+  }
+  const route = kind === "comparison" ? `USA ✈ ${escapeHtml(iso3(r.country))}` : "USA ✈ WORLD";
+  el.innerHTML = `
+    <div class="pass-band"><span>3 · Boarding pass · ${route}</span><span>${today}</span></div>
+    <div class="body">
+    <span class="stamp big">Planning estimate</span>
+    <h2>${title}</h2>
+    <p class="headline"><svg class="ic"><use href="#i-bag"/></svg><span>${escapeHtml(r.headline)}</span></p>
+    ${body}
     <p class="disclaimer">An estimate for planning, not tax, customs, or legal advice. Rules and prices change: check the sources before you buy or travel.</p>
     </div>
-    <div class="tear" aria-hidden="true"><div class="barcode"></div><span class="code">${passCode(r.product_name)}</span></div>`;
+    <div class="tear" aria-hidden="true"><div class="barcode"></div><span class="code">${code}</span></div>`;
   el.classList.remove("hidden");
   $("review").classList.add("hidden");
   el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // Decorative booking-reference code for the boarding-pass stub.
-function passCode(name) {
+function passCode(name, to = "ANY") {
   const letters = String(name || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3).padEnd(3, "X");
-  return `${letters}-${new Date().toISOString().slice(5, 10).replace("-", "")} · USA ✈ FRA`;
+  return `${letters}-${new Date().toISOString().slice(5, 10).replace("-", "")} · USA ✈ ${to}`;
 }
 
 function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }

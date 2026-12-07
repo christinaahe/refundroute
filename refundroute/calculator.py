@@ -1,21 +1,26 @@
 """Deterministic price math. The model never does arithmetic (CLAUDE.md §5).
 
-Every line item is rounded to cents, and totals are sums of rounded line items, so the
-numbers a user sees always add up.
+One call compares one item in one destination with the US. Every line item is rounded to
+cents, and totals are sums of rounded line items, so the numbers a user sees always add up.
+Destination numbers come from policy.json -> countries.<code>; an unverified number is never
+used (the line says "not calculated").
 """
 
 from decimal import ROUND_HALF_UP, Decimal
 
 from refundroute.fx import FxQuote
 from refundroute.fx import fallback as fx_fallback
-from refundroute.policy import Policy, Sourced
-from refundroute.schemas import Citation, ComparisonProposal, ComparisonResult, LineItem
+from refundroute.policy import CountryPolicy, Policy, Sourced
+from refundroute.schemas import Citation, ComparisonProposal, ComparisonResult, DestinationQuote, LineItem
 
 CENT = Decimal("0.01")
 ZERO = Decimal("0")
+DAYS_PER_MONTH_MIN, DAYS_PER_MONTH_MAX = 28, 31  # a stay in days is compared with a limit in months conservatively
 
-PABLO_URL = "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo"
 CBP_RETURN_URL = "https://www.cbp.gov/travel/us-citizens/know-before-you-go/what-expect-when-you-return"
+HTS_URL = "https://hts.usitc.gov/"  # the official Harmonized Tariff Schedule (item-specific duty rates)
+SYMBOLS = {"EUR": "€", "GBP": "£", "JPY": "¥", "KRW": "₩", "CHF": "CHF "}
+NO_DECIMALS = {"JPY", "KRW"}
 
 
 class CalculationError(ValueError):
@@ -30,8 +35,15 @@ def usd(amount: Decimal) -> str:
     return f"${money(amount):,.2f}"
 
 
+def local(amount: Decimal, currency: str) -> str:
+    symbol = SYMBOLS.get(currency, currency + " ")
+    if currency in NO_DECIMALS:
+        return f"{symbol}{amount.quantize(Decimal('1'), rounding=ROUND_HALF_UP):,}"
+    return f"{symbol}{money(amount):,.2f}"
+
+
 def eur(amount: Decimal) -> str:
-    return f"€{money(amount):,.2f}"
+    return local(amount, "EUR")
 
 
 def pct(share: Decimal) -> str:
@@ -55,8 +67,14 @@ def flat_rate_duty(value: Decimal, exemption: Decimal, band: Decimal, rate: Deci
     return min(max(ZERO, value - exemption), band) * rate
 
 
-def calculate(p: ComparisonProposal, policy: Policy, fx_quote: FxQuote | None = None) -> ComparisonResult:
-    """fx_quote: the rate to use (live or fallback). Omitted, the stored policy rate is used, which keeps tests reproducible."""
+def calculate(p: ComparisonProposal, policy: Policy, fx_quote: FxQuote | None = None, destination: DestinationQuote | None = None) -> ComparisonResult:
+    """Compare p's item in one destination (default: the first) with the US.
+
+    fx_quote: the rate to use for that destination's currency (live or fallback). Omitted, the stored
+    policy rate is used, which keeps tests reproducible."""
+    d = destination or p.destinations[0]
+    cp = policy.country(d.country)
+    cur = cp.currency
     citations: dict[str, Citation] = {}
 
     def cite(s: Sourced) -> str:
@@ -67,20 +85,25 @@ def calculate(p: ComparisonProposal, policy: Policy, fx_quote: FxQuote | None = 
     assumptions: list[str] = []
 
     # --- Exchange rate ---
-    quote = fx_quote if fx_quote is not None else fx_fallback(policy)
-    if p.usd_per_eur is not None:
-        fx = p.usd_per_eur
-        assumptions.append(f"Exchange rate you entered: 1 EUR = {fx} USD.")
+    quote = fx_quote if fx_quote is not None else fx_fallback(policy, cur)
+    if d.usd_per_unit is not None:
+        fx = d.usd_per_unit
+        assumptions.append(f"Exchange rate you entered: 1 {cur} = {fx} USD.")
     elif quote is not None:
-        fx = quote.usd_per_eur
+        fx = quote.usd_per_unit
         citations.setdefault(quote.source, Citation(title=quote.source_title, url=quote.source, checked=quote.as_of))
         where = "latest ECB reference rate" if quote.live else "stored ECB reference rate; the live rate was unavailable"
-        assumptions.append(f"Exchange rate: 1 EUR = {fx} USD ({where}, {quote.as_of}). This is a mid-market reference rate: what you actually pay depends on your card's conversion rate and any foreign transaction fee (often up to 3%), which are not included. If the shop offers to charge you in dollars, paying in euros is usually cheaper.")
+        assumptions.append(
+            f"Exchange rate: 1 {cur} = {fx} USD ({where}, {quote.as_of}). This is a mid-market reference rate: what you actually pay "
+            "depends on your card's conversion rate and any foreign transaction fee (often up to 3%), which are not included. "
+            f"If the shop offers to charge you in dollars, paying in {cur} is usually cheaper."
+        )
     else:
-        raise CalculationError("No checked exchange rate is on file. Enter the EUR→USD rate.")
+        raise CalculationError(f"No checked exchange rate is on file for {cur}. Enter the {cur}→USD rate.")
 
     # --- US side ---
-    us_lines = [LineItem(label="US list price", low=money(p.us_price_usd), high=money(p.us_price_usd), kind=_kind(p, "us"), note=_basis_note(p, "us"), source_url=_listing_url(p, "us"))]
+    us_lines = [LineItem(label="US list price", low=money(p.us_price_usd), high=money(p.us_price_usd), kind=_us_kind(p),
+                         note=_basis_note(p.us_price_basis, p.us_price_listing), source_url=p.us_price_url if p.us_price_basis == "price_search" else None)]
     us_tax = ZERO
     if p.us_tax_mode == "included":
         assumptions.append("The US price already includes sales tax.")
@@ -110,55 +133,76 @@ def calculate(p: ComparisonProposal, policy: Policy, fx_quote: FxQuote | None = 
             not_included.append(f"US sales tax for {p.us_tax_location} (no checked rate on file; enter the rate to include it)")
     us_total = money(p.us_price_usd) + us_tax
 
-    # --- France: price ---
-    fr_price_usd = money(p.fr_price_eur * fx)
-    fr_lines = [
+    # --- Destination: price ---
+    tax_word = "VAT" if d.country in ("fr", "it", "es", "nl", "gb", "ch", "kr") else "consumption tax"
+    dest_price_usd = money(d.price_local * fx)
+    dest_lines = [
         LineItem(
-            label=f"France list price ({eur(p.fr_price_eur)}, VAT included)",
-            low=fr_price_usd,
-            high=fr_price_usd,
-            kind=_kind(p, "fr"),
-            note=_basis_note(p, "fr"),
-            source_url=_listing_url(p, "fr"),
+            label=f"{cp.name} list price ({local(d.price_local, cur)}, {tax_word} included)",
+            low=dest_price_usd,
+            high=dest_price_usd,
+            kind=_dest_kind(d),
+            note=_basis_note(d.price_basis, d.price_listing),
+            source_url=d.price_url if d.price_basis == "price_search" else None,
         )
     ]
-    assumptions.append("The French list price already includes VAT; VAT is not added again.")
+    assumptions.append(f"The {cp.name} list price already includes {tax_word}; it is not added again.")
 
-    # --- France: VAT refund ---
-    refund_low, refund_high, refund_status, refund_line = _refund(p, policy, fx, cite, assumptions)
-    fr_lines.append(refund_line)
+    # --- Destination: tax refund ---
+    refund_low, refund_high, refund_status, refund_line = _refund(p, d, cp, fx, cite, assumptions, tax_word)
+    dest_lines.append(refund_line)
     if refund_status == "not_calculated":
-        not_included.append("VAT refund (the French VAT rate is not verified yet)")
+        not_included.append(f"{tax_word} refund ({cp.name}'s refund rules or tax rate are not verified yet)")
 
     # --- US customs on return ---
-    customs_low, customs_high, customs_status, customs_line = _customs(p, policy, p.fr_price_eur * fx, cite, assumptions)
-    fr_lines.append(customs_line)
+    customs_low, customs_high, customs_status, customs_lines, above_band = _customs(
+        p, policy, d.price_local * fx, cite, assumptions, cp.name, tax_word)
+    dest_lines.extend(customs_lines)
+    flat_ceiling = _flat_ceiling(policy)
     if customs_status == "not_calculated":
         not_included.append("US customs duty (the exemption or duty rate is not verified yet)")
     elif customs_status == "partial":
-        not_included.append("Duty on value above the flat-rate band (depends on the product's tariff classification)")
+        not_included.append(f"US duty on the {usd(above_band)} of value above {usd(flat_ceiling)} (its rate depends on the item's "
+                            "tariff code; enter the rate on the review card to include it)")
 
     # --- Totals (sums of rounded lines) ---
-    fr_net_high = None if customs_high is None else fr_price_usd - refund_low + customs_high
-    fr_net_low = None if refund_high is None else fr_price_usd - refund_high + customs_low
-    savings_low = None if fr_net_high is None else us_total - fr_net_high
-    savings_high = None if fr_net_low is None else us_total - fr_net_low
+    net_high = None if customs_high is None else dest_price_usd - refund_low + customs_high
+    net_low = None if refund_high is None else dest_price_usd - refund_high + customs_low
+    savings_low = None if net_high is None else us_total - net_high
+    savings_high = None if net_low is None else us_total - net_low
+    # Before the above-band duty: the same, with customs = the flat-rate part only (known whenever customs is "partial").
+    if customs_status == "partial":
+        before_low = us_total - (dest_price_usd - refund_low + customs_low)
+        before_high = None if refund_high is None else us_total - (dest_price_usd - refund_high + customs_low)
+    else:
+        before_low, before_high = savings_low, savings_high
+    if customs_status == "partial" and refund_high is not None:
+        headline = _headline_before_duty(cp.name, us_total, dest_price_usd - refund_high + customs_low,
+                                         dest_price_usd - refund_low + customs_low, above_band, flat_ceiling)
+    else:
+        headline = _headline(cp.name, tax_word, us_total, net_low, net_high, dest_price_usd + customs_low)
 
     return ComparisonResult(
         product_name=p.product_name,
-        headline=_headline(us_total, fr_net_low, fr_net_high, fr_price_usd + customs_low),
+        country=d.country,
+        country_name=cp.name,
+        currency=cur,
+        headline=headline,
         us_total_usd=us_total,
-        fr_net_low_usd=fr_net_low,
-        fr_net_high_usd=fr_net_high,
+        dest_net_low_usd=net_low,
+        dest_net_high_usd=net_high,
         savings_low_usd=savings_low,
         savings_high_usd=savings_high,
         refund_status=refund_status,
         customs_status=customs_status,
+        above_band_usd=above_band,
+        savings_before_duty_low_usd=before_low,
+        savings_before_duty_high_usd=before_high,
         us_lines=us_lines,
-        fr_lines=fr_lines,
+        dest_lines=dest_lines,
         not_included=not_included,
         assumptions=assumptions,
-        checklist=_checklist(refund_status, policy),
+        checklist=_checklist(refund_status, cp, policy),
         citations=list(citations.values()),
     )
 
@@ -171,116 +215,146 @@ BASIS_NOTES = {
 }
 
 
-def _basis_note(p: ComparisonProposal, side: str) -> str:
-    basis = getattr(p, f"{side}_price_basis")
+def _basis_note(basis: str | None, listing: dict | None) -> str:
     if basis == "price_search":
-        listing = getattr(p, f"{side}_price_listing") or {}
+        listing = listing or {}
         store = "the brand's own store" if listing.get("kind") == "official" else "a retailer"
         found = f", found {listing['found_at']}" if listing.get("found_at") else ""
         return f"Online listing from {listing.get('seller') or 'a seller'} ({store}{found}). Prices change: open the link to check it's the same item."
     return BASIS_NOTES.get(basis, "")
 
 
-def _kind(p: ComparisonProposal, side: str) -> str:
-    basis = getattr(p, f"{side}_price_basis")
-    if basis == "price_search":
+def _us_kind(p: ComparisonProposal) -> str:
+    if p.us_price_basis == "price_search":
         return "found_online"
-    field = "us_price_usd" if side == "us" else "fr_price_eur"
-    return "sourced" if p.provenance.get(field) == "catalog" or basis == "catalog" else "user"
+    return "sourced" if p.provenance.get("us_price_usd") == "catalog" or p.us_price_basis == "catalog" else "user"
 
 
-def _listing_url(p: ComparisonProposal, side: str) -> str | None:
-    return getattr(p, f"{side}_price_url") if getattr(p, f"{side}_price_basis") == "price_search" else None
+def _dest_kind(d: DestinationQuote) -> str:
+    if d.price_basis == "price_search":
+        return "found_online"
+    return "sourced" if d.price_provenance == "catalog" or d.price_basis == "catalog" else "user"
 
 
-def _refund(p, policy, fx, cite, assumptions):
+def _refund(p: ComparisonProposal, d: DestinationQuote, cp: CountryPolicy, fx, cite, assumptions, tax_word):
     """Returns (low_usd, high_usd or None, status, line). low is always known (a refund is never negative)."""
-    label = "VAT refund (détaxe)"
-    minimum = policy.get("fr_detaxe_min_purchase_eur")
-    min_age = policy.get("fr_detaxe_min_age")
-    max_stay = policy.get("fr_detaxe_max_stay_months")
+    cur = cp.currency
+    label = "VAT refund (détaxe)" if cp.code == "fr" else f"{tax_word} refund"
+    available = cp.flag("refund_available")
+    minimum = cp.min_purchase()
+    min_age = cp.get("min_age")
+    max_stay = cp.get("max_stay_months")
+    rule_url = cp.refund_rule_url
 
+    if available is not None and available[0] is False:
+        line = LineItem(label=label, low=ZERO, high=ZERO, kind="sourced", source_url=cite(available[1]),
+                        note=f"{cp.name} has no tourist {tax_word} refund for goods bought in shops, so the price you pay is final.")
+        return ZERO, ZERO, "no_scheme", line
+
+    age_ok = p.age_at_least.get(int(min_age.value)) if min_age else None
     reasons = []
-    if p.age_16_or_over is False and min_age:
+    if min_age and age_ok is False:
         cite(min_age)
         reasons.append(f"travelers must be {min_age.value} or older")
-    if p.stay_under_6_months is False and max_stay:
+    if max_stay and p.stay_days is not None and p.stay_days > max_stay.value * DAYS_PER_MONTH_MAX:
         cite(max_stay)
-        reasons.append(f"the stay in France must be under {max_stay.value} months")
-    if p.shop_offers_tax_free == "no":
+        reasons.append(f"the stay in {cp.name} must be under {max_stay.value} months")
+    if d.shop_offers_tax_free == "no":
         reasons.append("the shop does not offer tax-free sales")
-    store_total = p.same_store_total_eur or p.fr_price_eur
-    if minimum and store_total <= minimum.value:
-        cite(minimum)
-        reasons.append(f"the same-shop, same-day total ({eur(store_total)}) must be over {eur(minimum.value)}")
+    store_total = d.same_store_total_local or d.price_local
+    if minimum:
+        amount, comparison, scope = minimum
+        too_low = store_total <= amount.value if comparison == "over" else store_total < amount.value
+        if too_low:
+            cite(amount)
+            need = "over" if comparison == "over" else "at least"
+            reasons.append(f"the {scope} total ({local(store_total, cur)}) must be {need} {local(amount.value, cur)}")
     if reasons:
-        line = LineItem(label=label, low=ZERO, high=ZERO, kind="sourced", note="Not eligible: " + "; ".join(reasons) + ".", source_url=PABLO_URL)
+        line = LineItem(label=label, low=ZERO, high=ZERO, kind="sourced", note="Not eligible: " + "; ".join(reasons) + ".", source_url=rule_url)
         return ZERO, ZERO, "not_eligible", line
 
+    if available is None and d.quoted_refund_local is None:
+        line = LineItem(label=label, low=None, high=None, kind="not_calculated",
+                        note=f"{cp.name}'s tourist refund rules are not verified yet, so the refund is not estimated. Enter the refund the shop quotes to include it.")
+        return ZERO, None, "not_calculated", line
+
     unconfirmed = []
-    if p.age_16_or_over is None:
-        unconfirmed.append("age 16 or over")
-    if p.stay_under_6_months is None:
-        unconfirmed.append("stay under 6 months")
-    if p.shop_offers_tax_free == "unknown":
+    if min_age and age_ok is None:
+        unconfirmed.append(f"age {min_age.value} or over")
+    elif not min_age:
+        unconfirmed.append("the minimum age rule")
+    if max_stay and p.stay_days is None:
+        unconfirmed.append(f"stay under {max_stay.value} months")
+    elif max_stay and p.stay_days is not None and p.stay_days >= max_stay.value * DAYS_PER_MONTH_MIN:
+        unconfirmed.append(f"stay under {max_stay.value} months (your stay is close to the limit)")
+    elif not max_stay:
+        unconfirmed.append("the maximum stay rule")
+    if d.shop_offers_tax_free == "unknown":
         unconfirmed.append("the shop offers tax-free sales")
     if minimum is None:
         unconfirmed.append("the minimum purchase rule")
     uncertain = bool(unconfirmed)
     if uncertain:
-        assumptions.append("Not confirmed: " + ", ".join(unconfirmed) + ". The low end of the refund assumes you get nothing back.")
+        assumptions.append(f"Not confirmed for {cp.name}: " + ", ".join(unconfirmed) + ". The low end of the refund assumes you get nothing back.")
 
-    rate = policy.get("fr_standard_vat_rate")
-    fees = policy.fee_share()
-
-    if p.quoted_refund_eur is not None:
-        amount = money(p.quoted_refund_eur * fx)
+    if d.quoted_refund_local is not None:
+        amount = money(d.quoted_refund_local * fx)
         low = ZERO if uncertain else amount
-        note = f"Refund the shop quoted: {eur(p.quoted_refund_eur)}."
+        note = f"Refund the shop quoted: {local(d.quoted_refund_local, cur)}."
         return low, amount, "user_quoted", LineItem(label=label, low=-amount, high=-low, kind="user", note=note)
 
+    rate = cp.get("vat_rate")
     if rate is None:
-        line = LineItem(label=label, low=None, high=None, kind="not_calculated", note="The French VAT rate is not verified yet, so the refund is not estimated. Enter the refund the shop quotes to include it.")
+        line = LineItem(label=label, low=None, high=None, kind="not_calculated",
+                        note=f"{cp.name}'s {tax_word} rate is not verified yet, so the refund is not estimated. Enter the refund the shop quotes to include it.")
         return ZERO, None, "not_calculated", line
 
     cite(rate)
-    vat_eur = p.fr_price_eur * rate.value / (1 + rate.value)
-    vat_usd = money(vat_eur * fx)
+    tax_local = d.price_local * rate.value / (1 + rate.value)
+    tax_usd = money(tax_local * fx)
+    fees = cp.fee_share()
     if fees:
         fee_low, fee_high = fees
         cite(fee_low)
-        high = money(vat_eur * (1 - fee_low.value) * fx)
-        low = ZERO if uncertain else money(vat_eur * (1 - fee_high.value) * fx)
+        high = money(tax_local * (1 - fee_low.value) * fx)
+        low = ZERO if uncertain else money(tax_local * (1 - fee_high.value) * fx)
         fees_text = f"{pct(fee_low.value)}–{pct(fee_high.value)}"
         if fee_low.basis == "assumption":
             note = (
-                f"VAT in the price is {eur(vat_eur)} ({pct(rate.value)}). Assumes the shop or refund operator keeps {fees_text} of it: "
+                f"{tax_word} in the price is {local(tax_local, cur)} ({pct(rate.value)}). Assumes the shop or refund operator keeps {fees_text} of it: "
                 "operators don't publish their fees, so this is an estimate. Ask the shop what it will refund."
             )
             assumptions.append(
-                f"Refund fees are an assumption ({fees_text} of the VAT kept by the shop or operator). Operators don't publish fees; "
+                f"Refund fees in {cp.name} are an assumption ({fees_text} of the {tax_word} kept by the shop or operator). Operators don't publish fees; "
                 "if the shop quotes a refund, enter it on the review card."
             )
             kind = "assumption"
         else:
-            note = f"VAT in the price is {eur(vat_eur)} ({pct(rate.value)}); shops and refund operators keep {fees_text} of it."
+            note = f"{tax_word} in the price is {local(tax_local, cur)} ({pct(rate.value)}); shops and refund operators keep {fees_text} of it."
             kind = "calculated"
         return low, high, "estimated", LineItem(label=label, low=-high, high=-low, kind=kind, note=note, source_url=rate.source)
 
-    note = f"VAT in the price is {eur(vat_eur)} ({pct(rate.value)}). Shops and refund operators keep a fee that is not on file, so the refund is shown from nothing up to the full VAT. Ask the shop what it will refund."
-    assumptions.append("Refund range runs from no refund to the full VAT with no fees; the real payout is in between.")
-    return ZERO, vat_usd, "bounded", LineItem(label=label, low=-vat_usd, high=ZERO, kind="calculated", note=note, source_url=rate.source)
+    note = (f"{tax_word} in the price is {local(tax_local, cur)} ({pct(rate.value)}). Shops and refund operators keep a fee that is not on file, "
+            f"so the refund is shown from nothing up to the full {tax_word}. Ask the shop what it will refund.")
+    assumptions.append(f"Refund range in {cp.name} runs from no refund to the full {tax_word} with no fees; the real payout is in between.")
+    return ZERO, tax_usd, "bounded", LineItem(label=label, low=-tax_usd, high=ZERO, kind="calculated", note=note, source_url=rate.source)
 
 
-def _customs(p, policy, item_value_usd, cite, assumptions):
-    """Returns (low_usd, high_usd or None, status, line) for the duty this item adds."""
+def _flat_ceiling(policy: Policy) -> Decimal | None:
+    exemption = policy.get("us_returning_resident_exemption_usd")
+    band = policy.get("us_flat_duty_band_usd")
+    return exemption.value + band.value if exemption and band else None
+
+
+def _customs(p, policy, item_value_usd, cite, assumptions, country_name, tax_word):
+    """Returns (low_usd, high_usd or None, status, lines, above_band_usd or None) for the duty this item adds."""
     label = "US customs duty on return"
     exemption = policy.get("us_returning_resident_exemption_usd")
     band = policy.get("us_flat_duty_band_usd")
     rate = policy.get("us_flat_duty_rate")
     if not (exemption and band and rate):
         line = LineItem(label=label, low=None, high=None, kind="not_calculated", note="Exemption or duty rate not verified.", source_url=CBP_RETURN_URL)
-        return ZERO, None, "not_calculated", line
+        return ZERO, None, "not_calculated", [line], None
 
     for s in (exemption, band, rate):
         cite(s)
@@ -294,7 +368,7 @@ def _customs(p, policy, item_value_usd, cite, assumptions):
     above_band = max(ZERO, total - ceiling) - max(ZERO, other - ceiling)
 
     assumptions.append(
-        "Customs value is the French retail price including VAT (19 CFR 148.101 \"fair retail value\"), even if VAT is refunded."
+        f"Customs value is the {country_name} retail price including {tax_word} (19 CFR 148.101 \"fair retail value\"), even if the {tax_word} is refunded."
     )
     assumptions.append(
         f"Duty shown is what this item adds on top of {usd(other)} of other purchases. CBP applies the "
@@ -308,55 +382,83 @@ def _customs(p, policy, item_value_usd, cite, assumptions):
         )
 
     if above_band > 0:
-        note = (
-            f"{usd(exemption.value)} exemption, then {pct(rate.value)} on the next {usd(band.value)}. "
-            f"{usd(above_band)} of this item is above that band and is dutied at the product's own tariff rate, which is not estimated."
-        )
-        return added, None, "partial", LineItem(label=label, low=added, high=None, kind="calculated", note=note, source_url=rate.source)
+        above_band = money(above_band)
+        flat_note = f"{usd(exemption.value)} exemption, then {pct(rate.value)} on the next {usd(band.value)}."
+        flat_line = LineItem(label=label + " (flat-rate part)", low=added, high=added, kind="calculated", note=flat_note, source_url=rate.source)
+        above_label = f"US duty on the {usd(above_band)} above {usd(ceiling)}"
+        if p.duty_rate_percent is not None:
+            extra = money(above_band * p.duty_rate_percent / 100)
+            assumptions.append(f"Duty above {usd(ceiling)} uses the rate you entered ({p.duty_rate_percent}%); RefundRoute does not check tariff codes.")
+            above_line = LineItem(label=f"{above_label} ({p.duty_rate_percent}%, your rate)", low=extra, high=extra, kind="user",
+                                  note="Value above the flat-rate band is dutied at the item's own tariff (HTS) rate. You entered this rate.")
+            return added + extra, added + extra, "user_rate", [flat_line, above_line], above_band
+        above_line = LineItem(label=above_label, low=None, high=None, kind="not_calculated", source_url=HTS_URL,
+                              note="Value above the flat-rate band is dutied at the item's own tariff (HTS) rate, which depends on "
+                                   "its material and construction. Not estimated; enter the rate on the review card if you know it.")
+        return added, None, "partial", [flat_line, above_line], above_band
     if added == 0:
         note = f"Covered by the {usd(exemption.value)} personal exemption (with your other purchases)."
-        return ZERO, ZERO, "none_due", LineItem(label=label, low=ZERO, high=ZERO, kind="calculated", note=note, source_url=exemption.source)
+        return ZERO, ZERO, "none_due", [LineItem(label=label, low=ZERO, high=ZERO, kind="calculated", note=note, source_url=exemption.source)], None
     note = f"{usd(exemption.value)} exemption, then a flat {pct(rate.value)} on the next {usd(band.value)}."
-    return added, added, "estimated", LineItem(label=label, low=added, high=added, kind="calculated", note=note, source_url=rate.source)
+    return added, added, "estimated", [LineItem(label=label, low=added, high=added, kind="calculated", note=note, source_url=rate.source)], None
 
 
-def _headline(us_total: Decimal, low: Decimal | None, high: Decimal | None, before_refund: Decimal) -> str:
+def _headline_before_duty(name: str, us_total: Decimal, low: Decimal, high: Decimal, above_band: Decimal, ceiling: Decimal) -> str:
+    """Headline when everything is known except the duty above the flat-rate band (which only adds to the destination cost)."""
+    us = f"{usd(us_total)} in the US"
+    cost = f"{name} costs about {span(low, high)} before that duty, vs {us}"
+    if low > us_total:
+        return f"The US is cheaper by at least {usd(low - us_total)}. {name} costs at least {usd(low)} even before US duty on the {usd(above_band)} above {usd(ceiling)}, vs {us}."
+    duty = (f"before US duty on the {usd(above_band)} above {usd(ceiling)} (that duty depends on the item's tariff code and "
+            "isn't included)")
+    if high < us_total:
+        return f"{name} is cheaper by {span(us_total - high, us_total - low)} {duty}. {cost}."
+    return f"It could go either way {duty}. {cost}."
+
+
+def _headline(name: str, tax_word: str, us_total: Decimal, low: Decimal | None, high: Decimal | None, before_refund: Decimal) -> str:
     us = f"{usd(us_total)} in the US"
     if low is None and high is None:
-        # Neither bound is known: report the one solid number, the France cost before any refund.
+        # Neither bound is known: report the one solid number, the destination cost before any refund.
         return (
-            f"Before any VAT refund, France costs at least {usd(before_refund)} (price plus the duty we can estimate), vs {us}. "
+            f"Before any {tax_word} refund, {name} costs at least {usd(before_refund)} (price plus the duty we can estimate), vs {us}. "
             "The refund and part of the duty are not calculated, so the final comparison is open."
         )
     if low is not None and high is not None:
-        cost = f"France costs about {span(low, high)} after refund and customs, vs {us}"
+        cost = f"{name} costs about {span(low, high)} after refund and customs, vs {us}"
         if high < us_total:
-            return f"France is cheaper by {span(us_total - high, us_total - low)}. {cost}."
+            return f"{name} is cheaper by {span(us_total - high, us_total - low)}. {cost}."
         if low > us_total:
             return f"The US is cheaper by {span(low - us_total, high - us_total)}. {cost}."
         return f"It could go either way. {cost}."
-    if high is None:  # only a floor on the France cost
+    if high is None:  # only a floor on the destination cost
         if low > us_total:
-            return f"The US is cheaper by at least {usd(low - us_total)}. France costs at least {usd(low)} after refund and customs, vs {us}."
-        return f"France could save you up to {usd(us_total - low)}, but its full cost is unknown (at least {usd(low)}, vs {us})."
-    # only a ceiling on the France cost
+            return f"The US is cheaper by at least {usd(low - us_total)}. {name} costs at least {usd(low)} after refund and customs, vs {us}."
+        return f"{name} could save you up to {usd(us_total - low)}, but its full cost is unknown (at least {usd(low)}, vs {us})."
+    # only a ceiling on the destination cost
     if high < us_total:
-        return f"France is cheaper by at least {usd(us_total - high)}. France costs at most {usd(high)} after customs, vs {us}."
-    return f"It could go either way. France costs up to {usd(high)} before any VAT refund, vs {us}."
+        return f"{name} is cheaper by at least {usd(us_total - high)}. {name} costs at most {usd(high)} after customs, vs {us}."
+    return f"It could go either way. {name} costs up to {usd(high)} before any {tax_word} refund, vs {us}."
 
 
-def _checklist(refund_status: str, policy: Policy) -> list[str]:
-    minimum = policy.get("fr_detaxe_min_purchase_eur")
+def _checklist(refund_status: str, cp: CountryPolicy, policy: Policy) -> list[str]:
     exemption = policy.get("us_returning_resident_exemption_usd")
     items = []
-    if refund_status != "not_eligible":
-        items += [
-            "In the shop: ask before buying whether it offers tax-free (détaxe) sales, show your passport, and get the tax-free sales slip (bordereau) with the PABLO barcode, signed by you and the seller.",
-            (f"The same-shop, same-day total must be over {eur(minimum.value)}. " if minimum else "There is a minimum same-shop, same-day total. ")
-            + "Purchases in different shops can't be combined.",
-            "Leaving France: before checking your bags, scan the slip at the PABLO kiosk near the customs desk, and keep the item with you in case customs asks to see it.",
-            "Deadline: validate the slip before the end of the third month after the month you bought the item.",
-        ]
+    if refund_status not in ("not_eligible", "no_scheme"):
+        if cp.code == "fr":
+            minimum = cp.min_purchase()
+            items += [
+                "In the shop: ask before buying whether it offers tax-free (détaxe) sales, show your passport, and get the tax-free sales slip (bordereau) with the PABLO barcode, signed by you and the seller.",
+                (f"The same-shop, same-day total must be over {eur(minimum[0].value)}. " if minimum else "There is a minimum same-shop, same-day total. ")
+                + "Purchases in different shops can't be combined.",
+                "Leaving France: before checking your bags, scan the slip at the PABLO kiosk near the customs desk, and keep the item with you in case customs asks to see it.",
+                "Deadline: validate the slip before the end of the third month after the month you bought the item.",
+            ]
+        else:
+            items += [
+                f"In the shop: ask before buying whether it offers tax-free shopping for tourists and what you need to show (usually your passport) and keep.",
+                f"Leaving {cp.name}: follow the shop's instructions for validating the tax-free purchase before you check your bags, and keep the item with you in case customs asks to see it.",
+            ]
     items += [
         "Arriving in the US: declare everything you bought (Form 6059B or Mobile Passport Control) and keep receipts together in your carry-on.",
         (f"The {usd(exemption.value)} duty-free exemption" if exemption else "The duty-free exemption")

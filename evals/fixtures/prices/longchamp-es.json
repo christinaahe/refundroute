@@ -1,0 +1,210 @@
+{
+ "success": true,
+ "data": {
+  "query": "Longchamp Le Pliage",
+  "market": "es",
+  "products": [
+   {
+    "position": 1,
+    "pid": 171215866,
+    "cluster_id": "4878206732345692256",
+    "catalog_id": "7115494616308045553",
+    "title": "Longchamp Le Pliage Azul",
+    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSYlG4de1vPrK34QAbwbg38PG_etOXU4hjerqlyGlHiLOPmOlj43S8ecCRAJuYZ70nl7p9yhyjzejIsLjwdN-ZFNpoUoi8KmB1dcWW-XhuDEILjbWfeKVCDtBE",
+    "headline_price": 30,
+    "headline_currency": "EUR",
+    "condition_label": "Pre-owned",
+    "source": "And more prices",
+    "multi_store": false,
+    "rating": null,
+    "reviews": 1000,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "farfetch.com",
+      "seller_url": "https://www.farfetch.com",
+      "price": 95,
+      "currency": "EUR",
+      "product_title": "Longchamp - Women - Le Pliage Original Pouch Mini Bag - Blue - Recycled Polyamide/calf Leather - Os",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €12",
+      "shipping": 12,
+      "url": "https://www.farfetch.com/ie/shopping/women/longchamp-le-pliage-original-pouch-mini-bag-item-18404354.aspx?lang=en-US&size=1"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "171215866",
+     "id_type": "pricesapi",
+     "market": "es"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 171215867,
+    "cluster_id": "9864147409395809431",
+    "catalog_id": "16906438689680037861",
+    "title": "LONGCHAMP Le Pliage bag Beige",
+    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTcXeF2NOPtiLtUAGT-rV8t2UtD7zj5crgau8ebiXjZ4HDcqdqvTz9g_E1JrJiLv4M10nQaeWqZ58ji16E0jKHKBTG01zFAWAeKkjtTc3zuez4Z4eC_tUlLvI0",
+    "headline_price": 125,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "Jael Boutique",
+    "multi_store": false,
+    "rating": null,
+    "reviews": 15000,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "farfetch.com",
+      "seller_url": "https://www.farfetch.com",
+      "price": 130,
+      "currency": "EUR",
+      "product_title": "Longchamp - Women - Le Pliage Original L Handbag - Brown - Polyamide/nylon - Os",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €12",
+      "shipping": 12,
+      "url": "https://www.farfetch.com/ie/shopping/women/longchamp-le-pliage-original-l-handbag-item-36102622.aspx?lang=en-US&size=1"
+     },
+     {
+      "seller": "ModeSens",
+      "seller_url": "https://modesens.com",
+      "price": 153,
+      "currency": "EUR",
+      "product_title": "Large Le Pliage Original Tote Bag In Beige",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €33",
+      "shipping": 33,
+      "url": "https://modesens.com/product/longchamp-large-le-pliage-original-tote-bag-beige-155742511/?country=es&language=en&refinfo=gSH_ggfLongcfb-LuBaShTo155742511"
+     },
+     {
+      "seller": "eBay - trenbeuk",
+      "seller_url": "https://www.ebay.co.uk",
+      "price": 239.28,
+      "currency": "EUR",
+      "product_title": "Longchamp Women's Le Pliage Original L Shoulder Bag (chamois)",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.ebay.co.uk/itm/398272431228?chn=ps&_ul=GB&mkevt=1&mkcid=28&google_free_listing_action=view_item"
+     },
+     {
+      "seller": "fas-bee.com",
+      "seller_url": "https://fas-bee.com",
+      "price": 933.72,
+      "currency": "EUR",
+      "product_title": "Longchamp Tote Bag Le Pliage Original Shoulder Bag Size L 1899 089 P86 Fawn",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €46",
+      "shipping": 46,
+      "url": "https://fas-bee.com/en/products/13285029?variant=40812464799802&currency=USD"
+     },
+     {
+      "seller": "milanstyle.com",
+      "seller_url": "https://milanstyle.com",
+      "price": 149.45,
+      "currency": "EUR",
+      "product_title": "Longchamp large Le Pliage Original tote bag - Brown",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Wed - Thu",
+      "shipping": 0,
+      "url": "https://milanstyle.com/products/longchamp-large-le-pliage-original-tote-bag-brown"
+     },
+     {
+      "seller": "ModeSens",
+      "seller_url": "https://modesens.com",
+      "price": 125,
+      "currency": "EUR",
+      "product_title": "Large Le Pliage Original Travel Bag In Brown",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €18",
+      "shipping": 18,
+      "url": "https://modesens.com/product/longchamp-large-le-pliage-original-travel-bag-brown-132615625/?country=es&language=en&refinfo=gSH_ggfLongcfb-ApAcHaWaCa132615625"
+     },
+     {
+      "seller": "Lyst.com ES",
+      "seller_url": "https://www.lyst.com",
+      "price": 266.99,
+      "currency": "EUR",
+      "product_title": "Longchamp Women's Le Pliage Original L Shoulder Bag Polyamide - Brown - Shoulder bags",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.lyst.com/bags/longchamp-le-pliage-original-l-shoulder-bag-polyamide/?product=YHMNLTH&link_id=1250531541&_country=ES&size=U&show_express_checkout=true&atc_medium=cpc&atc_campaign=ES-PLA-FL"
+     },
+     {
+      "seller": "PinkOrchard.com",
+      "seller_url": "https://www.pinkorchard.com",
+      "price": 118.95,
+      "currency": "EUR",
+      "product_title": "LongChamp Le Pliage Small Shoulder Tote- Parchemin",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery €25",
+      "shipping": 25,
+      "url": "https://www.pinkorchard.com/products/longchamp-le-pliage-small-shoulder-tote-parchemin?variant=32477683875885&country=AT&currency=EUR"
+     }
+    ],
+    "offerCount": 8,
+    "product_ref": {
+     "id": "171215867",
+     "id_type": "pricesapi",
+     "market": "es"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 171215868,
+    "cluster_id": "9264575730081891595",
+    "catalog_id": "10161205650883953874",
+    "title": "Medium Le Pliage One Backpack Brown",
+    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTZLZo52qxBBorfKtkuHch5CLtFLQTij0f_tMEXOQD-grWW8xL_keilX8XuX5xHW16phnHMj8U7E6VRWiXuBy0lUL0a8rxEi9qW7andQMFeNkh1sbuOLnzQcgQ",
+    "headline_price": 155,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "El Corte Inglés",
+    "multi_store": false,
+    "rating": null,
+    "reviews": 12,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "ModeSens",
+      "seller_url": "https://modesens.com",
+      "price": 205,
+      "currency": "EUR",
+      "product_title": "Medium Le Pliage One Backpack In Brown",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €24",
+      "shipping": 24,
+      "url": "https://modesens.com/product/longchamp-medium-le-pliage-one-backpack-brown-134590011/?country=es&language=en&refinfo=gSH_ggfLongcfb-LuBaBa134590011"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "171215868",
+     "id_type": "pricesapi",
+     "market": "es"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 22060,
+  "raw_count": 48,
+  "gid_bearing_count": 3,
+  "discover_ms": 3621,
+  "products_ms": 18181,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-07T18:30:52.896Z",
+  "schedule_state": "not_scheduled"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

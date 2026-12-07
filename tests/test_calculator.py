@@ -24,37 +24,37 @@ def test_us_total_adds_checked_sales_tax(policy):
 
 def test_france_price_converted_vat_not_added(policy):
     r = calc(policy)
-    assert line(r.fr_lines, "France list price").low == Decimal("2700.00")  # 2500 × 1.08
+    assert line(r.dest_lines, "France list price").low == Decimal("2700.00")  # 2500 × 1.08
 
 
 def test_refund_range_from_verified_fees(policy):
     r = calc(policy)
-    refund = line(r.fr_lines, "VAT refund")
+    refund = line(r.dest_lines, "VAT refund")
     # VAT in €2,500 at 20% = €416.67; keep 60–75% of it; × 1.08
     assert (refund.low, refund.high) == (Decimal("-337.50"), Decimal("-270.00"))
     assert r.refund_status == "estimated"
 
 
 def test_refund_bounded_when_fees_unverified(policy_raw):
-    policy_raw["fr_refund_operator_fee_share"]["verified"] = False
+    policy_raw["countries"]["fr"]["fee_share"]["verified"] = False
     r = calc(Policy(policy_raw))
-    refund = line(r.fr_lines, "VAT refund")
+    refund = line(r.dest_lines, "VAT refund")
     assert r.refund_status == "bounded"
     assert (refund.low, refund.high) == (Decimal("-450.00"), Decimal("0"))  # full VAT €416.67 × 1.08
 
 
 def test_refund_not_calculated_when_vat_rate_unverified(policy_raw):
-    policy_raw["fr_standard_vat_rate"]["verified"] = False
+    policy_raw["countries"]["fr"]["vat_rate"]["verified"] = False
     r = calc(Policy(policy_raw))
     assert r.refund_status == "not_calculated"
-    assert r.fr_net_low_usd is None  # unknown, not zero
+    assert r.dest_net_low_usd is None  # unknown, not zero
     assert any("VAT refund" in x for x in r.not_included)
 
 
 def test_quoted_refund_overrides_estimate(policy):
     r = calc(policy, quoted_refund_eur="300")
     assert r.refund_status == "user_quoted"
-    assert line(r.fr_lines, "VAT refund").low == Decimal("-324.00")
+    assert line(r.dest_lines, "VAT refund").low == Decimal("-324.00")
 
 
 @pytest.mark.parametrize(
@@ -69,7 +69,7 @@ def test_quoted_refund_overrides_estimate(policy):
 def test_ineligible_refund_is_zero_with_reason(policy, overrides, reason):
     r = calc(policy, **overrides)
     assert r.refund_status == "not_eligible"
-    refund = line(r.fr_lines, "VAT refund")
+    refund = line(r.dest_lines, "VAT refund")
     assert refund.low == refund.high == 0
     assert reason in refund.note
 
@@ -81,13 +81,13 @@ def test_same_store_total_can_make_small_item_eligible(policy):
 
 def test_unknown_shop_participation_puts_floor_at_zero(policy):
     r = calc(policy, shop_offers_tax_free="unknown")
-    assert line(r.fr_lines, "VAT refund").high == 0
+    assert line(r.dest_lines, "VAT refund").high == 0
     assert any("Not confirmed" in a for a in r.assumptions)
 
 
 def test_customs_within_flat_band(policy):
     r = calc(policy, fr_price_eur="1200.00")  # $1,296 → (1296 − 800) × 3%
-    customs = line(r.fr_lines, "US customs")
+    customs = line(r.dest_lines, "US customs")
     assert r.customs_status == "estimated"
     assert customs.low == customs.high == Decimal("14.88")
 
@@ -99,31 +99,45 @@ def test_customs_none_due_under_exemption(policy):
 
 def test_customs_is_marginal_to_other_purchases(policy):
     r = calc(policy, fr_price_eur="500.00", other_purchases_usd="900")  # duty(1440) − duty(900) = 19.20 − 3.00
-    assert line(r.fr_lines, "US customs").low == Decimal("16.20")
+    assert line(r.dest_lines, "US customs").low == Decimal("16.20")
 
 
 def test_customs_above_band_is_partial_and_open_ended(policy):
     r = calc(policy)  # $2,700: 900 above the $1,800 ceiling
-    customs = line(r.fr_lines, "US customs")
-    assert r.customs_status == "partial"
-    assert customs.low == Decimal("30.00") and customs.high is None
-    assert r.fr_net_high_usd is None
-    assert r.fr_net_low_usd == Decimal("2392.50")  # 2700 − 337.50 + 30
-    assert "up to $873.75" in r.headline
+    flat = line(r.dest_lines, "US customs duty on return (flat-rate part)")
+    above = line(r.dest_lines, "US duty on the $900.00 above $1,800.00")
+    assert r.customs_status == "partial" and r.above_band_usd == Decimal("900.00")
+    assert flat.low == flat.high == Decimal("30.00")
+    assert above.kind == "not_calculated" and above.low is None and above.high is None
+    assert r.dest_net_high_usd is None and r.savings_low_usd is None  # the full cost stays unknown
+    assert r.dest_net_low_usd == Decimal("2392.50")  # 2700 − 337.50 + 30
+    assert r.savings_before_duty_high_usd == Decimal("873.75")
+    assert "before US duty on the $900.00 above $1,800.00" in r.headline
+    assert any("$900.00 of value above $1,800.00" in n for n in r.not_included)
+
+
+def test_user_duty_rate_completes_the_estimate(policy):
+    r = calc(policy, duty_rate_percent="10")  # $900 above the band at 10% = $90
+    above = line(r.dest_lines, "US duty on the $900.00 above $1,800.00 (10%, your rate)")
+    assert r.customs_status == "user_rate" and above.kind == "user" and above.low == above.high == Decimal("90.00")
+    assert r.dest_net_low_usd == Decimal("2482.50")  # 2700 − 337.50 + 30 + 90
+    assert r.dest_net_high_usd is not None and r.savings_low_usd is not None
+    assert r.savings_before_duty_low_usd == r.savings_low_usd  # nothing left out
+    assert any("rate you entered" in a for a in r.assumptions)
 
 
 def test_customs_not_calculated_when_unverified(policy_raw):
     policy_raw["us_flat_duty_rate"]["verified"] = False
     r = calc(Policy(policy_raw), fr_price_eur="1200.00")
     assert r.customs_status == "not_calculated"
-    assert r.fr_net_high_usd is None
+    assert r.dest_net_high_usd is None
 
 
 def test_full_headline_when_everything_known(policy):
     r = calc(policy, fr_price_eur="1200.00", us_price_usd="1500")
     # US 1500 × 1.08875 = 1633.13; FR 1296 − (129.60..162.00) + 14.88
     assert r.us_total_usd == Decimal("1633.13")
-    assert (r.fr_net_low_usd, r.fr_net_high_usd) == (Decimal("1148.88"), Decimal("1181.28"))
+    assert (r.dest_net_low_usd, r.dest_net_high_usd) == (Decimal("1148.88"), Decimal("1181.28"))
     assert (r.savings_low_usd, r.savings_high_usd) == (Decimal("451.85"), Decimal("484.25"))
     assert r.headline.startswith("France is cheaper by $451.85–$484.25")
 
@@ -149,7 +163,7 @@ def test_user_rate_and_omitted_tax(policy):
 
 def test_user_fx_override(policy):
     r = calc(policy, usd_per_eur="1.20")
-    assert line(r.fr_lines, "France list price").low == Decimal("3000.00")
+    assert line(r.dest_lines, "France list price").low == Decimal("3000.00")
 
 
 def test_no_fx_is_an_error(policy_raw):
@@ -175,24 +189,24 @@ def test_real_policy_runs_and_marks_unverified_vat(real_policy):
     """With the committed policy.json: the VAT rate is unverified, so no refund estimate."""
     r = calc(real_policy)
     assert r.refund_status in {"not_calculated", "bounded", "estimated"}
-    if not real_policy.get("fr_standard_vat_rate"):
+    if not real_policy.country("fr").get("vat_rate"):
         assert r.refund_status == "not_calculated"
 
 
 def test_headline_when_both_bounds_unknown(policy_raw):
-    policy_raw["fr_standard_vat_rate"]["verified"] = False
+    policy_raw["countries"]["fr"]["vat_rate"]["verified"] = False
     r = calc(Policy(policy_raw))  # refund unknown, customs partial
-    assert (r.fr_net_low_usd, r.fr_net_high_usd) == (None, None)
+    assert (r.dest_net_low_usd, r.dest_net_high_usd) == (None, None)
     assert "at least $2,730.00" in r.headline  # 2700 + 30 duty
 
 
 def test_assumed_fees_are_labeled_as_assumption(policy_raw):
-    policy_raw["fr_refund_operator_fee_share"]["basis"] = "assumption"
+    policy_raw["countries"]["fr"]["fee_share"]["basis"] = "assumption"
     r = calc(Policy(policy_raw))
-    refund = line(r.fr_lines, "VAT refund")
+    refund = line(r.dest_lines, "VAT refund")
     assert refund.kind == "assumption"
     assert (refund.low, refund.high) == (Decimal("-337.50"), Decimal("-270.00"))  # same math, different label
-    assert any("Refund fees are an assumption" in a for a in r.assumptions)
+    assert any("Refund fees in France are an assumption" in a for a in r.assumptions)
 
 
 def test_tariff_caveat_only_when_duty_is_owed(policy):

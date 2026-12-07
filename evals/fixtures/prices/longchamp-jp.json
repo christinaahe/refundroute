@@ -1,0 +1,419 @@
+{
+ "success": true,
+ "data": {
+  "query": "Longchamp Le Pliage",
+  "market": "jp",
+  "products": [
+   {
+    "position": 1,
+    "pid": 171215964,
+    "cluster_id": "2809305281559208",
+    "catalog_id": "14449231467252791134",
+    "title": "ロンシャン LONGCHAMP Le Pliage レディース Beige",
+    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQwZbwKWUu1gwo2zqTC-P7dFtshDVaUE-1Y6oUrob26YcZIgdqvRPMYnEFtpypDx7HZFrNp6KD6ihASVhM5P0FFdxRu6_KljHRvuHqcpVjSPSnIcZSdCzNYGdc",
+    "headline_price": 9333,
+    "headline_currency": "JPY",
+    "condition_label": "Pre-owned",
+    "source": "ブランディア オンラインショップ",
+    "multi_store": true,
+    "rating": 4.7,
+    "reviews": 15000,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "farfetch.com",
+      "seller_url": "https://www.farfetch.com",
+      "price": 20905.37,
+      "currency": "JPY",
+      "product_title": "Longchamp - Women - Small Le Pliage Original Tote Bag - Neutrals - Polyamide/recycled Fibre/calf Leather/nylon - Os",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 14 – 15 ¥4,100",
+      "shipping": 4100,
+      "url": "https://www.farfetch.com/ie/shopping/women/longchamp-small-le-pliage-original-tote-bag-item-23527796.aspx?lang=en-US&size=1"
+     },
+     {
+      "seller": "The Mint Company",
+      "seller_url": "https://www.themintcompany.com",
+      "price": 20191.11,
+      "currency": "JPY",
+      "product_title": "Crossbody Le Pliage Original Sac A Main S talla T/U",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 8 – 18 ¥5,924",
+      "shipping": 5924,
+      "url": "https://www.themintcompany.com/en/longchamp/45811-longchamp-le-pliage-original-sac-a-main-s-l1621089p86-p86.html"
+     },
+     {
+      "seller": "Julian Fashion",
+      "seller_url": "https://www.julian-fashion.com",
+      "price": 16800,
+      "currency": "JPY",
+      "product_title": "LONGCHAMP Longchamp Handbag with Leather Details",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 12 – 15 ¥5,500",
+      "shipping": 5500,
+      "url": "https://www.julian-fashion.com/en-jp/products/longchamp-handbag-with-leather-details"
+     },
+     {
+      "seller": "Culture Circle",
+      "seller_url": "https://www.culture-circle.com",
+      "price": 45889,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Original M Handbag Fawn",
+      "stock_status": "See merchant for availability",
+      "delivery_info": "Free delivery between Dec 10 – 18",
+      "shipping": 0,
+      "url": "https://www.culture-circle.com/jp/products/dawntown-longchamp-le-pliage-original-m-handbag-fawn-l1623089p86"
+     },
+     {
+      "seller": "Culture Circle",
+      "seller_url": "https://www.culture-circle.com",
+      "price": 50229,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Original S Handbag Fawn - Recycled canvas",
+      "stock_status": "See merchant for availability",
+      "delivery_info": "Free delivery between Dec 10 – 18",
+      "shipping": 0,
+      "url": "https://www.culture-circle.com/jp/products/longchamp-le-pliage-original-s-handbag-fawn-recycled-canvas"
+     }
+    ],
+    "offerCount": 5,
+    "product_ref": {
+     "id": "171215964",
+     "id_type": "pricesapi",
+     "market": "jp"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 171215949,
+    "cluster_id": "4878206732345692256",
+    "catalog_id": "78682785843808601",
+    "title": "LONGCHAMP Le Pliage Original",
+    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRYOqfZi07oKi_P4QRavuR-a99rN_ttpLKypKRcL3ENkqnw0wfjTT2Grzx16qCjs40qc2oyzs49wcyl74ggHWgiyVXi3Sxd9n4NVdz6hJLhVZJ9Ci0DEGoFu9o",
+    "headline_price": 12832,
+    "headline_currency": "JPY",
+    "condition_label": null,
+    "source": "Monti Boutique",
+    "multi_store": true,
+    "rating": 4.7,
+    "reviews": 1100,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Cettire",
+      "seller_url": "https://www.cettire.com",
+      "price": 21200,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Folding Tote Bag - Only One Size",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery ¥2,500",
+      "shipping": 2500,
+      "url": "https://www.cettire.com/jp/products/longchamp-le-pliage-folding-tote-bag-98373537/cmVhY3Rpb24vcHJvZHVjdDo2cDZ2TVF0NXVDSm81dXd6bQ==?lng=en"
+     },
+     {
+      "seller": "farfetch.com",
+      "seller_url": "https://www.farfetch.com",
+      "price": 16556.05,
+      "currency": "JPY",
+      "product_title": "Longchamp - Women - Le Pliage Original Mini Pouch - Brown - Polyamide/recycled Polyamide/bovine Leather - Os",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 14 – 15 ¥4,100",
+      "shipping": 4100,
+      "url": "https://www.farfetch.com/ie/shopping/women/longchamp-le-pliage-original-mini-pouch-item-17552874.aspx?lang=en-US&size=1"
+     },
+     {
+      "seller": "londonkelly.com.hk",
+      "seller_url": "https://londonkelly.com.hk",
+      "price": 19000,
+      "currency": "JPY",
+      "product_title": "LONGCHAMP Le Pliage Original Pouch with Handle Polyamide Canvas(Many) | LONDONKELLY Sage",
+      "stock_status": "In stock",
+      "delivery_info": null,
+      "shipping": null,
+      "url": "https://londonkelly.com.hk/en/products/longchamp-handbags-34175089001?variant=40292283383872&country=JP&currency=JPY"
+     },
+     {
+      "seller": "The Mint Company",
+      "seller_url": "https://www.themintcompany.com",
+      "price": 15661.61,
+      "currency": "JPY",
+      "product_title": "Handbag longchamp handbag womanle pliage original - 34175089p71 p71 talla T/U",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 8 – 18 ¥5,924",
+      "shipping": 5924,
+      "url": "https://www.themintcompany.com/es/61119-longchamp-le-pliage-original-34175089p71-p71.html"
+     },
+     {
+      "seller": "eBay - highndhaven",
+      "seller_url": "https://www.ebay.com",
+      "price": 23933.45,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Original Handle Pouch Black Blue Navy Paper Red",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery ¥3,446",
+      "shipping": 3446,
+      "url": "https://www.ebay.com/itm/186415663111?chn=ps&mkevt=1&mkcid=28&var=694460230024&google_free_listing_action=view_item"
+     },
+     {
+      "seller": "The Mirage Store",
+      "seller_url": "https://themirage.store",
+      "price": 25924.82,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Fawn Pouch With Handle Chestnut",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery ¥2,939",
+      "shipping": 2939,
+      "url": "https://themirage.store/products/longchamp-le-pliage-fawn-pouch-with-handle-chestnut?variant=56149659156553&country=AE&currency=INR"
+     },
+     {
+      "seller": "Mainstreet Marketplace",
+      "seller_url": "https://marketplace.mainstreet.co.in",
+      "price": 48048.8,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Original Pouch with handle Fawn | Mainstreet",
+      "stock_status": "In stock",
+      "delivery_info": null,
+      "shipping": null,
+      "url": "https://marketplace.mainstreet.co.in/products/longchamp-le-pliage-original-pouch-with-handle-fawn?variant=47799857119476&country=AE&currency=INR"
+     },
+     {
+      "seller": "farfetch.com",
+      "seller_url": "https://www.farfetch.com",
+      "price": 16550.09,
+      "currency": "JPY",
+      "product_title": "Longchamp - Unisex - Le Pliage Original Pouch - Brown - Polyamide/fabric/calf Leather - Os",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 14 – 15 ¥4,100",
+      "shipping": 4100,
+      "url": "https://www.farfetch.com/ie/shopping/women/longchamp-le-pliage-original-pouch-item-36316324.aspx?lang=en-US&size=1"
+     },
+     {
+      "seller": "londonkelly.com.hk",
+      "seller_url": "https://londonkelly.com.hk",
+      "price": 19200,
+      "currency": "JPY",
+      "product_title": "LONGCHAMP Le Pliage Green Pouch with Handle Polyamide Canvas(Many) | LONDONKELLY Chestnut",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery ¥5,200",
+      "shipping": 5200,
+      "url": "https://londonkelly.com.hk/en/products/longchamp-handbags-34175919p66?variant=40298108649536&country=JP&currency=JPY"
+     },
+     {
+      "seller": "farfetch.com",
+      "seller_url": "https://www.farfetch.com",
+      "price": 16550.09,
+      "currency": "JPY",
+      "product_title": "Longchamp - Women - Le Pliage Original Pouch - Yellow - Polyamide/bovine Leather/recycled Polyamide - Os",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 14 – 15 ¥4,100",
+      "shipping": 4100,
+      "url": "https://www.farfetch.com/ie/shopping/women/longchamp-le-pliage-original-pouch-item-23527787.aspx?lang=en-US&size=1"
+     },
+     {
+      "seller": "Julian Fashion",
+      "seller_url": "https://www.julian-fashion.com",
+      "price": 13100,
+      "currency": "JPY",
+      "product_title": "LONGCHAMP Le Pliage Original Pouch",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 12 – 15 ¥5,500",
+      "shipping": 5500,
+      "url": "https://www.julian-fashion.com/en-jp/products/le-pliage-original-pouch-34175089p86"
+     },
+     {
+      "seller": "Julian Fashion",
+      "seller_url": "https://www.julian-fashion.com",
+      "price": 13100,
+      "currency": "JPY",
+      "product_title": "LONGCHAMP Le Pliage Original Pouch in Mocha",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 12 – 15 ¥5,500",
+      "shipping": 5500,
+      "url": "https://www.julian-fashion.com/en-jp/products/le-pliage-original-pouch-in-mocha"
+     },
+     {
+      "seller": "Culture Circle",
+      "seller_url": "https://www.culture-circle.com",
+      "price": 36129,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Fawn Pouch With Handle Chestnut",
+      "stock_status": "See merchant for availability",
+      "delivery_info": "Free delivery between Dec 10 – 18",
+      "shipping": 0,
+      "url": "https://www.culture-circle.com/jp/products/longchamp-le-pliage-fawn-pouch-with-handle-chestnut"
+     },
+     {
+      "seller": "Culture Circle",
+      "seller_url": "https://www.culture-circle.com",
+      "price": 33969,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Original Pouch Brown",
+      "stock_status": "See merchant for availability",
+      "delivery_info": "Free delivery between Dec 10 – 18",
+      "shipping": 0,
+      "url": "https://www.culture-circle.com/jp/products/longchamp-le-pliage-original-pouch-brown"
+     },
+     {
+      "seller": "Cettire",
+      "seller_url": "https://www.cettire.com",
+      "price": 18200,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Zipped Tote Bag - Only One Size",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery ¥2,500",
+      "shipping": 2500,
+      "url": "https://www.cettire.com/jp/products/longchamp-top-handle-tote-bag-966772995/cmVhY3Rpb24vcHJvZHVjdDpRQnZ4WGc4RjZFdkt0YWZ5QQ==?lng=en"
+     }
+    ],
+    "offerCount": 15,
+    "product_ref": {
+     "id": "171215949",
+     "id_type": "pricesapi",
+     "market": "jp"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 171215951,
+    "cluster_id": "7230112860790361398",
+    "catalog_id": "13057325055945518056",
+    "title": "LONGCHAMP 'Le Pilage Xtra Exotique",
+    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQjPfF9CwEsIATUhg1lUOW8_5R7ok6330zdaFqhJcHzGpzdwkawflJVe9EuZu_mzg9i8KR_pMi5MzO1LgWMGgU_Nyca6RSDd_abvI0oy2Dd0sqeApjzwU458w",
+    "headline_price": 102300,
+    "headline_currency": "JPY",
+    "condition_label": null,
+    "source": "ロンシャン公式",
+    "multi_store": false,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "ロンシャン公式",
+      "seller_url": "https://www.longchamp.com",
+      "price": 102300,
+      "currency": "JPY",
+      "product_title": "トップハンドルバッグ XS Le Pliage Xtra グレー Longchamp",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Dec 11 – 18",
+      "shipping": 0,
+      "url": "https://www.longchamp.com/jp/ja/10409HKS112.html"
+     },
+     {
+      "seller": "farfetch.com",
+      "seller_url": "https://www.farfetch.com",
+      "price": 119683.27,
+      "currency": "JPY",
+      "product_title": "Longchamp - Women - Le Pliage Xtra Handbag - Grey - Calf Leather/calf Leather/calf Leather - Os",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 14 – 15 ¥4,100",
+      "shipping": 4100,
+      "url": "https://www.farfetch.com/ie/shopping/women/longchamp-le-pliage-xtra-handbag-item-41098753.aspx?lang=en-US&size=1"
+     },
+     {
+      "seller": "The Mint Company",
+      "seller_url": "https://www.themintcompany.com",
+      "price": 85363.61,
+      "currency": "JPY",
+      "product_title": "Crossbody Le Pliage Xtra Exotique - Sac Porté Travers talla T/U",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 8 – 18 ¥5,924",
+      "shipping": 5924,
+      "url": "https://www.themintcompany.com/en/longchamp/61238-longchamp-le-pliage-xtra-exotique---sac-port--travers-10409hks112-112.html"
+     },
+     {
+      "seller": "ロンシャン公式",
+      "seller_url": "https://www.longchamp.com",
+      "price": 102300,
+      "currency": "JPY",
+      "product_title": "トップハンドルバッグ XS Le Pliage Xtra リラ Longchamp",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Dec 11 – 18",
+      "shipping": 0,
+      "url": "https://www.longchamp.com/jp/ja/10409HKS619.html"
+     },
+     {
+      "seller": "farfetch.com",
+      "seller_url": "https://www.farfetch.com",
+      "price": 115200,
+      "currency": "JPY",
+      "product_title": "Longchamp - Women - ルプリアージュ エクストラ ハンドバッグ - グレー - カーフレザー/カーフレザー/カーフレザー - Os",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery ¥1,500",
+      "shipping": 1500,
+      "url": "https://www.farfetch.com/jp/shopping/women/longchamp--item-41098753.aspx?lang=ja-JP&size=1"
+     },
+     {
+      "seller": "The Mint Company",
+      "seller_url": "https://www.themintcompany.com",
+      "price": 85394.38,
+      "currency": "JPY",
+      "product_title": "Crossbody longchamp crossbody womanle pliage xtra exotique - sac porté travers - 10409hks112 112 talla T/U",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 8 – 18 ¥5,926",
+      "shipping": 5926,
+      "url": "https://www.themintcompany.com/es/61238-longchamp-le-pliage-xtra-exotique---sac-port--travers-10409hks112-112.html"
+     },
+     {
+      "seller": "Mainstreet Marketplace",
+      "seller_url": "https://marketplace.mainstreet.co.in",
+      "price": 163611.55,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Xtra XS Handbag Lilac | Mainstreet",
+      "stock_status": "Out of stock",
+      "delivery_info": null,
+      "shipping": null,
+      "url": "https://marketplace.mainstreet.co.in/products/longchamp-le-pliage-xtra-xs-handbag-lilac?variant=68547586097396&country=AE&currency=INR"
+     },
+     {
+      "seller": "Mainstreet Marketplace",
+      "seller_url": "https://marketplace.mainstreet.co.in",
+      "price": 163611.55,
+      "currency": "JPY",
+      "product_title": "Longchamp Le Pliage Xtra XS Handbag Grey | Mainstreet",
+      "stock_status": "Out of stock",
+      "delivery_info": null,
+      "shipping": null,
+      "url": "https://marketplace.mainstreet.co.in/products/longchamp-le-pliage-xtra-xs-handbag-grey?variant=68547586130164&country=AE&currency=INR"
+     },
+     {
+      "seller": "Qoo10 キューテン",
+      "seller_url": "https://www.qoo10.jp",
+      "price": 99352,
+      "currency": "JPY",
+      "product_title": "[Longchamp] LONGCHAMP ル プリアージュ エクストラ エキゾチック クロスバッグ 10409HKS112",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.qoo10.jp/gmkt.inc/goods/goods.aspx?goodscode=1223992938&jaehuid=2026361613"
+     }
+    ],
+    "offerCount": 9,
+    "product_ref": {
+     "id": "171215951",
+     "id_type": "pricesapi",
+     "market": "jp"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 23213,
+  "raw_count": 53,
+  "gid_bearing_count": 3,
+  "discover_ms": 3615,
+  "products_ms": 19555,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-07T18:30:53.908Z",
+  "schedule_state": "not_scheduled"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

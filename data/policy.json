@@ -1,5 +1,5 @@
 {
-  "_note": "Every policy number used by the calculator. A value is used only when verified is true. Only a human who has read the source sets verified to true. See CLAUDE.md rule 7.",
+  "_note": "Every policy number used by the calculator. A value is used only when verified is true. Only a human who has read the source sets verified to true. See CLAUDE.md rule 7. Destination numbers live under countries.<code>; shared US numbers stay at the top level. FX fallbacks are fx_usd_per_<currency>.",
   "fx_usd_per_eur": {
     "value": "1.0801",
     "as_of": "2026-12-04",
@@ -7,50 +7,6 @@
     "source_title": "ECB euro foreign exchange reference rates",
     "checked": "2026-12-06",
     "verified": true
-  },
-  "fr_standard_vat_rate": {
-    "value": "0.20",
-    "rule": "Standard rate in metropolitan France; applies to all goods not given a reduced rate. Clothing, handbags, leather goods and shoes have no reduced rate.",
-    "source": "https://www.economie.gouv.fr/particuliers/impots-et-fiscalite/gerer-mes-autres-impots-et-taxes/tva-quels-sont-les-taux-de-votre-quotidien",
-    "source_title": "French Ministry of the Economy: TVA, quels sont les taux de votre quotidien ? (11/12/2025)",
-    "checked": "2026-12-06",
-    "verified": true,
-    "verified_by": "Christina"
-  },
-  "fr_detaxe_min_purchase_eur": {
-    "value": "100",
-    "rule": "Same-store, same-day total including VAT must be greater than this amount.",
-    "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
-    "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
-    "checked": "2026-12-06",
-    "verified": true
-  },
-  "fr_detaxe_min_age": {
-    "value": "16",
-    "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
-    "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
-    "checked": "2026-12-06",
-    "verified": true
-  },
-  "fr_detaxe_max_stay_months": {
-    "value": "6",
-    "rule": "Visitor must be in France for less than this many months.",
-    "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
-    "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
-    "checked": "2026-12-06",
-    "verified": true
-  },
-  "fr_refund_operator_fee_share": {
-    "low": "0.25",
-    "high": "0.40",
-    "meaning": "Share of the VAT kept by the shop or refund operator (0.0 to 1.0). The traveler receives VAT x (1 - share).",
-    "basis": "assumption",
-    "rationale": "Refund operators do not publish their fees, and French Customs does not regulate them. GoodVAT's France guide uses a 30% fee as its estimate; travelers' reported refunds online are consistent with 25-40%. Team assumption, shown as such in every result.",
-    "source": "https://goodvat.com/guides/eu-vat/vat-refund-france/",
-    "source_title": "Team assumption (25–40% fee), informed by GoodVAT's France VAT refund guide (30% estimate)",
-    "checked": "2026-12-06",
-    "verified": true,
-    "verified_by": "Christina"
   },
   "us_returning_resident_exemption_usd": {
     "value": "800",
@@ -102,6 +58,635 @@
         "checked": "2026-12-06",
         "verified": true,
         "verified_by": "Claude (read Pub 718-C and TB-ST-530), approved by Christina 2026-12-06"
+      }
+    }
+  },
+  "fx_usd_per_jpy": {
+    "value": "0.0062331",
+    "as_of": "2026-12-07",
+    "source": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+    "source_title": "ECB euro foreign exchange reference rates (cross rate to USD, via Frankfurter)",
+    "checked": null,
+    "verified": false,
+    "note": "Fetched from the ECB data via Frankfurter on 2026-12-07 as a fallback for API outages. A person must confirm it against the ECB page and set checked/verified."
+  },
+  "fx_usd_per_gbp": {
+    "value": "1.2986",
+    "as_of": "2026-12-07",
+    "source": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+    "source_title": "ECB euro foreign exchange reference rates (cross rate to USD, via Frankfurter)",
+    "checked": null,
+    "verified": false,
+    "note": "Fetched from the ECB data via Frankfurter on 2026-12-07 as a fallback for API outages. A person must confirm it against the ECB page and set checked/verified."
+  },
+  "fx_usd_per_krw": {
+    "value": "0.00076201",
+    "as_of": "2026-12-07",
+    "source": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+    "source_title": "ECB euro foreign exchange reference rates (cross rate to USD, via Frankfurter)",
+    "checked": null,
+    "verified": false,
+    "note": "Fetched from the ECB data via Frankfurter on 2026-12-07 as a fallback for API outages. A person must confirm it against the ECB page and set checked/verified."
+  },
+  "fx_usd_per_chf": {
+    "value": "1.1735",
+    "as_of": "2026-12-07",
+    "source": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+    "source_title": "ECB euro foreign exchange reference rates (cross rate to USD, via Frankfurter)",
+    "checked": null,
+    "verified": false,
+    "note": "Fetched from the ECB data via Frankfurter on 2026-12-07 as a fallback for API outages. A person must confirm it against the ECB page and set checked/verified."
+  },
+  "countries": {
+    "fr": {
+      "name": "France",
+      "currency": "EUR",
+      "market": "fr",
+      "places": [
+        "france",
+        "paris",
+        "french",
+        "nice",
+        "lyon",
+        "marseille",
+        "cannes",
+        "bordeaux"
+      ],
+      "refund_rule_url": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
+      "vat_rate": {
+        "value": "0.20",
+        "rule": "Standard rate in metropolitan France; applies to all goods not given a reduced rate. Clothing, handbags, leather goods and shoes have no reduced rate.",
+        "source": "https://www.economie.gouv.fr/particuliers/impots-et-fiscalite/gerer-mes-autres-impots-et-taxes/tva-quels-sont-les-taux-de-votre-quotidien",
+        "source_title": "French Ministry of the Economy: TVA, quels sont les taux de votre quotidien ? (11/12/2025)",
+        "checked": "2026-12-06",
+        "verified": true,
+        "verified_by": "Christina"
+      },
+      "refund_available": {
+        "value": true,
+        "rule": "Non-EU residents can get French VAT back on goods they take home (détaxe).",
+        "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
+        "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
+        "checked": "2026-12-06",
+        "verified": true
+      },
+      "refund_mechanism": {
+        "value": "refund_after_export",
+        "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
+        "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
+        "checked": "2026-12-06",
+        "verified": true,
+        "rule": "Refund after the slip is validated at PABLO on departure; the shop may refund at purchase."
+      },
+      "min_purchase_local": {
+        "value": "100",
+        "rule": "Same-store, same-day total including VAT must be greater than this amount.",
+        "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
+        "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
+        "checked": "2026-12-06",
+        "verified": true,
+        "comparison": "over",
+        "scope": "same shop, same day"
+      },
+      "min_age": {
+        "value": "16",
+        "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
+        "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
+        "checked": "2026-12-06",
+        "verified": true
+      },
+      "max_stay_months": {
+        "value": "6",
+        "rule": "Visitor must be in France for less than this many months.",
+        "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
+        "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
+        "checked": "2026-12-06",
+        "verified": true
+      },
+      "fee_share": {
+        "low": "0.25",
+        "high": "0.40",
+        "meaning": "Share of the VAT kept by the shop or refund operator (0.0 to 1.0). The traveler receives VAT x (1 - share).",
+        "basis": "assumption",
+        "rationale": "Refund operators do not publish their fees, and French Customs does not regulate them. GoodVAT's France guide uses a 30% fee as its estimate; travelers' reported refunds online are consistent with 25-40%. Team assumption, shown as such in every result.",
+        "source": "https://goodvat.com/guides/eu-vat/vat-refund-france/",
+        "source_title": "Team assumption (25–40% fee), informed by GoodVAT's France VAT refund guide (30% estimate)",
+        "checked": "2026-12-06",
+        "verified": true,
+        "verified_by": "Christina"
+      }
+    },
+    "it": {
+      "name": "Italy",
+      "currency": "EUR",
+      "market": "it",
+      "places": [
+        "italy",
+        "italian",
+        "milan",
+        "rome",
+        "florence",
+        "venice",
+        "naples"
+      ],
+      "refund_rule_url": null,
+      "vat_rate": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+      },
+      "refund_available": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+      },
+      "refund_mechanism": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+      },
+      "min_purchase_local": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Minimum purchase to qualify, in local currency, tax included.",
+        "comparison": null,
+        "scope": null
+      },
+      "min_age": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "max_stay_months": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "fee_share": {
+        "low": null,
+        "high": null,
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
+        "basis": null,
+        "rationale": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      }
+    },
+    "es": {
+      "name": "Spain",
+      "currency": "EUR",
+      "market": "es",
+      "places": [
+        "spain",
+        "spanish",
+        "madrid",
+        "barcelona",
+        "seville",
+        "valencia",
+        "malaga"
+      ],
+      "refund_rule_url": null,
+      "vat_rate": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+      },
+      "refund_available": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+      },
+      "refund_mechanism": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+      },
+      "min_purchase_local": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Minimum purchase to qualify, in local currency, tax included.",
+        "comparison": null,
+        "scope": null
+      },
+      "min_age": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "max_stay_months": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "fee_share": {
+        "low": null,
+        "high": null,
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
+        "basis": null,
+        "rationale": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      }
+    },
+    "nl": {
+      "name": "Netherlands",
+      "currency": "EUR",
+      "market": "nl",
+      "places": [
+        "netherlands",
+        "dutch",
+        "holland",
+        "amsterdam",
+        "rotterdam",
+        "the hague"
+      ],
+      "refund_rule_url": null,
+      "vat_rate": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+      },
+      "refund_available": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+      },
+      "refund_mechanism": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+      },
+      "min_purchase_local": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Minimum purchase to qualify, in local currency, tax included.",
+        "comparison": null,
+        "scope": null
+      },
+      "min_age": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "max_stay_months": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "fee_share": {
+        "low": null,
+        "high": null,
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
+        "basis": null,
+        "rationale": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      }
+    },
+    "jp": {
+      "name": "Japan",
+      "currency": "JPY",
+      "market": "jp",
+      "places": [
+        "japan",
+        "japanese",
+        "tokyo",
+        "osaka",
+        "kyoto"
+      ],
+      "refund_rule_url": null,
+      "vat_rate": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+      },
+      "refund_available": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+      },
+      "refund_mechanism": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+      },
+      "min_purchase_local": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Minimum purchase to qualify, in local currency, tax included.",
+        "comparison": null,
+        "scope": null
+      },
+      "min_age": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "max_stay_months": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "fee_share": {
+        "low": null,
+        "high": null,
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
+        "basis": null,
+        "rationale": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      }
+    },
+    "gb": {
+      "name": "United Kingdom",
+      "currency": "GBP",
+      "market": "gb",
+      "places": [
+        "united kingdom",
+        "uk",
+        "england",
+        "britain",
+        "great britain",
+        "london",
+        "edinburgh",
+        "manchester"
+      ],
+      "refund_rule_url": null,
+      "vat_rate": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+      },
+      "refund_available": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+      },
+      "refund_mechanism": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+      },
+      "min_purchase_local": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Minimum purchase to qualify, in local currency, tax included.",
+        "comparison": null,
+        "scope": null
+      },
+      "min_age": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "max_stay_months": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "fee_share": {
+        "low": null,
+        "high": null,
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
+        "basis": null,
+        "rationale": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      }
+    },
+    "kr": {
+      "name": "South Korea",
+      "currency": "KRW",
+      "market": "kr",
+      "places": [
+        "south korea",
+        "korea",
+        "korean",
+        "seoul",
+        "busan"
+      ],
+      "refund_rule_url": null,
+      "vat_rate": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+      },
+      "refund_available": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+      },
+      "refund_mechanism": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+      },
+      "min_purchase_local": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Minimum purchase to qualify, in local currency, tax included.",
+        "comparison": null,
+        "scope": null
+      },
+      "min_age": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "max_stay_months": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "fee_share": {
+        "low": null,
+        "high": null,
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
+        "basis": null,
+        "rationale": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      }
+    },
+    "ch": {
+      "name": "Switzerland",
+      "currency": "CHF",
+      "market": "ch",
+      "places": [
+        "switzerland",
+        "swiss",
+        "zurich",
+        "geneva",
+        "lucerne",
+        "basel"
+      ],
+      "refund_rule_url": null,
+      "vat_rate": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+      },
+      "refund_available": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+      },
+      "refund_mechanism": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+      },
+      "min_purchase_local": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "rule": "Minimum purchase to qualify, in local currency, tax included.",
+        "comparison": null,
+        "scope": null
+      },
+      "min_age": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "max_stay_months": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
+      },
+      "fee_share": {
+        "low": null,
+        "high": null,
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
+        "basis": null,
+        "rationale": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false
       }
     }
   }

@@ -1,0 +1,199 @@
+{
+ "success": true,
+ "data": {
+  "query": "Longchamp Le Pliage",
+  "market": "ch",
+  "products": [
+   {
+    "position": 1,
+    "pid": 171215680,
+    "cluster_id": "1935899505344080149",
+    "catalog_id": "11989625825884664382",
+    "title": "Longchamp Shopping Bag Le Pliage",
+    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSlH-zthrNa-dioHAi6P3V7UJao3f9KqhuGCXlaBbuEb5wdCSRhyLzjIbEdz3cHMidB7IJN44PKSIihI-AN7j95D08MmMtfC8035WHsOOMb",
+    "headline_price": null,
+    "headline_currency": "CHF",
+    "condition_label": null,
+    "source": null,
+    "multi_store": false,
+    "rating": 4.9,
+    "reviews": 35,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "marko.ch",
+      "seller_url": "https://marko.ch",
+      "price": 120,
+      "currency": "CHF",
+      "product_title": "Longchamp Le Pliage Cuir Shoulder Bag",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery CHF 15",
+      "shipping": 15,
+      "url": "https://marko.ch/fr/p/AnaB./longchamp-le-pliage-cuir-shoulder-bag-pe647f786"
+     },
+     {
+      "seller": "The Mirage Store",
+      "seller_url": "https://themirage.store",
+      "price": 608.2,
+      "currency": "CHF",
+      "product_title": "Le Pliage Xtra M Tote bag Nude - Leather",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery CHF 15.63",
+      "shipping": 15.63,
+      "url": "https://themirage.store/products/le-pliage-xtra-m-tote-bag-nude-leather?variant=54720147816521&country=AE&currency=INR"
+     },
+     {
+      "seller": "Vestiaire Collective - VestiaireCollective.ch",
+      "seller_url": "https://fr.vestiairecollective.com",
+      "price": 170,
+      "currency": "CHF",
+      "product_title": "Longchamp - Synthétique Marine pour Femme - de luxe d'occasion, bon état",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery CHF 1'000",
+      "shipping": 1,
+      "url": "https://fr.vestiairecollective.com/women-bags/handbags/longchamp/?product_id=73115391&setLocale=5.fr.CHF&authfee=false"
+     },
+     {
+      "seller": "Vestiaire Collective - VestiaireCollective.ch",
+      "seller_url": "https://de.vestiairecollective.com",
+      "price": 170,
+      "currency": "CHF",
+      "product_title": "Longchamp Synthetik for Damen",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery CHF 1'000",
+      "shipping": 1,
+      "url": "https://de.vestiairecollective.com/damen-taschen/handtaschen/longchamp/?product_id=73115391&setLocale=10.de.CHF&authfee=false"
+     },
+     {
+      "seller": "Mine & Yours",
+      "seller_url": "https://www.mineandyours.com",
+      "price": 89.76,
+      "currency": "CHF",
+      "product_title": "Longchamp Black Leather Le Pliage Large Tote Bag",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery CHF 77.79",
+      "shipping": 77.79,
+      "url": "https://www.mineandyours.com/products/longchamp-black-leather-le-pliage-large-tote-bag-my198175?variant=43245973241969&country=AE&currency=CAD"
+     },
+     {
+      "seller": "PinkOrchard.com",
+      "seller_url": "https://www.pinkorchard.com",
+      "price": 132.42,
+      "currency": "CHF",
+      "product_title": "Longchamp 1899002 Planetes Large Shoulder Tote Bag- Black",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery CHF 23.16",
+      "shipping": 23.16,
+      "url": "https://www.pinkorchard.com/products/longchamp-1899002-planetes-large-shoulder-tote-bag-gold?variant=32489851060269&country=AT&currency=EUR"
+     }
+    ],
+    "offerCount": 6,
+    "product_ref": {
+     "id": "171215680",
+     "id_type": "pricesapi",
+     "market": "ch"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 171215685,
+    "cluster_id": "9553914960061000671",
+    "catalog_id": "16987761747919507432",
+    "title": "Longchamp Cosmetic case with handle Le Pliage Original Amaranto",
+    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTTCWmAhHao5DpIdTAuoPuSvP7ajXDYgizFxTdCvvPo8Sq0lqbmps1Rm_e4Mbp1zCXN3XUQN8HnwGkZgHkKueHKbgUj8FvUYDy5AYwTP7WmywJdW0QR578_j2r7",
+    "headline_price": null,
+    "headline_currency": "CHF",
+    "condition_label": null,
+    "source": null,
+    "multi_store": false,
+    "rating": 4.8,
+    "reviews": 22,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "farfetch.com",
+      "seller_url": "https://www.farfetch.com",
+      "price": 90,
+      "currency": "CHF",
+      "product_title": "Longchamp - Women - Le Pliage One Pouch - Red - Recycled Canvas/calf Leather - Os",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery CHF 15",
+      "shipping": 15,
+      "url": "https://www.farfetch.com/ch/shopping/women/longchamp-le-pliage-one-pouch-item-36102612.aspx?lang=en-US&size=1"
+     },
+     {
+      "seller": "Culture Circle",
+      "seller_url": "https://www.culture-circle.com",
+      "price": 189,
+      "currency": "CHF",
+      "product_title": "Long Champ Longchamp Le Pliage Green Pouch with handle Pomegranate",
+      "stock_status": "See merchant for availability",
+      "delivery_info": "Free delivery between 10 – 18 Dec",
+      "shipping": 0,
+      "url": "https://www.culture-circle.com/ch/products/long-champ-longchamp-le-pliage-green-pouch-with-handle-pomegranate"
+     }
+    ],
+    "offerCount": 2,
+    "product_ref": {
+     "id": "171215685",
+     "id_type": "pricesapi",
+     "market": "ch"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 171215682,
+    "cluster_id": "4657587067908713715",
+    "catalog_id": "16739798349024152502",
+    "title": "Longchamp Le Pliage Energy L Shopping Bag",
+    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSZMl44NffKCgY-ymUqzH9ZE_miQANbDlE6pWbz3UqGCIoCpYAITNQN-bqScVbVLnsVetr50YqBCfHYwp0lE-8Et8YSsVZqMuSBCjRxzuHLS4ZXVp3Ro-0AhA",
+    "headline_price": null,
+    "headline_currency": "CHF",
+    "condition_label": null,
+    "source": null,
+    "multi_store": false,
+    "rating": 4.7,
+    "reviews": 818,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Culture Circle",
+      "seller_url": "https://www.culture-circle.com",
+      "price": 459,
+      "currency": "CHF",
+      "product_title": "Long Champ Longchamp Le Pliage Energy L Handbag Black",
+      "stock_status": "See merchant for availability",
+      "delivery_info": "Free delivery between 10 – 18 Dec",
+      "shipping": 0,
+      "url": "https://www.culture-circle.com/ch/products/long-champ-longchamp-le-pliage-energy-l-handbag-black"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "171215682",
+     "id_type": "pricesapi",
+     "market": "ch"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 17837,
+  "raw_count": 53,
+  "gid_bearing_count": 3,
+  "discover_ms": 3751,
+  "products_ms": 14000,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-07T18:30:48.633Z",
+  "schedule_state": "not_scheduled"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

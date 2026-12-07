@@ -32,7 +32,7 @@ CASES = ROOT / "evals" / "cases.json"
 RESULTS_DIR = ROOT / "evals" / "results"
 
 JUDGE_PROMPT = """\
-You grade an assistant that answers travelers' questions about French VAT refunds and US customs.
+You grade an assistant that answers travelers' questions about tourist tax refunds (e.g. French VAT refunds) and US customs.
 
 Question: {question}
 
@@ -75,9 +75,24 @@ def check(case: dict, turn, corpus: RuleCorpus) -> tuple[list[dict], dict | None
         add(f"called:{tool}", tool in called, f"called {called}")
     for tool in expect.get("tools_not_called", []):
         add(f"not_called:{tool}", tool not in called, f"called {called}")
+    proposal = turn.proposal or {}
+    dests = {d.get("country"): d for d in proposal.get("destinations") or []}
     for name, value in expect.get("fields", {}).items():
-        actual = (turn.proposal or {}).get(name, "<no proposal>")
+        if name.startswith("dest:"):  # "dest:fr.price_local" = a field of that destination's row
+            country, field = name[5:].split(".", 1)
+            actual = dests.get(country, {}).get(field, "<no such destination>")
+        else:
+            actual = proposal.get(name, "<no proposal>")
         add(f"field:{name}", _same(value, actual), f"expected {value!r}, got {actual!r}")
+    if "countries" in expect:
+        add("countries", sorted(dests) == sorted(expect["countries"]), f"compared {sorted(dests)}")
+    if "markets_searched" in expect:
+        searched = set()
+        for c in turn.tool_calls:
+            if c["name"] == "search_prices":
+                searched |= set((c["args"].get("queries") or {}).keys())
+        missing = sorted(set(expect["markets_searched"]) - searched)
+        add("markets_searched", not missing, f"searched {sorted(searched)}; missing {missing}")
     for file in expect.get("reads", []):
         add(f"read:{file}", file in read, f"read {read}")
     if "reply_any" in expect:
@@ -116,12 +131,16 @@ def run_case(case: dict, catalog: Catalog, policy: Policy) -> dict:
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "model_calls": 0}
     latency = 0.0
     rejected = 0
+    rejections = []  # the guard errors returned to the model, so a rejected attempt can be diagnosed
     for message in case["turns"]:
         turn = agent.run_turn(session, message)
         for k in usage:
             usage[k] += turn.usage[k]
         latency += turn.latency_s
-        rejected += sum(1 for c in turn.tool_calls if c["name"] == "propose_comparison" and '"status": "invalid"' in c["result"])
+        for c in turn.tool_calls:
+            if c["name"] in ("propose_comparison", "propose_suggestions") and '"status": "invalid"' in c["result"]:
+                rejected += 1
+                rejections.append(json.loads(c["result"]).get("errors"))
     checks, judge = check(case, turn, corpus)
     passed = all(c["pass"] for c in checks) and (judge is None or judge["pass"])
     return {
@@ -137,6 +156,7 @@ def run_case(case: dict, catalog: Catalog, policy: Policy) -> dict:
         "usage": usage,
         "latency_s": round(latency, 2),
         "rejected_proposals": rejected,
+        "rejections": rejections,
     }
 
 

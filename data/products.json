@@ -1,5 +1,5 @@
 {
-  "_note": "Curated catalog. Each side (us, fr) is verified separately: a price is shown to the agent only when that side has verified: true, which only a human sets after checking the source. basis says where the price came from: 'official' (brand site), 'official_archived' (brand site via a dated Wayback Machine snapshot). Secondary sources (blogs, price trackers) are not used for catalog prices. A side without a checked price makes the agent ask the user, who may enter a sales associate's quote.",
+  "_note": "Curated catalog. Each side (us, fr) is verified separately: a price is shown to the agent only when that side has verified: true, which only a human sets after checking the source. basis says where the price came from: 'official' (brand site), 'official_archived' (brand site via a dated Wayback Machine snapshot). Secondary sources (blogs, price trackers) are not used for catalog prices. A side without a checked price makes the agent ask the user, who may enter a sales associate's quote. Prices live under markets.<code> (us, fr, it, es, nl, jp, gb, kr, ch), each verified separately; suggest_category is one of handbags, shoes, small_leather_goods, clothing.",
   "products": [
     {
       "id": "chanel-classic-flap-small",
@@ -13,21 +13,26 @@
         "11.12",
         "chanel classic"
       ],
-      "us": {
-        "price_usd": null,
-        "url": null,
-        "checked": null,
-        "basis": null,
-        "verified": false
+      "category": "other",
+      "markets": {
+        "us": {
+          "price": null,
+          "currency": "USD",
+          "url": null,
+          "checked": null,
+          "basis": null,
+          "verified": false
+        },
+        "fr": {
+          "price": null,
+          "currency": "EUR",
+          "url": null,
+          "checked": null,
+          "basis": null,
+          "verified": false
+        }
       },
-      "fr": {
-        "price_eur": null,
-        "url": null,
-        "checked": null,
-        "basis": null,
-        "verified": false
-      },
-      "category": "other"
+      "suggest_category": "handbags"
     },
     {
       "id": "chanel-classic-flap-medium",
@@ -41,21 +46,26 @@
         "11.12",
         "chanel classic"
       ],
-      "us": {
-        "price_usd": null,
-        "url": null,
-        "checked": null,
-        "basis": null,
-        "verified": false
+      "category": "other",
+      "markets": {
+        "us": {
+          "price": null,
+          "currency": "USD",
+          "url": null,
+          "checked": null,
+          "basis": null,
+          "verified": false
+        },
+        "fr": {
+          "price": null,
+          "currency": "EUR",
+          "url": null,
+          "checked": null,
+          "basis": null,
+          "verified": false
+        }
       },
-      "fr": {
-        "price_eur": null,
-        "url": null,
-        "checked": null,
-        "basis": null,
-        "verified": false
-      },
-      "category": "other"
+      "suggest_category": "handbags"
     },
     {
       "id": "chanel-classic-flap-large",
@@ -69,21 +79,26 @@
         "chanel classic",
         "jumbo"
       ],
-      "us": {
-        "price_usd": null,
-        "url": null,
-        "checked": null,
-        "basis": null,
-        "verified": false
+      "category": "other",
+      "markets": {
+        "us": {
+          "price": null,
+          "currency": "USD",
+          "url": null,
+          "checked": null,
+          "basis": null,
+          "verified": false
+        },
+        "fr": {
+          "price": null,
+          "currency": "EUR",
+          "url": null,
+          "checked": null,
+          "basis": null,
+          "verified": false
+        }
       },
-      "fr": {
-        "price_eur": null,
-        "url": null,
-        "checked": null,
-        "basis": null,
-        "verified": false
-      },
-      "category": "other"
+      "suggest_category": "handbags"
     },
     {
       "id": "lv-neverfull-mm",
@@ -97,24 +112,29 @@
         "louis vuitton tote",
         "M46975"
       ],
-      "us": {
-        "price_usd": 2240,
-        "url": "https://us.louisvuitton.com/eng-us/products/neverfull-mm-monogram-nvprod5350101v/M46975",
-        "checked": "2026-08-11",
-        "basis": "official_archived",
-        "read_from": "https://web.archive.org/web/20260811140802/https://us.louisvuitton.com/eng-us/products/neverfull-mm-monogram-nvprod5350101v/M46975 (product JSON-LD: Neverfull MM, M46975, 2240 USD)",
-        "verified": true
-      },
-      "fr": {
-        "price_eur": 1550,
-        "url": "https://fr.louisvuitton.com/fra-fr/produits/sac-neverfull-mm-monogram-nvprod5350101v/M46975",
-        "checked": "2026-12-06",
-        "basis": "official",
-        "read_from": "Official French product page, opened in a browser by Christina (blocks automated fetches). Earlier Google-snippet screenshot of the same price: data/evidence/lv-neverfull-mm-M46975-eur-2026-12-06.png",
-        "verified": true
-      },
       "verified_by": "Christina, 2026-12-06 (US: official page via Wayback; FR: official French product page)",
-      "category": "other"
+      "category": "other",
+      "markets": {
+        "us": {
+          "price": 2240,
+          "currency": "USD",
+          "url": "https://us.louisvuitton.com/eng-us/products/neverfull-mm-monogram-nvprod5350101v/M46975",
+          "checked": "2026-08-11",
+          "basis": "official_archived",
+          "read_from": "https://web.archive.org/web/20260811140802/https://us.louisvuitton.com/eng-us/products/neverfull-mm-monogram-nvprod5350101v/M46975 (product JSON-LD: Neverfull MM, M46975, 2240 USD)",
+          "verified": true
+        },
+        "fr": {
+          "price": 1550,
+          "currency": "EUR",
+          "url": "https://fr.louisvuitton.com/fra-fr/produits/sac-neverfull-mm-monogram-nvprod5350101v/M46975",
+          "checked": "2026-12-06",
+          "basis": "official",
+          "read_from": "Official French product page, opened in a browser by Christina (blocks automated fetches). Earlier Google-snippet screenshot of the same price: data/evidence/lv-neverfull-mm-M46975-eur-2026-12-06.png",
+          "verified": true
+        }
+      },
+      "suggest_category": "handbags"
     },
     {
       "id": "lv-neverfull-gm",
@@ -127,21 +147,26 @@
         "lv tote",
         "louis vuitton tote"
       ],
-      "us": {
-        "price_usd": null,
-        "url": null,
-        "checked": null,
-        "basis": null,
-        "verified": false
+      "category": "other",
+      "markets": {
+        "us": {
+          "price": null,
+          "currency": "USD",
+          "url": null,
+          "checked": null,
+          "basis": null,
+          "verified": false
+        },
+        "fr": {
+          "price": null,
+          "currency": "EUR",
+          "url": null,
+          "checked": null,
+          "basis": null,
+          "verified": false
+        }
       },
-      "fr": {
-        "price_eur": null,
-        "url": null,
-        "checked": null,
-        "basis": null,
-        "verified": false
-      },
-      "category": "other"
+      "suggest_category": "handbags"
     },
     {
       "id": "hermes-oran-sandal",
@@ -156,24 +181,29 @@
         "hermes oran",
         "H202272"
       ],
-      "us": {
-        "price_usd": 900,
-        "url": "https://www.hermes.com/us/en/product/oran-sandal-H202272ZvAE/",
-        "checked": "2026-12-06",
-        "read_from": "https://www.hermes.com/us/en/search/?s=oran (listing tile H202272Z_AE340, $900)",
-        "basis": "official",
-        "verified": true
-      },
-      "fr": {
-        "price_eur": 635,
-        "url": "https://www.hermes.com/fr/fr/product/sandales-oran-H202272ZvAE/",
-        "checked": "2026-12-06",
-        "read_from": "https://www.hermes.com/fr/fr/category/femme/chaussures/sandales/ (listing tile H202272Z_AE345, 635 €)",
-        "basis": "official",
-        "verified": true
-      },
       "verified_by": "Christina, 2026-12-06 (opened both product pages)",
-      "category": "clothing_footwear"
+      "category": "clothing_footwear",
+      "markets": {
+        "us": {
+          "price": 900,
+          "currency": "USD",
+          "url": "https://www.hermes.com/us/en/product/oran-sandal-H202272ZvAE/",
+          "checked": "2026-12-06",
+          "read_from": "https://www.hermes.com/us/en/search/?s=oran (listing tile H202272Z_AE340, $900)",
+          "basis": "official",
+          "verified": true
+        },
+        "fr": {
+          "price": 635,
+          "currency": "EUR",
+          "url": "https://www.hermes.com/fr/fr/product/sandales-oran-H202272ZvAE/",
+          "checked": "2026-12-06",
+          "read_from": "https://www.hermes.com/fr/fr/category/femme/chaussures/sandales/ (listing tile H202272Z_AE345, 635 €)",
+          "basis": "official",
+          "verified": true
+        }
+      },
+      "suggest_category": "shoes"
     }
   ]
 }
