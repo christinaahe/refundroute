@@ -1,0 +1,221 @@
+{
+ "success": true,
+ "data": {
+  "query": "Longchamp Le Pliage Original L tote bag",
+  "market": "us",
+  "products": [
+   {
+    "position": 1,
+    "pid": 169592941,
+    "cluster_id": "3939807933259882715",
+    "catalog_id": "9320863201647714248",
+    "title": "Longchamp Le Pliage Club Tote Orange",
+    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQZ-4lWd5OZ_cf4PK8_JAN0xOdAzp5w7vGMmLp1k-bZu7A19U_Yj2SkFvc0F3zxTiXHRf1O6K-Jp544768Ws1S8EztgjcuzNYugYThgdyzgiTdHPppMx__CrA",
+    "headline_price": 119.97,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Nordstrom Rack",
+    "multi_store": true,
+    "rating": 4.7,
+    "reviews": 846,
+    "delivery": "Free delivery",
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "eBay - miwa0517",
+      "seller_url": "https://www.ebay.com",
+      "price": 198.05,
+      "currency": "USD",
+      "product_title": "LONGCHAMP Longchamp Le Pliage Club Nylon Shoulder Bag Tote Orange Dail",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $40",
+      "shipping": 40,
+      "url": "https://www.ebay.com/itm/307312349007?chn=ps&mkevt=1&mkcid=28&google_free_listing_action=view_item"
+     },
+     {
+      "seller": "Poshmark",
+      "seller_url": "https://poshmark.com",
+      "price": 150,
+      "currency": "USD",
+      "product_title": "Longchamp Le Pliage Club Medium Tote Rust",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 8 – 14 $6.49",
+      "shipping": 6.49,
+      "url": "https://poshmark.com/listing/NWT-Longchamp-Le-Pliage-Club-Medium-Tote-696d89b29f19e2fea10c2989"
+     }
+    ],
+    "offerCount": 2,
+    "product_ref": {
+     "id": "169592941",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 102725905,
+    "cluster_id": "9864147409395809431",
+    "catalog_id": "12294490867175019515",
+    "title": "Longchamp Le Pliage Tote Pebble Handbag S",
+    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQeM7ZMkMb4FPW_IdE-zMyc9uznG_moN6enYx8vRoVhtEOHItZJ78gseoLQQHz8DPBQaVnmeVSvxEyw_sGn7K78_wI_l_JOXCtjgOchfuz5eYsMdy_zsDR5IKU",
+    "headline_price": 170,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "farfetch",
+    "multi_store": false,
+    "rating": 4.7,
+    "reviews": 8600,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Lyst",
+      "seller_url": "https://www.lyst.com",
+      "price": 155,
+      "currency": "USD",
+      "product_title": "Longchamp Women's Le Pliage Leather-Trim Tote Bag - Gray - Totes",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $20",
+      "shipping": 20,
+      "url": "https://www.lyst.com/bags/longchamp-small-le-pliage-original-flap-tote-bag/?product=AKMRFNK&link_id=1176127307&_country=US&size=OS&show_express_checkout=true&atc_medium=cpc&atc_campaign=USA-PLA-FL"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "102725905",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 169592940,
+    "cluster_id": "13674064296192074414",
+    "catalog_id": "6813638274670810088",
+    "title": "An interactive autorotating 360 image showing the item from different angles. Use Alt or Option + right or left arrow key to rotate Longchamp Le Pliage One Large Shoulder Tote Bag",
+    "image": "https://img.buywisely.io/products/65663d10779870b5709479949e629b8618e917f08aebe4eb014d788c30460fa8.webp",
+    "headline_price": 185,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Nordstrom",
+    "multi_store": true,
+    "rating": 4.6,
+    "reviews": 110,
+    "delivery": "Free delivery",
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Nordstrom",
+      "seller_url": "https://www.nordstrom.com",
+      "price": 185,
+      "currency": "USD",
+      "product_title": "Longchamp Large Le Pliage One Nylon Shoulder Tote in Burgundy at Nordstrom",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Dec 10 – 14",
+      "shipping": 0,
+      "url": "https://www.nordstrom.com/s/large-le-pliage-one-nylon-shoulder-tote/8870296?color=burgundy&size=one+size"
+     },
+     {
+      "seller": "Bloomingdale's",
+      "seller_url": "https://www.bloomingdales.com",
+      "price": 185,
+      "currency": "USD",
+      "product_title": "Longchamp Le Pliage One Large Shoulder Tote Bag - Burgundy",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery by Wed",
+      "shipping": 0,
+      "url": "https://www.bloomingdales.com/shop/product/longchamp-le-pliage-one-large-shoulder-tote-bag?ID=6050612&pla_country=US"
+     },
+     {
+      "seller": "Cosmos Boutique New Jersey",
+      "seller_url": "https://cosmosnj.com",
+      "price": 180,
+      "currency": "USD",
+      "product_title": "Le Pliage One L Tote bag Burgundy",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://cosmosnj.com/products/lp-one-lg-shldr-tote?variant=52906988699879&country=US&currency=USD"
+     },
+     {
+      "seller": "Lyst",
+      "seller_url": "https://www.lyst.com",
+      "price": 180,
+      "currency": "USD",
+      "product_title": "Longchamp Women's Large Le Pliage One Nylon Shoulder Tote - Red - Totes",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.lyst.com/bags/longchamp-large-le-pliage-one-nylon-shoulder-tote/?product=ESZMLGB&link_id=1204889249&_country=US&size=One+Size&show_express_checkout=true&atc_medium=cpc&atc_campaign=USA-PLA-FL"
+     },
+     {
+      "seller": "Editorialist",
+      "seller_url": "https://editorialist.com",
+      "price": 185,
+      "currency": "USD",
+      "product_title": "Longchamp Le Pliage Large Nylon Shoulder Tote Bag - Leather Trim - Zip - Beige",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery by Wed",
+      "shipping": 0,
+      "url": "https://editorialist.com/p/longchamp-large-le-pliage-one-nylon-shoulder-tote/?color=beige&size=One%20Size&sku=166211167_39938747&pla=true"
+     },
+     {
+      "seller": "ModeSens",
+      "seller_url": "https://modesens.com",
+      "price": 185,
+      "currency": "USD",
+      "product_title": "Structured Trapezoidal Tote Bag With Zippered Top In Burgundy",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://modesens.com/product/longchamp-structured-trapezoidal-tote-bag-with-zippered-top-burgundy-133570991/?country=us&language=en&refinfo=gSH_ggfLongcfb-LuBaShTo133570991"
+     },
+     {
+      "seller": "fas-bee.com",
+      "seller_url": "https://fas-bee.com",
+      "price": 327,
+      "currency": "USD",
+      "product_title": "LONGCHAMP Le Pliage One",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $50",
+      "shipping": 50,
+      "url": "https://fas-bee.com/en-us/products/35687967?variant=41978156384314&currency=USD"
+     },
+     {
+      "seller": "Cettire",
+      "seller_url": "https://www.cettire.com",
+      "price": 173.37,
+      "currency": "USD",
+      "product_title": "Longchamp Le Pliage One L Tote Bag - Only One Size",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $25",
+      "shipping": 25,
+      "url": "https://www.cettire.com/products/longchamp-le-pliage-one-l-tote-bag-965586109/cmVhY3Rpb24vcHJvZHVjdDpncHVXcmVQd0xpV29IYUNpVw==?lng=en"
+     }
+    ],
+    "offerCount": 8,
+    "product_ref": {
+     "id": "169592940",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 13615,
+  "raw_count": 40,
+  "gid_bearing_count": 3,
+  "discover_ms": 2393,
+  "products_ms": 10862,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-07T01:52:38.580Z",
+  "schedule_state": "not_scheduled"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

@@ -1,0 +1,144 @@
+{
+ "success": true,
+ "data": {
+  "query": "Zara straight fit blazer",
+  "market": "fr",
+  "products": [
+   {
+    "position": 1,
+    "pid": 169579335,
+    "cluster_id": "14011243339244715412",
+    "catalog_id": "1032578085256916251",
+    "title": "Homme Zara Blazer Costume Crois\u00e9 100 % Laine Manteco",
+    "image": "https://img.buywisely.io/products/5de5149f6d7ae08079a715ed932b407312273b47e0c556e58bff9092b615e1e1.webp",
+    "headline_price": 139,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "ZARA France",
+    "multi_store": false,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "ZARA France",
+      "seller_url": "https://www.zara.com",
+      "price": 139,
+      "currency": "EUR",
+      "product_title": "Zara - Blazer Costume Crois\u00e9 100 % Laine Manteco - Gris Clair - 48 - Homme",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Thu - Fri \u20ac1.95",
+      "shipping": 1.95,
+      "url": "https://www.zara.com/fr/fr/blazer-costume-croise-100-laine-manteco--p01300635.html?v1=599906027"
+     },
+     {
+      "seller": "ZARA France",
+      "seller_url": "https://www.zara.com",
+      "price": 139,
+      "currency": "EUR",
+      "product_title": "Zara - Blazer Costume Crois\u00e9 100 % Laine Manteco - Gris Chin\u00e9 - 54 - Homme",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Thu - Fri \u20ac1.95",
+      "shipping": 1.95,
+      "url": "https://www.zara.com/fr/fr/blazer-costume-croise-100-laine-manteco--p01300635.html?v1=599906026"
+     }
+    ],
+    "offerCount": 2,
+    "product_ref": {
+     "id": "169579335",
+     "id_type": "pricesapi",
+     "market": "fr"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 169579336,
+    "cluster_id": "5174749603921348010",
+    "catalog_id": "6650667011577204186",
+    "title": "Femme Zara Blazer Droit \u00c0 Rayures Zw Collection",
+    "image": "https://img.buywisely.io/products/50015254515cec58517b7eb42bf7473137c1725a1eedfaa83367444462479543.webp",
+    "headline_price": 119,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "ZARA France",
+    "multi_store": false,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "ZARA France",
+      "seller_url": "https://www.zara.com",
+      "price": 119,
+      "currency": "EUR",
+      "product_title": "Zara - Blazer Droit \u00c0 Rayures Zw Collection - Gris - L - Femme",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Thu - Fri \u20ac1.95",
+      "shipping": 1.95,
+      "url": "https://www.zara.com/fr/fr/veste-droite-a-rayures-zw-collection-p07300724.html?v1=585025840"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "169579336",
+     "id_type": "pricesapi",
+     "market": "fr"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 169579334,
+    "cluster_id": "9044616433390833527",
+    "catalog_id": "2104497210468088590",
+    "title": "Homme Zara Fttd Blzr St",
+    "image": "https://img.buywisely.io/products/cf7f2a2e94d2b0fb34e362b3a2cb46d19cd3d011102cd24f6e2ac2f2ba719b41.webp",
+    "headline_price": 179,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "ZARA France",
+    "multi_store": false,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "ZARA France",
+      "seller_url": "https://www.zara.com",
+      "price": 179,
+      "currency": "EUR",
+      "product_title": "Zara - Fttd Blzr St - Marron - S - Homme",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Thu - Fri \u20ac1.95",
+      "shipping": 1.95,
+      "url": "https://www.zara.com/fr/fr/fttd-blzr-st-p06785315.html?v1=597956767"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "169579334",
+     "id_type": "pricesapi",
+     "market": "fr"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 13180,
+  "raw_count": 40,
+  "gid_bearing_count": 3,
+  "discover_ms": 2501,
+  "products_ms": 10353,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-07T01:36:16.043Z",
+  "schedule_state": "cap_reached"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

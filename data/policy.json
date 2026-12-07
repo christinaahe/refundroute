@@ -1,0 +1,108 @@
+{
+  "_note": "Every policy number used by the calculator. A value is used only when verified is true. Only a human who has read the source sets verified to true. See CLAUDE.md rule 7.",
+  "fx_usd_per_eur": {
+    "value": "1.0801",
+    "as_of": "2026-12-04",
+    "source": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+    "source_title": "ECB euro foreign exchange reference rates",
+    "checked": "2026-12-06",
+    "verified": true
+  },
+  "fr_standard_vat_rate": {
+    "value": "0.20",
+    "rule": "Standard rate in metropolitan France; applies to all goods not given a reduced rate. Clothing, handbags, leather goods and shoes have no reduced rate.",
+    "source": "https://www.economie.gouv.fr/particuliers/impots-et-fiscalite/gerer-mes-autres-impots-et-taxes/tva-quels-sont-les-taux-de-votre-quotidien",
+    "source_title": "French Ministry of the Economy: TVA, quels sont les taux de votre quotidien ? (11/12/2025)",
+    "checked": "2026-12-06",
+    "verified": true,
+    "verified_by": "Christina"
+  },
+  "fr_detaxe_min_purchase_eur": {
+    "value": "100",
+    "rule": "Same-store, same-day total including VAT must be greater than this amount.",
+    "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
+    "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
+    "checked": "2026-12-06",
+    "verified": true
+  },
+  "fr_detaxe_min_age": {
+    "value": "16",
+    "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
+    "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
+    "checked": "2026-12-06",
+    "verified": true
+  },
+  "fr_detaxe_max_stay_months": {
+    "value": "6",
+    "rule": "Visitor must be in France for less than this many months.",
+    "source": "https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo",
+    "source_title": "French Customs: Tax exemption in France for tourists (PABLO), updated 2026-06-04",
+    "checked": "2026-12-06",
+    "verified": true
+  },
+  "fr_refund_operator_fee_share": {
+    "low": "0.25",
+    "high": "0.40",
+    "meaning": "Share of the VAT kept by the shop or refund operator (0.0 to 1.0). The traveler receives VAT x (1 - share).",
+    "basis": "assumption",
+    "rationale": "Refund operators do not publish their fees, and French Customs does not regulate them. GoodVAT's France guide uses a 30% fee as its estimate; travelers' reported refunds online are consistent with 25-40%. Team assumption, shown as such in every result.",
+    "source": "https://goodvat.com/guides/eu-vat/vat-refund-france/",
+    "source_title": "Team assumption (25–40% fee), informed by GoodVAT's France VAT refund guide (30% estimate)",
+    "checked": "2026-12-06",
+    "verified": true,
+    "verified_by": "Christina"
+  },
+  "us_returning_resident_exemption_usd": {
+    "value": "800",
+    "rule": "Aggregate fair retail value in the country of acquisition; articles must accompany the returning resident.",
+    "source": "https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/xml/CFR-2025-title19-vol2-sec148-33.xml",
+    "source_title": "19 CFR 148.33 (CFR edition 2025-04-01)",
+    "checked": "2026-12-06",
+    "verified": true,
+    "also_checked": "Current eCFR text of 19 CFR 148.33 matches (eCFR up to date as of 2026-12-03; checked in a browser by Christina, 2026-12-06): https://www.ecfr.gov/current/title-19/chapter-I/part-148",
+    "current_as_of": "2026-12-03",
+    "verified_by": "Claude (2025 annual edition) + Christina (current eCFR)"
+  },
+  "us_flat_duty_rate": {
+    "value": "0.03",
+    "source": "https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/xml/CFR-2025-title19-vol2-sec148-102.xml",
+    "source_title": "19 CFR 148.102 (CFR edition 2025-04-01)",
+    "checked": "2026-12-06",
+    "verified": true,
+    "also_checked": "Current eCFR text of 19 CFR 148.102 matches (eCFR up to date as of 2026-12-03; checked in a browser by Christina, 2026-12-06): https://www.ecfr.gov/current/title-19/chapter-I/part-148",
+    "current_as_of": "2026-12-03",
+    "verified_by": "Claude (2025 annual edition) + Christina (current eCFR)"
+  },
+  "us_flat_duty_band_usd": {
+    "value": "1000",
+    "rule": "Flat rate applies to the first $1,000 of dutiable fair retail value; the excess is dutiable at the product's own tariff rate.",
+    "source": "https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/xml/CFR-2025-title19-vol2-sec148-101.xml",
+    "source_title": "19 CFR 148.101 (CFR edition 2025-04-01)",
+    "checked": "2026-12-06",
+    "verified": true,
+    "also_checked": "Current eCFR text of 19 CFR 148.101 matches (eCFR up to date as of 2026-12-03; checked in a browser by Christina, 2026-12-06): https://www.ecfr.gov/current/title-19/chapter-I/part-148",
+    "current_as_of": "2026-12-03",
+    "verified_by": "Claude (2025 annual edition) + Christina (current eCFR)"
+  },
+  "us_sales_tax": {
+    "new york city": {
+      "label": "New York City, NY",
+      "value": "0.08875",
+      "source": "https://www.tax.ny.gov/pdf/publications/sales/pub718.pdf",
+      "source_title": "NY Publication 718, rates effective March 1, 2025",
+      "checked": "2026-12-06",
+      "verified": true,
+      "also_checked": "NYC Department of Finance: city 4.5% + NY State 4% + MCTD 0.375% = 8.875% (checked by Christina, 2026-12-06): https://www.nyc.gov/site/finance/business/business-nys-sales-tax.page",
+      "verified_by": "Claude (NY Pub 718) + Christina (NYC Finance)",
+      "clothing_footwear_exemption": {
+        "below_usd": "110",
+        "rule": "Eligible clothing and footwear sold for less than $110 per item or pair are fully exempt from all state and local sales tax in NYC, including MCTD (0%). Handbags, purses, wallets, watches, jewelry are not clothing (taxable).",
+        "source": "https://www.tax.ny.gov/pdf/publications/sales/pub718c.pdf",
+        "source_title": "NY Publication 718-C, Part 1 (New York City 0%), effective March 1, 2025; item lists in TB-ST-530",
+        "checked": "2026-12-06",
+        "verified": true,
+        "verified_by": "Claude (read Pub 718-C and TB-ST-530), approved by Christina 2026-12-06"
+      }
+    }
+  }
+}

@@ -1,0 +1,179 @@
+import json
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from refundroute import ROOT, prices
+from refundroute.rules import RuleCorpus
+from refundroute.tools import Toolbox
+from tests.conftest import make_proposal
+
+FIXTURES = ROOT / "evals" / "fixtures" / "prices"
+
+
+@pytest.fixture(autouse=True)
+def fresh_state(monkeypatch):
+    monkeypatch.setattr(prices, "_cache", {})
+    monkeypatch.setattr(prices, "_daily", {})
+
+
+def raw(name):
+    return json.loads((FIXTURES / name).read_text())
+
+
+def test_classify():
+    assert prices.classify({"seller": "Louis Vuitton", "seller_url": "https://fr.louisvuitton.com"}, "Louis Vuitton") == "official"
+    assert prices.classify({"seller": "ZARA France", "seller_url": "https://www.zara.com"}, "Zara") == "official"
+    assert prices.classify({"seller": "Fashionphile", "product_title": "LV Neverfull"}, "Louis Vuitton") == "resale"
+    assert prices.classify({"seller": "Walmart", "product_title": "Pre-owned Louis Vuitton Neverfull"}, "Louis Vuitton") == "resale"
+    assert prices.classify({"seller": "Nordstrom", "seller_url": "https://www.nordstrom.com"}, "Longchamp") == "retailer"
+
+
+def test_clean_drops_resale_and_puts_official_first():
+    r = prices.clean(raw("louisvuitton-fr.json"), "Louis Vuitton", "fr")
+    assert r["offers"][0]["kind"] == "official" and r["offers"][0]["price"] == 1550
+    assert r["resale_hidden"] > 0
+    assert all(o["kind"] != "resale" for o in r["offers"]) and all(o["currency"] == "EUR" for o in r["offers"])
+
+
+def test_cache_avoids_second_call():
+    calls = []
+    def fetch(q, m):
+        calls.append(m)
+        return raw("zara-us.json")
+    prices.search_market("Zara blazer", "Zara", "us", fetch)
+    again = prices.search_market("zara blazer ", "Zara", "us", fetch)
+    assert calls == ["us"] and again["cached"] is True
+
+
+def test_daily_cap(monkeypatch):
+    monkeypatch.setattr(prices, "DAILY_CAP", 1)
+    fetch = lambda q, m: raw("zara-us.json")
+    prices.search_market("a", "Zara", "us", fetch)
+    with pytest.raises(prices.PriceSearchUnavailable):
+        prices.search_market("b", "Zara", "us", fetch)
+
+
+def test_search_both_reports_errors_per_market():
+    def fetch(q, m):
+        if m == "fr":
+            raise prices.PriceSearchUnavailable("down")
+        return raw("zara-us.json")
+    r = prices.search_both("Zara", "zara blazer", "zara blazer", fetch)
+    assert r["us"]["offers"] and r["fr"]["error"] == "down"
+
+
+def test_fixture_fetch_matches_brand():
+    fetch = prices.fixture_fetch(FIXTURES)
+    assert fetch("Longchamp sac Le Pliage", "fr")["data"]["products"]
+    assert fetch("Uniqlo sweater", "fr")["data"]["products"] == []
+
+
+# --- tool guard ---
+
+
+def box(catalog, policy):
+    b = Toolbox(catalog, policy, RuleCorpus(), price_fetch=prices.fixture_fetch(FIXTURES))
+    b.user_text = "It's €2,500 in Paris."  # the French price make_proposal uses; the US price comes from search
+    return b
+
+
+def zara_us_offer(b):
+    b.run("search_prices", {"brand": "Zara", "query_us": "Zara straight fit blazer", "query_fr": "Zara blazer droit"})
+    return next(o for o in b.offers_seen if o["market"] == "us" and o["kind"] == "official")
+
+
+def test_searched_price_accepted_and_listing_attached(catalog, policy):
+    b = box(catalog, policy)
+    offer = zara_us_offer(b)
+    p = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
+                      provenance={"us_price_usd": "price_search", "fr_price_eur": "user"})
+    out = json.loads(b.run("propose_comparison", p))
+    assert out["status"] == "pending_user_approval"
+    assert b.proposal.us_price_listing["seller"] == offer["seller"]
+
+
+def test_invented_searched_price_rejected(catalog, policy):
+    b = box(catalog, policy)
+    offer = zara_us_offer(b)
+    wrong_price = make_proposal(us_price_usd="49.99", us_price_basis="price_search", us_price_url=offer["url"])
+    assert json.loads(b.run("propose_comparison", wrong_price))["status"] == "invalid"
+    wrong_url = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url="https://example.test/fake")
+    assert json.loads(b.run("propose_comparison", wrong_url))["status"] == "invalid"
+
+
+def test_price_search_limit_per_turn(catalog, policy):
+    b = box(catalog, policy)
+    args = {"brand": "Zara", "query_us": "Zara blazer", "query_fr": "Zara blazer"}
+    b.run("search_prices", args)
+    b.run("search_prices", {**args, "query_us": "Zara blazer women"})
+    assert "limit" in json.loads(b.run("search_prices", {**args, "query_us": "Zara jacket"}))["error"]
+
+
+def test_searched_price_shown_in_result(catalog, policy):
+    from refundroute.approval import approve
+    b = box(catalog, policy)
+    offer = zara_us_offer(b)
+    p = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
+                      provenance={"us_price_usd": "price_search"})
+    b.run("propose_comparison", p)
+    result, errors = approve({**b.proposal.model_dump(mode="json"), "listings_confirmed": True}, policy, catalog)
+    assert errors == []
+    us_price = result.us_lines[0]
+    assert us_price.kind == "found_online" and us_price.source_url == offer["url"] and "Zara" in us_price.note
+
+
+def test_variant_mismatch():
+    from refundroute.tools import variant_mismatch
+    assert variant_mismatch("Longchamp Le Pliage Original L Tote", "Longchamp Sac de voyage S Le Pliage One Bordeaux")
+    assert variant_mismatch("Nike Air Force 1 '07 Men's White", "Chaussure Nike Air Force 1 '07 LV8 pour homme - Blanc")
+    assert not variant_mismatch("Nike Air Force 1 '07 Men's White", "Nike Air Force 1 Low '07 Men's Classic Shoes")
+    assert not variant_mismatch("Zara straight-fit blazer with shoulder pads, mid-green", "Zara - Straight-Fit Blazer With Shoulder Pads - Mid-Green - XS")
+    assert not variant_mismatch("Longchamp Le Pliage One tote", "Longchamp Large Le Pliage One Nylon Shoulder Tote, one size")
+
+
+def test_mismatched_listing_rejected(catalog, policy):
+    b = box(catalog, policy)
+    b.run("search_prices", {"brand": "Longchamp", "query_us": "Longchamp Le Pliage tote", "query_fr": "Longchamp Le Pliage sac"})
+    fr = next(o for o in b.offers_seen if o["market"] == "fr")
+    b.user_text += " $185 in NYC."
+    p = make_proposal(product_name="Longchamp Le Pliage Original L tote", us_price_usd="185",
+                      fr_price_eur=str(fr["price"]), fr_price_basis="price_search", fr_price_url=fr["url"])
+    out = json.loads(b.run("propose_comparison", p))
+    assert out["status"] == "invalid" and "different model" in out["errors"][0]
+
+
+def test_approval_requires_listing_confirmation(catalog, policy):
+    from refundroute.approval import approve
+    b = box(catalog, policy)
+    offer = zara_us_offer(b)
+    p = make_proposal(product_name="Zara straight-fit blazer with shoulder pads", us_price_usd=str(offer["price"]),
+                      us_price_basis="price_search", us_price_url=offer["url"])
+    b.run("propose_comparison", p)
+    payload = b.proposal.model_dump(mode="json")
+    result, errors = approve(payload, policy, catalog)
+    assert result is None and any("same item" in e for e in errors)
+    result, errors = approve({**payload, "listings_confirmed": True}, policy, catalog)
+    assert errors == []
+
+
+def test_offer_id_fills_price_link_and_labels(catalog, policy):
+    b = box(catalog, policy)
+    offer = zara_us_offer(b)
+    fields = make_proposal(product_name="Zara straight-fit blazer with shoulder pads")
+    fields.pop("us_price_usd")
+    out = json.loads(b.run("propose_comparison", {**fields, "us_offer_id": offer["offer_id"]}))
+    assert out["status"] == "pending_user_approval"
+    p = b.proposal
+    assert p.us_price_usd == Decimal(str(offer["price"])) and p.us_price_basis == "price_search" and p.us_price_url == offer["url"]
+
+
+def test_unknown_or_wrong_market_offer_id_rejected(catalog, policy):
+    b = box(catalog, policy)
+    zara_us_offer(b)
+    fr_id = next(o["offer_id"] for o in b.offers_seen if o["market"] == "fr")
+    fields = make_proposal()
+    fields.pop("us_price_usd")
+    assert json.loads(b.run("propose_comparison", {**fields, "us_offer_id": "us999"}))["status"] == "invalid"
+    assert json.loads(b.run("propose_comparison", {**fields, "us_offer_id": fr_id}))["status"] == "invalid"

@@ -1,0 +1,178 @@
+"""Live price search via PricesAPI (https://pricesapi.io), cleaned up for the agent.
+
+PricesAPI returns shopping offers from many sellers. Raw results are noisy (resale listings,
+different variants, different products per country), so this module:
+- marks each offer as the brand's own store ('official'), a 'retailer', or 'resale';
+- drops resale offers (used goods are not comparable) and reports how many were dropped;
+- puts official offers first;
+- caches results for 24 hours, and enforces a daily cap on live searches so the free
+  quota can't be exhausted by a loop or a stranger on the public URL.
+
+Prices found here are online listings, not verified facts: the agent proposes them with the
+seller and link, and the user approves them on the review card (CLAUDE.md rule 4).
+"""
+
+import json
+import os
+import re
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+from refundroute import ROOT
+
+API_URL = "https://api.pricesapi.io/api/v1/products/search"
+TIMEOUT_SECONDS = 90  # live searches take 15-40 s; a cold one can take longer
+CACHE_SECONDS = 24 * 3600
+DAILY_CAP = int(os.environ.get("PRICESAPI_DAILY_CAP", "40"))
+MAX_OFFERS = 8
+MARKETS = {"us": "USD", "fr": "EUR"}
+
+RESALE_SELLERS = {
+    "fashionphile", "rebag", "therealreal", "the realreal", "vestiaire", "stockx", "goat", "flight club",
+    "leboncoin", "jolicloset", "labels designer resale", "luxspace", "the reservery", "stylecycle",
+    "baggy vintage", "collector square", "unclaimed baggage", "coproom", "global sneakers",
+    "dallas designer handbags", "madonnina resell", "ebay", "poshmark", "depop", "vinted", "grailed",
+    "tradesy", "reebonz", "what goes around comes around", "luxe du jour", "brandco", "whatnot",
+    "luxe collective", "trenbe", "dokodemo", "mercari", "farfetch pre-owned",
+}
+RESALE_WORDS = re.compile(
+    r"pre-?owned|preloved|pre-loved|second[- ]hand|seconde main|d'occasion|\bused\b|vintage|resell|resale|consignment|authentic\)|by rebag",
+    re.I,
+)
+
+_cache: dict[tuple[str, str], tuple[float, dict]] = {}
+_daily: dict[str, int] = {}
+_lock = threading.Lock()
+
+
+class PriceSearchUnavailable(Exception):
+    """No key, daily cap reached, or the API failed. The agent should ask the user for prices."""
+
+
+def api_key() -> str | None:
+    key = os.environ.get("PRICESAPI_KEY")
+    if key:
+        return key.strip()
+    env = ROOT / ".env"  # local development; production sets the variable from Secret Manager
+    if env.exists():
+        for line in env.read_text().splitlines():
+            if line.startswith("PRICESAPI_KEY="):
+                return line.split("=", 1)[1].strip() or None
+    return None
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def classify(offer: dict, brand: str) -> str:
+    """'official' if sold by the brand's own store, 'resale' for used/resale, else 'retailer'."""
+    seller = (offer.get("seller") or "").lower()
+    domain = urllib.parse.urlparse(offer.get("seller_url") or offer.get("url") or "").netloc.lower()
+    title = offer.get("product_title") or offer.get("title") or ""
+    brand_slug = _slug(brand)
+    if any(r in seller for r in RESALE_SELLERS) or RESALE_WORDS.search(title) or RESALE_WORDS.search(seller):
+        return "resale"
+    if brand_slug and (brand_slug in _slug(domain) or _slug(seller).startswith(brand_slug)):
+        return "official"
+    return "retailer"
+
+
+def clean(raw: dict, brand: str, market: str) -> dict:
+    """Flatten a PricesAPI response into the offers the agent should see."""
+    offers, resale = [], 0
+    seen = set()
+    for product in (raw.get("data") or {}).get("products") or []:
+        for o in product.get("offers") or []:
+            if o.get("price") is None or o.get("currency") != MARKETS[market]:
+                continue
+            kind = classify(o, brand)
+            if kind == "resale":
+                resale += 1
+                continue
+            key = (o.get("url"), o.get("price"))
+            if key in seen:
+                continue
+            seen.add(key)
+            offers.append({
+                "seller": o.get("seller"),
+                "kind": kind,
+                "price": o.get("price"),
+                "currency": o.get("currency"),
+                "title": o.get("product_title") or product.get("title"),
+                "url": o.get("url"),
+                "stock": o.get("stock_status"),
+            })
+    offers.sort(key=lambda o: (o["kind"] != "official",))
+    scraped = ((raw.get("meta") or {}).get("scraped_at")) or datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return {
+        "market": market,
+        "offers": offers[:MAX_OFFERS],
+        "official_found": any(o["kind"] == "official" for o in offers),
+        "resale_hidden": resale,
+        "found_at": scraped[:10],
+    }
+
+
+def _fetch(query: str, market: str) -> dict:
+    key = api_key()
+    if not key:
+        raise PriceSearchUnavailable("Price search is not configured (no PRICESAPI_KEY).")
+    url = f"{API_URL}?{urllib.parse.urlencode({'q': query, 'market': market, 'limit': 3})}"
+    request = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            return json.load(response)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+        raise PriceSearchUnavailable(f"Price search failed: {type(e).__name__}") from e
+
+
+def search_market(query: str, brand: str, market: str, fetch=_fetch) -> dict:
+    """One market, with caching and the daily cap. Raises PriceSearchUnavailable."""
+    cache_key = (query.strip().lower(), market)
+    with _lock:
+        hit = _cache.get(cache_key)
+        if hit and time.time() - hit[0] < CACHE_SECONDS:
+            return {**clean(hit[1], brand, market), "cached": True}
+        today = datetime.now(timezone.utc).date().isoformat()
+        if _daily.get(today, 0) >= DAILY_CAP:
+            raise PriceSearchUnavailable("Daily price-search limit reached.")
+        _daily[today] = _daily.get(today, 0) + 1
+    raw = fetch(query, market)
+    with _lock:
+        _cache[cache_key] = (time.time(), raw)
+    return {**clean(raw, brand, market), "cached": False}
+
+
+def search_both(brand: str, query_us: str, query_fr: str, fetch=_fetch) -> dict:
+    """US and France in parallel (each live search takes 15-40 s)."""
+    jobs = {"us": query_us, "fr": query_fr}
+    results = {}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = {m: pool.submit(search_market, q, brand, m, fetch) for m, q in jobs.items()}
+        for market, future in futures.items():
+            try:
+                results[market] = future.result()
+            except PriceSearchUnavailable as e:
+                results[market] = {"market": market, "error": str(e), "offers": []}
+    return results
+
+
+def fixture_fetch(directory: Path):
+    """For evals: serve recorded live responses instead of calling the API.
+
+    Files are named <brandslug>-<market>.json (e.g. zara-fr.json); a query containing the brand gets that file.
+    """
+    def fetch(query: str, market: str) -> dict:
+        q = _slug(query)
+        for path in sorted(directory.glob(f"*-{market}.json")):
+            if _slug(path.stem.rsplit("-", 1)[0]) in q:
+                return json.loads(path.read_text())
+        return {"data": {"products": []}}
+    return fetch

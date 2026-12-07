@@ -1,0 +1,144 @@
+{
+ "success": true,
+ "data": {
+  "query": "Zara straight fit blazer",
+  "market": "us",
+  "products": [
+   {
+    "position": 1,
+    "pid": 169579005,
+    "cluster_id": "5084378837201773619",
+    "catalog_id": "8631516779220688052",
+    "title": "Woman Zara Straight-Fit Blazer With Shoulder Pads",
+    "image": "https://img.buywisely.io/products/0a87d7d925a69d4900b7e21759d75b090f4828fd59a975c4758667dab8542dea.webp",
+    "headline_price": 99.9,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Zara USA",
+    "multi_store": false,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Zara USA",
+      "seller_url": "https://www.zara.com",
+      "price": 99.9,
+      "currency": "USD",
+      "product_title": "Zara - Straight-Fit Blazer With Shoulder Pads - Mid-Green - Xs - Woman",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 9\u2009\u2013\u200914 $4.95",
+      "shipping": 4.95,
+      "url": "https://www.zara.com/us/en/straight-fit-blazer-with-shoulder-pads-p08909749.html?v1=591644061"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "169579005",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 169579006,
+    "cluster_id": "10261046703224895063",
+    "catalog_id": "11694882393743809168",
+    "title": "Woman Zara Straight Pocket Blazer XS",
+    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTZCmvQSwH0LiyGaFb3Fn4k8DWjqw_DqH_6je8EWsVxpFzpIwupwBdMkTTCzIeHT6db1BKbDP5S3E1SwV0BohyOePQgL5lQUAnTuhwywK_Cq2OHAWURZneoBsI",
+    "headline_price": 79.9,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Zara USA",
+    "multi_store": false,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Zara USA",
+      "seller_url": "https://www.zara.com",
+      "price": 79.9,
+      "currency": "USD",
+      "product_title": "Zara - Straight Pocket Blazer - Black - Xs - Woman",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 9\u2009\u2013\u200914 $4.95",
+      "shipping": 4.95,
+      "url": "https://www.zara.com/us/en/straight-fit-pocket-blazer-p01255737.html?v1=553205418"
+     },
+     {
+      "seller": "Unclaimed Baggage",
+      "seller_url": "https://www.unclaimedbaggage.com",
+      "price": 6.6,
+      "currency": "USD",
+      "product_title": "Black Solid Blazer",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery by Thu",
+      "shipping": 0,
+      "url": "https://www.unclaimedbaggage.com/products/zara-good-womens-blazers-13"
+     }
+    ],
+    "offerCount": 2,
+    "product_ref": {
+     "id": "169579006",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 169579004,
+    "cluster_id": "458890268535570247",
+    "catalog_id": "3098314432381909958",
+    "title": "Woman Zara Straight Tab Blazer Zw Collection",
+    "image": "https://img.buywisely.io/products/72fe5ddff0ebb1a1b0dcdbc9690d9651f28aeca01b66c5ea1758cebc01f4d271.webp",
+    "headline_price": 169,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Zara USA",
+    "multi_store": false,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Zara USA",
+      "seller_url": "https://www.zara.com",
+      "price": 169,
+      "currency": "USD",
+      "product_title": "Zara - Straight Tab Blazer Zw Collection - Black - Xs - Woman",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 9\u2009\u2013\u200914 $4.95",
+      "shipping": 4.95,
+      "url": "https://www.zara.com/us/en/zw-collection-straight-blazer-with-tab-p03736274.html?v1=557781519"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "169579004",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 12760,
+  "raw_count": 51,
+  "gid_bearing_count": 3,
+  "discover_ms": 2020,
+  "products_ms": 10353,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-07T01:36:02.005Z",
+  "schedule_state": "cap_reached"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

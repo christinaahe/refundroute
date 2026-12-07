@@ -1,0 +1,368 @@
+{
+ "success": true,
+ "data": {
+  "query": "Nike Air Force 1 '07 White",
+  "market": "us",
+  "products": [
+   {
+    "position": 1,
+    "pid": 150027280,
+    "cluster_id": "16035238839590984170",
+    "catalog_id": "15711299629880747031",
+    "title": "Nike Men's Air Force 1 07 White/White M 4 / W 5.5",
+    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcR77FuQm94UpB1u-_F0TjxmcbqJNqBHVnrSi9N38N6HwZNNFhGtsbZKGQYh8Qg2dH7oV41GzXVlIMN-TZrRDXIbEIT_gSqT-ACHEL8FEO3Y4l-a6H0QXe5H1Q",
+    "headline_price": 115,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Finish Line",
+    "multi_store": true,
+    "rating": 4.7,
+    "reviews": 33000,
+    "delivery": "Free delivery",
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "GOAT",
+      "seller_url": "https://www.goat.com",
+      "price": 199,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 '07 'Triple White' | Men's Size 3.5",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Wed - Thu $14.95",
+      "shipping": 14.95,
+      "url": "https://www.goat.com/sneakers/air-force-1-07-triple-white-cw2288-111?tab=new&expandedSize=3.5"
+     },
+     {
+      "seller": "eBay",
+      "seller_url": "https://www.ebay.com",
+      "price": 109.99,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Low '07 Triple\u2010white Smooth\u2010leather Unisex Daily",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.ebay.com/itm/820124145342?chn=ps&mkevt=1&mkcid=28&var=626948698472&google_free_listing_action=view_item"
+     },
+     {
+      "seller": "TikTok Shop",
+      "seller_url": "https://shop.tiktok.com",
+      "price": 115,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Low '07 Men's Women's Classic Lifestyle Shoes - Authentic Cushioned Low-Top Sneakers for Everyday Streetwear Comfort",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Dec 7\u2009\u2013\u200916",
+      "shipping": 0,
+      "url": "https://shop.tiktok.com/us/pdp/nike-air-force-1-low-07-unisex-sneakers-autcated/1732525171360568150"
+     },
+     {
+      "seller": "Madonnina Resell",
+      "seller_url": "https://madonninaresell.com",
+      "price": 110,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Low White 07 White 36",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $66",
+      "shipping": 66,
+      "url": "https://madonninaresell.com/en/products/nike-air-force-1-low-white?variant=43534816346363&country=US&currency=USD"
+     },
+     {
+      "seller": "GOAT",
+      "seller_url": "https://www.goat.com",
+      "price": 232,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 '07 'Triple White' | Men's Size 4",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Wed - Thu $14.95",
+      "shipping": 14.95,
+      "url": "https://www.goat.com/sneakers/air-force-1-07-triple-white-cw2288-111?tab=new&expandedSize=4"
+     },
+     {
+      "seller": "somewhereofficial.com",
+      "seller_url": "https://somewhereofficial.com",
+      "price": 115,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 '07 Low White White / M3.5/W5",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery between Dec 11\u2009\u2013\u200914 $10",
+      "shipping": 10,
+      "url": "https://somewhereofficial.com/products/nike-air-force-1-07-white-white?variant=42937244483630&country=US&currency=USD"
+     },
+     {
+      "seller": "WOODstack",
+      "seller_url": "https://www.woodstack.com",
+      "price": 115,
+      "currency": "USD",
+      "product_title": "Air Force 1 07 Low White 4 / White",
+      "stock_status": "Out of stock",
+      "delivery_info": null,
+      "shipping": null,
+      "url": "https://www.woodstack.com/products/copy-of-nike-air-force-1-07?variant=42718697226375&country=US&currency=USD"
+     },
+     {
+      "seller": "Source Sample Sale",
+      "seller_url": "https://sourcesamplesale.com",
+      "price": 92,
+      "currency": "USD",
+      "product_title": "Nike White Air Force 1 Low '07 4",
+      "stock_status": "Out of stock",
+      "delivery_info": null,
+      "shipping": null,
+      "url": "https://sourcesamplesale.com/products/nike-air-force-1-low-07-white?variant=44578485436516&country=US&currency=USD"
+     }
+    ],
+    "offerCount": 8,
+    "product_ref": {
+     "id": "150027280",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 169577890,
+    "cluster_id": "207106977830044548",
+    "catalog_id": "1431024340765314550",
+    "title": "Nike Men's Air Force 1 '07 LV8 7",
+    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSFlXM_1WPPfZi6FAzn5Rr4p2yrseThjEE7D4snFGjG_ko9SXtD7ksd4sFfMvuoVYbDljvKrf5FBXQqnunGvfGsTk-TZeXC3OVOgeo5cNKXwXkhXD-labJ3Rw",
+    "headline_price": 74.97,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "DICK'S Sporting Goods",
+    "multi_store": false,
+    "rating": 4.8,
+    "reviews": 6600,
+    "delivery": null,
+    "tags": [
+     "40% OFF"
+    ],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "eBay - athleticvault",
+      "seller_url": "https://www.ebay.com",
+      "price": 149,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Cushioning Breathable Skateboard Shoes Mens White",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $14.95",
+      "shipping": 14.95,
+      "url": "https://www.ebay.com/itm/920182654563?chn=ps&mkevt=1&mkcid=28&var=666982502489&google_free_listing_action=view_item"
+     },
+     {
+      "seller": "Flight Club",
+      "seller_url": "https://www.flightclub.com",
+      "price": 143,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 07 LV8 'Summit White Vast Grey' | Men's Size 7",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $14.95",
+      "shipping": 14.95,
+      "url": "https://www.flightclub.com/nike-air-force-1-07-lv8-summit-white-vast-grey-ib6842-100?size=7"
+     }
+    ],
+    "offerCount": 2,
+    "product_ref": {
+     "id": "169577890",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 169577891,
+    "cluster_id": "5204441373814561910",
+    "catalog_id": "421365159065808133",
+    "title": "Nike Men's Air Force 1 '07 White/Blue Tint/Pure Platinum/Chrome 8\u00bd",
+    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTeN9IKtqia80GeJd1JdvV37vNnxarp7VhFdrjjmJ8brPkz6xAvNDtrhiNZHJzYucbyXxNxb5YwvkrlcuncNWDnBwnte-J8xIEN3HVRnYFmXfIX-XeCBEcn-oE",
+    "headline_price": 99.98,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "DTLR",
+    "multi_store": false,
+    "rating": 4.7,
+    "reviews": 21000,
+    "delivery": null,
+    "tags": [
+     "20% OFF"
+    ],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "DTLR",
+      "seller_url": "https://www.dtlr.com",
+      "price": 99.98,
+      "currency": "USD",
+      "product_title": "Nike Men Nike Air Force 1 Low '07 White 8.5",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery by Thu $17.50",
+      "shipping": 17.5,
+      "url": "https://www.dtlr.com/products/nike-air-force-1-low-07-mf-white-ir1981-100?variant=45897736880362&scid=scplp45897736880362"
+     },
+     {
+      "seller": "SNIPES USA",
+      "seller_url": "https://www.snipesusa.com",
+      "price": 125,
+      "currency": "USD",
+      "product_title": "Nike Men's Air Force 1 '07 in White | size 8.5 | IR1981-100",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Dec 9\u2009\u2013\u200917",
+      "shipping": 0,
+      "url": "https://www.snipesusa.com/air-force-1--07-nike-white---chrome---blue-tint---pure-platinum-ir1981-100-16599400029.html"
+     },
+     {
+      "seller": "Shoe Palace",
+      "seller_url": "https://www.shoepalace.com",
+      "price": 89.98,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Mens Lifestyle Shoes (White/Chrome/Blue Tint/Pure Platinum)",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery by Dec 16 $10.95",
+      "shipping": 10.95,
+      "url": "https://www.shoepalace.com/products/nike-ir1981-100-air-force-1-mens-lifestyle-shoes-white-chrome-blue-tint-pure-platinum?currency=USD&country=US&variant=43434131652814&stkn=50a31c65b298"
+     },
+     {
+      "seller": "GOAT",
+      "seller_url": "https://www.goat.com",
+      "price": 112,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Low 'White Croc' | Men's Size 8.5",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Wed - Thu $14.95",
+      "shipping": 14.95,
+      "url": "https://www.goat.com/sneakers/nike-air-force-1-low-white-croc-ir1981-100?tab=new&expandedSize=8.5"
+     },
+     {
+      "seller": "Shiekh",
+      "seller_url": "https://www.shiekh.com",
+      "price": 124.99,
+      "currency": "USD",
+      "product_title": "Nike Men Air Force 1 '07 White/Chrome-Blue Tin Pure Platinum Sneakers 8.5 White/Chrome-Blue Tin Pure Platinum",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery by Fri $23.30",
+      "shipping": 23.3,
+      "url": "https://www.shiekh.com/nike-air-force-1-07-white-chrome-blue-tin-pure-platinum-ir1981-100.html"
+     },
+     {
+      "seller": "Flight Club",
+      "seller_url": "https://www.flightclub.com",
+      "price": 113,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Low 'White Croc' | Men's Size 8.5",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $14.95",
+      "shipping": 14.95,
+      "url": "https://www.flightclub.com/nike-air-force-1-low-white-croc-ir1981-100?size=8.5"
+     },
+     {
+      "seller": "StockX",
+      "seller_url": "https://stockx.com",
+      "price": 119,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Low '07 Crocodile White Blue Tint",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $14.95",
+      "shipping": 14.95,
+      "url": "https://stockx.com/nike-air-force-1-low-07-crocodile-white-blue-tint?country=US&currencyCode=USD&size=8.5&size-conversion=us+m"
+     },
+     {
+      "seller": "TikTok Shop",
+      "seller_url": "https://shop.tiktok.com",
+      "price": 99.98,
+      "currency": "USD",
+      "product_title": "Mens Nike Air Force 1 Low '07 19477600026",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Wed - Thu",
+      "shipping": 0,
+      "url": "https://shop.tiktok.com/us/pdp/mens-nike-air-force-1-low-07-white-leather-street-style/1732457584606614015"
+     },
+     {
+      "seller": "Shop",
+      "seller_url": "https://shop.com",
+      "price": 173,
+      "currency": "USD",
+      "product_title": "Solex Nike Air Force 1 Low 'White Croc' IR1981 100, 8.5",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $8",
+      "shipping": 8,
+      "url": "https://shop.com/products/9587398967517?variantId=48251660435677"
+     },
+     {
+      "seller": "Stadium Goods",
+      "seller_url": "http://www.stadiumgoods.com",
+      "price": 192,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Low '07 \"Crocodile White Blue Tint\" Ir1981 100\" - Shoes - Size 8.5",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Thu - Fri $16",
+      "shipping": 16,
+      "url": "http://www.stadiumgoods.com/products/air-force-1-low-07-crocodile-white-blue-tint-201900?variant=45869869105348&country=US"
+     },
+     {
+      "seller": "KICKSCREW",
+      "seller_url": "https://www.kickscrew.com",
+      "price": 133.38,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Low 'White Croc' IR1981-100 US 8\u00bd",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $35",
+      "shipping": 35,
+      "url": "https://www.kickscrew.com/products/nike-air-force-1-low-white-croc-ir1981-100?variant=45110835511491&currency=USD&locale=en"
+     },
+     {
+      "seller": "eBay",
+      "seller_url": "https://www.ebay.com",
+      "price": 42.99,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 Low '07 White Croc Sneakers Ir1981-100 Men's Shoes",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.ebay.com/itm/158251580442?chn=ps&mkevt=1&mkcid=28&google_free_listing_action=view_item"
+     },
+     {
+      "seller": "Pawn America",
+      "seller_url": "https://www.pawnamerica.com",
+      "price": 69.99,
+      "currency": "USD",
+      "product_title": "Nike IR1981-100 Air Force 1 07 White Croc Low-top Sneakers US 8.5",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery by Thu $15",
+      "shipping": 15,
+      "url": "https://www.pawnamerica.com/Product/Id/612995"
+     },
+     {
+      "seller": "DoorDash - SNIPES USA",
+      "seller_url": "https://www.doordash.com",
+      "price": 125,
+      "currency": "USD",
+      "product_title": "Nike Air Force 1 '07 White 8.5 | Snipes",
+      "stock_status": "Out of stock",
+      "delivery_info": null,
+      "shipping": null,
+      "url": "https://www.doordash.com/products/-/ugp_4d448c93-df55-497b-acd8-54a7eed3db7e?business_id=21703460&ms_id=16599400029"
+     }
+    ],
+    "offerCount": 14,
+    "product_ref": {
+     "id": "169577891",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 18973,
+  "raw_count": 40,
+  "gid_bearing_count": 3,
+  "discover_ms": 2093,
+  "products_ms": 16840,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-07T01:35:10.360Z",
+  "schedule_state": "cap_reached"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

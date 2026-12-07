@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RefundRoute</title>
+<style>
+  :root {
+    --ink: #1d232b; --muted: #5d6773; --line: #dfe3e8; --bg: #f6f7f9; --card: #fff;
+    --accent: #1f5fae; --good: #1d7a46; --warn: #9a5b00; --bad: #a83232;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { padding: 18px 20px 10px; max-width: 860px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .scope { display: inline-block; margin-top: 8px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; background: var(--card); }
+  main { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+  #log { display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 10px 14px; border-radius: var(--radius); max-width: 88%; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: #e6eefa; }
+  .msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
+  .msg.error { border-color: var(--bad); }
+  .sources { margin-top: 6px; font-size: 13px; color: var(--muted); white-space: normal; }
+  details.trace { margin-top: 6px; font-size: 12px; color: var(--muted); white-space: normal; }
+  details.trace pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); padding: 6px; border-radius: 6px; max-height: 220px; overflow: auto; }
+  form.ask { display: flex; gap: 8px; margin-top: 12px; }
+  form.ask textarea { flex: 1; resize: vertical; min-height: 44px; padding: 10px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
+  button { font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.secondary { background: var(--card); color: var(--accent); }
+  button:disabled { opacity: .55; cursor: default; }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .examples { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .examples a { color: var(--accent); cursor: pointer; text-decoration: underline; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  h3 { font-size: 14px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .msg { max-width: 100%; } }
+  label.field { display: block; font-size: 13px; color: var(--muted); }
+  label.field input, label.field select { display: block; width: 100%; margin-top: 3px; padding: 7px 9px; font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+  .badge { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; font-size: 11px; line-height: 18px; vertical-align: 1px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.catalog, .badge.sourced { color: var(--good); border-color: #b7dcc6; }
+  .badge.inferred, .badge.assumption { color: var(--warn); border-color: #ecd3a8; }
+  .badge.user { color: var(--accent); border-color: #b8cdea; }
+  .badge.not_calculated { color: var(--bad); border-color: #e7b9b9; }
+  .badge.found_online, .badge.price_search { color: var(--warn); border-color: #ecd3a8; }
+  .msg.pending { color: var(--muted); font-style: italic; }
+  .listing { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .question { padding: 10px 12px; border: 1px dashed var(--warn); border-radius: 8px; }
+  .question .opts { display: flex; gap: 14px; margin-top: 4px; color: var(--ink); }
+  .errors { color: var(--bad); font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; }
+  .headline { font-size: 20px; font-weight: 600; margin: 4px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 7px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  td.amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 600; border-top: 2px solid var(--ink); }
+  ul.compact { margin: 4px 0; padding-left: 20px; }
+  ul.compact li { margin: 3px 0; }
+  .disclaimer { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  a { color: var(--accent); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RefundRoute</h1>
+  <p>Should you buy it in Paris or at home? Compare the real cost after the French VAT refund and US customs, with the official rules cited.</p>
+  <span class="scope">US resident · buying in France · returning to the US</span>
+</header>
+
+<main>
+  <section class="card">
+    <div id="log" aria-live="polite"></div>
+    <form class="ask" id="ask">
+      <textarea id="input" placeholder="e.g. I live in NYC and I'm going to Paris. Is the LV Neverfull MM cheaper there? It's $2,200 here and €1,700 there." required></textarea>
+      <button id="send">Send</button>
+    </form>
+    <div class="row-actions">
+      <button class="secondary" id="manual" type="button">Fill in a comparison by hand</button>
+      <button class="secondary" id="reset" type="button">New conversation</button>
+    </div>
+    <div class="examples">Try:
+      <a data-ex="How much is the Chanel Classic Flap in Paris vs New York City?">an item with several sizes</a> ·
+      <a data-ex="Can I get the VAT back if I buy two things in different shops for €60 each?">a refund rule question</a> ·
+      <a data-ex="How much duty will I pay bringing a $1,500 bag back from France?">a customs question</a>
+    </div>
+  </section>
+
+  <section class="card hidden" id="review">
+    <h2>Review before calculating</h2>
+    <p class="note">Nothing is calculated until you approve. Tags show where each value came from: <span class="badge catalog">catalog</span><span class="badge user">you</span><span class="badge price_search">found online</span><span class="badge inferred">inferred</span><span class="badge">default</span>. Editing a field marks it as yours.</p>
+    <div id="uncertainties"></div>
+    <h3>Item and prices</h3>
+    <p class="note">Got a quote from a sales associate? Type it in the price field and choose "Sales associate quote". Your price replaces any catalog price.</p>
+    <div class="grid" id="fields-item"></div>
+    <h3>US sales tax</h3>
+    <div class="grid" id="fields-tax"></div>
+    <h3>Questions only you can answer</h3>
+    <div class="grid" id="fields-questions"></div>
+    <h3>Optional</h3>
+    <div class="grid" id="fields-optional"></div>
+    <div class="errors" id="review-errors"></div>
+    <div class="row-actions">
+      <button id="approve" type="button">Approve and calculate</button>
+      <button class="secondary" id="discard" type="button">Discard</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="result"></section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let sessionId = null;
+let proposal = null;
+let config = { required_answers: {}, fx: null, tax_locations: [] };
+
+fetch("/api/config").then(r => r.json()).then(c => { config = c; });
+
+// ---------- chat ----------
+
+function addMessage(role, text, extra = {}) {
+  const div = document.createElement("div");
+  div.className = `msg ${role}` + (extra.error ? " error" : "");
+  div.textContent = text;
+  if (extra.citations && extra.citations.length) {
+    const s = document.createElement("div");
+    s.className = "sources";
+    s.innerHTML = "Sources read: " + extra.citations.map(c =>
+      `<a href="${escapeAttr(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a> (checked ${escapeHtml(c.checked)})`).join("; ");
+    div.appendChild(s);
+  }
+  if (extra.toolCalls && extra.toolCalls.length) {
+    const d = document.createElement("details");
+    d.className = "trace";
+    d.innerHTML = `<summary>${extra.toolCalls.length} tool call(s): ${extra.toolCalls.map(t => escapeHtml(t.name)).join(", ")}</summary>` +
+      extra.toolCalls.map(t => `<pre>${escapeHtml(t.name)}(${escapeHtml(JSON.stringify(t.args))})\n→ ${escapeHtml(t.result)}</pre>`).join("");
+    div.appendChild(d);
+  }
+  $("log").appendChild(div);
+  div.scrollIntoView({ block: "nearest" });
+}
+
+async function send(text) {
+  addMessage("user", text);
+  $("send").disabled = true;
+  const pending = document.createElement("div");
+  pending.className = "msg bot pending";
+  pending.textContent = "Thinking…";
+  $("log").appendChild(pending);
+  const slow = setTimeout(() => { pending.textContent = "Still working… checking live prices can take up to a minute."; }, 5000);
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, session_id: sessionId }) });
+    const data = await r.json();
+    sessionId = data.session_id;
+    addMessage("bot", data.text, { citations: data.citations, toolCalls: data.tool_calls, error: data.type === "error" });
+    if (data.type === "proposal") showReview(data.proposal);
+  } catch (e) {
+    addMessage("bot", "Could not reach the server: " + e.message, { error: true });
+  } finally {
+    clearTimeout(slow);
+    pending.remove();
+    $("send").disabled = false;
+  }
+}
+
+$("ask").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = $("input").value.trim();
+  if (!text) return;
+  $("input").value = "";
+  send(text);
+});
+$("input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ask").requestSubmit(); }
+});
+document.querySelectorAll("[data-ex]").forEach(a => a.addEventListener("click", () => { $("input").value = a.dataset.ex; $("input").focus(); }));
+$("reset").addEventListener("click", async () => {
+  if (sessionId) await fetch(`/api/clear?session_id=${encodeURIComponent(sessionId)}`, { method: "POST" });
+  sessionId = null; proposal = null;
+  $("log").innerHTML = ""; $("review").classList.add("hidden"); $("result").classList.add("hidden");
+});
+$("manual").addEventListener("click", () => showReview({
+  product_name: "", us_price_usd: "", fr_price_eur: "", us_tax_mode: "location", us_tax_location: "",
+  other_purchases_usd: "0", shop_offers_tax_free: "unknown", provenance: {}, uncertainties: [],
+}));
+
+// ---------- review card ----------
+
+const PRICE_BASIS_OPTIONS = [["", "Not specified"], ["sales_associate_quote", "Sales associate quote"], ["brand_website", "Brand website"], ["price_search", "Online price search"], ["catalog", "RefundRoute catalog"], ["other", "Other"]];
+const PROV_LABEL = { user: "you", price_search: "found online" };
+
+const FIELDS = {
+  item: [
+    ["product_name", "Product (exact variant)", "text"],
+    ["us_price_usd", "US list price (USD)", "number"],
+    ["us_price_basis", "Where's the US price from?", "select", PRICE_BASIS_OPTIONS],
+    ["fr_price_eur", "France list price (EUR, VAT included)", "number"],
+    ["fr_price_basis", "Where's the France price from?", "select", PRICE_BASIS_OPTIONS],
+  ],
+  tax: [
+    ["item_category", "Item type", "select", [["other", "Bag, accessory, jewelry, other"], ["clothing_footwear", "Clothing or footwear"]]],
+    ["us_tax_mode", "How to handle US sales tax", "select", [["location", "Use the rate for a location"], ["rate", "Use a rate I enter"], ["included", "US price already includes tax"], ["omitted", "Leave sales tax out"]]],
+    ["us_tax_location", "US purchase location", "text"],
+    ["us_tax_rate_percent", "Sales tax rate (%)", "number"],
+  ],
+  questions: [
+    ["age_16_or_over", "Are you 16 or older?", "yesno"],
+    ["stay_under_6_months", "Is your stay in France under 6 months?", "yesno"],
+    ["shop_offers_tax_free", "Does the shop offer tax-free (détaxe) sales?", "select", [["unknown", "I don't know"], ["yes", "Yes"], ["no", "No"]]],
+  ],
+  optional: [
+    ["same_store_total_eur", "Total in that shop the same day, incl. this item (EUR)", "number"],
+    ["other_purchases_usd", "Other goods you'll bring home (USD)", "number"],
+    ["quoted_refund_eur", "Refund the shop quoted (EUR)", "number"],
+    ["usd_per_eur", "Your own EUR→USD rate", "number"],
+  ],
+};
+
+function showReview(p) {
+  proposal = { ...p, provenance: { ...(p.provenance || {}) } };
+  $("result").classList.add("hidden");
+  $("review-errors").innerHTML = "";
+  const u = proposal.uncertainties || [];
+  $("uncertainties").innerHTML = u.length ? `<p class="note"><strong>Double-check:</strong> ${u.map(escapeHtml).join("; ")}</p>` : "";
+  for (const [group, fields] of Object.entries(FIELDS)) {
+    const box = $(`fields-${group}`);
+    box.innerHTML = "";
+    fields.forEach(f => box.appendChild(renderField(...f)));
+  }
+  const fx = config.fx ? `Leave blank to use the latest ECB rate (now 1 EUR = ${config.fx.usd_per_eur} USD, ${config.fx.as_of}${config.fx.live ? "" : ", stored rate"}).` : "No checked rate on file: enter one.";
+  $("fields-optional").insertAdjacentHTML("beforeend", `<p class="note">${escapeHtml(fx)}</p>`);
+  for (const side of ["us", "fr"]) {
+    const listing = proposal[`${side}_price_listing`];
+    const field = document.querySelector(`[data-field="${side === "us" ? "us_price_usd" : "fr_price_eur"}"]`);
+    if (listing && field) {
+      const store = listing.kind === "official" ? "brand's own store" : "retailer";
+      field.insertAdjacentHTML("beforeend", `<div class="listing" data-listing="${side}">Found online: ${escapeHtml(listing.seller || "")} (${store}${listing.found_at ? ", " + escapeHtml(listing.found_at) : ""}) · <a href="${escapeAttr(listing.url)}" target="_blank" rel="noopener">check the listing</a><br>${escapeHtml(listing.title || "")}</div>`);
+    }
+  }
+  proposal.listings_confirmed = null;
+  if (proposal.us_price_listing || proposal.fr_price_listing) {
+    $("fields-item").insertAdjacentHTML("beforeend", `<label class="field question" data-field="listings_confirmed" style="grid-column: 1 / -1">
+      Prices found online can be a different model, size, or colour, especially across two countries.
+      <span class="opts"><label><input type="checkbox" id="listings-confirmed"> I opened the listing links and they are the same item I want</label></span></label>`);
+    $("listings-confirmed").addEventListener("change", (e) => { proposal.listings_confirmed = e.target.checked; });
+  }
+  syncTaxFields();
+  $("review").classList.remove("hidden");
+  $("review").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderField(name, label, type, options) {
+  const value = proposal[name];
+  const prov = proposal.provenance[name] || (value === null || value === undefined || value === "" ? null : "default");
+  const badge = prov ? `<span class="badge ${prov}" data-badge="${name}">${PROV_LABEL[prov] || prov}</span>` : `<span class="badge hidden" data-badge="${name}"></span>`;
+  const wrap = document.createElement("label");
+  wrap.className = "field";
+  wrap.dataset.field = name;
+  if (type === "yesno") {
+    wrap.className = "field question";
+    wrap.innerHTML = `${escapeHtml(label)} ${badge}<span class="opts">
+      <label><input type="radio" name="${name}" value="true" ${value === true ? "checked" : ""}> Yes</label>
+      <label><input type="radio" name="${name}" value="false" ${value === false ? "checked" : ""}> No</label></span>`;
+    wrap.querySelectorAll("input").forEach(i => i.addEventListener("change", () => setField(name, i.value === "true")));
+    return wrap;
+  }
+  if (type === "select") {
+    wrap.innerHTML = `${escapeHtml(label)} ${badge}<select>${options.map(([v, t]) => `<option value="${v}" ${v === value ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}</select>`;
+    wrap.querySelector("select").addEventListener("change", (e) => { setField(name, e.target.value); syncTaxFields(); });
+    return wrap;
+  }
+  wrap.innerHTML = `${escapeHtml(label)} ${badge}<input type="${type}" ${type === "number" ? 'step="any" min="0"' : ""} value="${escapeAttr(value ?? "")}">`;
+  wrap.querySelector("input").addEventListener("input", (e) => setField(name, e.target.value));
+  return wrap;
+}
+
+function setField(name, value) {
+  proposal[name] = value;
+  // A price the user changes is theirs now, not the catalog's.
+  const basisField = { us_price_usd: "us_price_basis", fr_price_eur: "fr_price_basis" }[name];
+  if (basisField && ["catalog", "price_search"].includes(proposal[basisField])) {
+    const side = basisField.slice(0, 2);
+    proposal[basisField] = null;
+    proposal[`${side}_price_url`] = null;
+    proposal[`${side}_price_listing`] = null;
+    const sel = document.querySelector(`[data-field="${basisField}"] select`);
+    if (sel) sel.value = "";
+    document.querySelector(`[data-listing="${side}"]`)?.remove();
+  }
+  proposal.provenance[name] = "user";
+  const b = document.querySelector(`[data-badge="${name}"]`);
+  if (b) { b.className = "badge user"; b.textContent = "you"; }
+}
+
+function syncTaxFields() {
+  const mode = proposal.us_tax_mode;
+  document.querySelector('[data-field="us_tax_location"]').classList.toggle("hidden", mode !== "location");
+  document.querySelector('[data-field="us_tax_rate_percent"]').classList.toggle("hidden", mode !== "rate");
+}
+
+function payload() {
+  // Blank optional numbers mean "not given".
+  const out = { ...proposal };
+  for (const k of ["us_tax_rate_percent", "same_store_total_eur", "quoted_refund_eur", "usd_per_eur", "us_tax_location", "product_id", "us_price_basis", "fr_price_basis", "us_price_url", "fr_price_url"]) {
+    if (out[k] === "" || out[k] === undefined) out[k] = null;
+  }
+  if (out.other_purchases_usd === "" || out.other_purchases_usd == null) out.other_purchases_usd = "0";
+  if (out.us_tax_mode !== "location") out.us_tax_location = null;
+  if (out.us_tax_mode !== "rate") out.us_tax_rate_percent = null;
+  return out;
+}
+
+$("approve").addEventListener("click", async () => {
+  $("approve").disabled = true;
+  $("review-errors").innerHTML = "";
+  try {
+    const r = await fetch("/api/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proposal: payload(), session_id: sessionId }) });
+    const data = await r.json();
+    if (data.status !== "ok") {
+      const errs = data.errors || (data.detail ? data.detail.map(d => d.msg) : ["Something went wrong."]);
+      $("review-errors").innerHTML = `<ul class="compact">${errs.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>`;
+      return;
+    }
+    showResult(data.result);
+  } finally {
+    $("approve").disabled = false;
+  }
+});
+$("discard").addEventListener("click", () => { proposal = null; $("review").classList.add("hidden"); });
+
+// ---------- result ----------
+
+const fmt = (x) => x === null || x === undefined ? null : Number(x).toLocaleString("en-US", { style: "currency", currency: "USD" });
+function amount(low, high) {
+  if (low === null && high === null) return "not calculated";
+  if (low === null) return `up to ${fmt(high)}`;
+  if (high === null) return `${fmt(low)} or more`;
+  return Number(low) === Number(high) ? fmt(low) : `${fmt(low)} to ${fmt(high)}`;
+}
+const KIND = { calculated: "calculated", sourced: "sourced", user: "you", assumption: "assumption", not_calculated: "not calculated", found_online: "found online" };
+
+function lineRows(lines) {
+  return lines.map(l => `<tr><td>${escapeHtml(l.label)} <span class="badge ${l.kind}">${KIND[l.kind]}</span>
+    ${l.note ? `<div class="note">${escapeHtml(l.note)}${l.source_url ? ` <a href="${escapeAttr(l.source_url)}" target="_blank" rel="noopener">source</a>` : ""}</div>` : ""}</td>
+    <td class="amt">${amount(l.low, l.high)}</td></tr>`).join("");
+}
+
+function showResult(r) {
+  const el = $("result");
+  el.innerHTML = `
+    <h2>${escapeHtml(r.product_name)}</h2>
+    <p class="headline">${escapeHtml(r.headline)}</p>
+    <div class="grid">
+      <div><h3>Buying in the US</h3><table>${lineRows(r.us_lines)}
+        <tr class="total"><td>Total</td><td class="amt">${fmt(r.us_total_usd)}</td></tr></table></div>
+      <div><h3>Buying in France</h3><table>${lineRows(r.fr_lines)}
+        <tr class="total"><td>Estimated net cost</td><td class="amt">${amount(r.fr_net_low_usd, r.fr_net_high_usd)}</td></tr></table></div>
+    </div>
+    ${r.not_included.length ? `<h3>Not included</h3><ul class="compact">${r.not_included.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
+    <h3>Assumptions</h3><ul class="compact">${r.assumptions.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+    <h3>Checklist</h3><ul class="compact">${r.checklist.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+    <h3>Sources</h3><ul class="compact">${r.citations.map(c => `<li><a href="${escapeAttr(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a> (checked ${escapeHtml(c.checked)})</li>`).join("")}</ul>
+    <p class="disclaimer">An estimate for planning, not tax, customs, or legal advice. Rules and prices change: check the sources before you buy or travel.</p>`;
+  el.classList.remove("hidden");
+  $("review").classList.add("hidden");
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function escapeAttr(s) { return escapeHtml(s); }
+</script>
+</body>
+</html>
