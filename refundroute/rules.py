@@ -4,6 +4,8 @@ No index and no embeddings: the agent lists, searches, and reads files, the way 
 would browse a folder of printouts.
 """
 
+from __future__ import annotations
+
 import re
 from pathlib import Path
 

@@ -118,7 +118,7 @@ def test_searched_price_shown_in_result(catalog, policy):
     p = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
                       provenance={"us_price_usd": "price_search"})
     b.run("propose_comparison", p)
-    result, errors = approve({**b.proposal.model_dump(mode="json"), "listings_confirmed": True}, policy, catalog)
+    result, errors, _ = approve({**b.proposal.model_dump(mode="json"), "listings_confirmed": True}, policy, catalog)
     assert errors == []
     us_price = result.us_lines[0]
     assert us_price.kind == "found_online" and us_price.source_url == offer["url"] and "Zara" in us_price.note
@@ -152,9 +152,9 @@ def test_approval_requires_listing_confirmation(catalog, policy):
                       us_price_basis="price_search", us_price_url=offer["url"])
     b.run("propose_comparison", p)
     payload = b.proposal.model_dump(mode="json")
-    result, errors = approve(payload, policy, catalog)
+    result, errors, _ = approve(payload, policy, catalog)
     assert result is None and any("same item" in e for e in errors)
-    result, errors = approve({**payload, "listings_confirmed": True}, policy, catalog)
+    result, errors, _ = approve({**payload, "listings_confirmed": True}, policy, catalog)
     assert errors == []
 
 

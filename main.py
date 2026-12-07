@@ -63,9 +63,9 @@ def chat(request: ChatRequest) -> dict:
 
 @app.post("/api/approve")
 def approve_comparison(request: ApproveRequest) -> dict:
-    result, errors = approve(request.proposal, agent.policy, agent.catalog)
+    result, errors, details = approve(request.proposal, agent.policy, agent.catalog)
     if errors:
-        return {"status": "invalid", "errors": errors}
+        return {"status": "invalid", "errors": errors, "details": details}
     if request.session_id:
         agent.note(
             request.session_id,

@@ -124,17 +124,17 @@ def test_catalog_price_must_match(catalog, policy):
 
 
 def test_approval_requires_eligibility_answers(catalog, policy):
-    result, errors = approve(make_proposal(age_16_or_over=None), policy, catalog)
+    result, errors, _ = approve(make_proposal(age_16_or_over=None), policy, catalog)
     assert result is None and any("16 or older" in e for e in errors)
 
 
 def test_approval_revalidates_edits(catalog, policy):
-    result, errors = approve(make_proposal(fr_price_eur="-5"), policy, catalog)
+    result, errors, _ = approve(make_proposal(fr_price_eur="-5"), policy, catalog)
     assert result is None and errors
 
 
 def test_approval_calculates(catalog, policy):
-    result, errors = approve(make_proposal(), policy, catalog)
+    result, errors, _ = approve(make_proposal(), policy, catalog)
     assert errors == [] and result.us_total_usd == Decimal("3266.25")
 
 
@@ -179,7 +179,7 @@ def test_one_sided_catalog_rejects_invented_other_side(catalog, policy):
 
 
 def test_sales_associate_quote_shown_in_result(catalog, policy):
-    result, errors = approve(make_proposal(fr_price_basis="sales_associate_quote"), policy, catalog)
+    result, errors, _ = approve(make_proposal(fr_price_basis="sales_associate_quote"), policy, catalog)
     assert errors == [] and "sales associate" in result.fr_lines[0].note
 
 
@@ -269,3 +269,17 @@ def test_multiple_location_suffixes(policy):
     assert policy.sales_tax("New York City, New York, USA") is not None
     assert policy.sales_tax("NYC, NY, United States") is not None
     assert policy.sales_tax("New York, USA") is None  # bare New York stays ambiguous
+
+
+def test_approval_errors_are_plain_language(catalog, policy):
+    # Several problems at once: missing tax location, bad price, unanswered question.
+    result, errors, details = approve(make_proposal(us_tax_mode="location", us_tax_location="", fr_price_eur="abc", age_16_or_over=None), policy, catalog)
+    assert result is None
+    text = " ".join(errors)
+    assert "Where in the US would you buy it?" in text
+    assert "price in France" in text and "plain number" in text
+    assert "16 or older" in text
+    assert "us_tax_mode" not in text and "fr_price_eur" not in text and "Value error" not in text
+    # The raw schema messages are kept alongside, for the card's "Technical details" dropdown.
+    assert any(d.startswith("fr_price_eur:") for d in details)
+    assert any(d.startswith("age_16_or_over:") for d in details)

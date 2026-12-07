@@ -4,75 +4,323 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RefundRoute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 <style>
+  /* Theme: retro travel. 1950s Riviera poster palette: navy, merlot, slate and leather brown on cream paper. */
   :root {
-    --ink: #1d232b; --muted: #5d6773; --line: #dfe3e8; --bg: #f6f7f9; --card: #fff;
-    --accent: #1f5fae; --good: #1d7a46; --warn: #9a5b00; --bad: #a83232;
-    --radius: 10px;
+    --sky: #eee6d6; --ticket: #fbf7ef; --tint: #f4eee2; --ink: #1f2740; --muted: #66625a;
+    --line: #e2d9c8; --rule: #c7b9a0; --accent: #641a33; --accent-ink: #461124; --accent-soft: #f2e8de;
+    --sun: #4f5d7a; --sun-soft: #efebe4;
+    --leather: #42241a; --leather-ink: #2b170f; --leather-soft: #ecdccd;
+    --good: #4f5d7a; --warn: #8a5a2b; --bad: #b5401f; --blue: #42241a;
+    --mono: "Courier Prime", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: "Libre Caslon Text", "Baskerville", "Georgia", serif; /* body face (name kept for history) */
+    --display: "Fraunces", "Georgia", serif;
+    --radius: 14px;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
-  header { padding: 18px 20px 10px; max-width: 860px; margin: 0 auto; }
-  header h1 { margin: 0; font-size: 22px; }
-  header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-  .scope { display: inline-block; margin-top: 8px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; background: var(--card); }
-  main { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
-  #log { display: flex; flex-direction: column; gap: 10px; }
-  .msg { padding: 10px 14px; border-radius: var(--radius); max-width: 88%; white-space: pre-wrap; }
-  .msg.user { align-self: flex-end; background: #e6eefa; }
-  .msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
-  .msg.error { border-color: var(--bad); }
-  .sources { margin-top: 6px; font-size: 13px; color: var(--muted); white-space: normal; }
-  details.trace { margin-top: 6px; font-size: 12px; color: var(--muted); white-space: normal; }
-  details.trace pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); padding: 6px; border-radius: 6px; max-height: 220px; overflow: auto; }
-  form.ask { display: flex; gap: 8px; margin-top: 12px; }
-  form.ask textarea { flex: 1; resize: vertical; min-height: 44px; padding: 10px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
-  button { font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-  button.secondary { background: var(--card); color: var(--accent); }
-  button:disabled { opacity: .55; cursor: default; }
-  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-  .examples { font-size: 13px; color: var(--muted); margin-top: 8px; }
-  .examples a { color: var(--accent); cursor: pointer; text-decoration: underline; }
-  h2 { font-size: 17px; margin: 0 0 4px; }
-  h3 { font-size: 14px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .msg { max-width: 100%; } }
-  label.field { display: block; font-size: 13px; color: var(--muted); }
-  label.field input, label.field select { display: block; width: 100%; margin-top: 3px; padding: 7px 9px; font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 7px; background: #fff; }
-  .badge { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; font-size: 11px; line-height: 18px; vertical-align: 1px; border: 1px solid var(--line); color: var(--muted); }
-  .badge.catalog, .badge.sourced { color: var(--good); border-color: #b7dcc6; }
-  .badge.inferred, .badge.assumption { color: var(--warn); border-color: #ecd3a8; }
-  .badge.user { color: var(--accent); border-color: #b8cdea; }
-  .badge.not_calculated { color: var(--bad); border-color: #e7b9b9; }
-  .badge.found_online, .badge.price_search { color: var(--warn); border-color: #ecd3a8; }
-  .msg.pending { color: var(--muted); font-style: italic; }
-  .listing { font-size: 12px; color: var(--muted); margin-top: 3px; }
-  .question { padding: 10px 12px; border: 1px dashed var(--warn); border-radius: 8px; }
-  .question .opts { display: flex; gap: 14px; margin-top: 4px; color: var(--ink); }
-  .errors { color: var(--bad); font-size: 14px; }
+  body { margin: 0; font: 15px/1.6 var(--sans); color: var(--ink); background: radial-gradient(ellipse at center, transparent 55%, rgba(106, 99, 80, .12)) fixed,
+         repeating-linear-gradient(90deg, transparent 0 26px, rgba(31, 39, 64, .035) 26px 27px), var(--sky); min-height: 100vh; }
+  /* Repp-tie stripe across the top of the page */
+  .repp { height: 10px; background: repeating-linear-gradient(-45deg, var(--ink) 0 14px, var(--ticket) 14px 16px, var(--accent) 16px 22px, var(--ticket) 22px 24px); }
+  a { color: var(--sun); }
+  .hidden { display: none !important; }
+
+  /* Header: wordmark + trip boarding pass */
+  header { max-width: 860px; margin: 0 auto; padding: 26px 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--ticket); display: grid; place-items: center;
+          font: 600 15px/1 var(--display); letter-spacing: .02em; font-style: italic;
+          box-shadow: 0 0 0 2px var(--sky), 0 0 0 3.5px var(--leather), 0 0 0 5.5px var(--sky), 0 0 0 6.5px var(--leather); }
+  .crest { display: flex; align-items: center; gap: 6px; }
+  .wing { width: 34px; height: 18px; color: var(--leather); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .wing.r { transform: scaleX(-1); }
+  .motto { margin-left: 4px; font: 400 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  header h1 { margin: 0 0 4px 4px; font: 600 25px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; }
+  header p { margin: 10px 0 0; color: var(--muted); max-width: 64ch; }
+
+  .pass { display: flex; margin-top: 18px; background: var(--ticket); border-radius: var(--radius); box-shadow: 0 10px 28px -18px rgba(22, 24, 29, .45); }
+  .pass-main { flex: 1; min-width: 0; }
+  .pass-band { display: flex; justify-content: space-between; padding: 9px 20px; margin-bottom: 8px; background: var(--ink); color: var(--sun-soft); border-top-left-radius: var(--radius); box-shadow: 0 3px 0 var(--leather), 0 6px 0 var(--accent);
+               font: 600 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+  .route { display: flex; align-items: center; gap: 16px; padding: 14px 20px 6px; }
+  .route .city { font: 600 42px/1 var(--display); letter-spacing: .06em; }
+  .route .city small { display: block; margin-top: 4px; font: 500 12px var(--sans); letter-spacing: 0; color: var(--muted); }
+  .route .path { flex: 1; position: relative; height: 2px; border-top: 2px dotted var(--rule); }
+  .route .path::after { content: "✈"; position: absolute; left: 50%; top: -14px; transform: translateX(-50%); padding: 0 8px; background: var(--ticket); color: var(--sun); font-size: 18px; }
+  .pass-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 16px; padding: 8px 20px 16px; }
+  .pass span.k, .stub span.k { display: block; font: 500 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .pass-fields div, .stub div { font: 500 17px/1.25 var(--display); letter-spacing: .01em; }
+  .stub { position: relative; width: 180px; padding: 46px 18px 16px; border-left: 2px dashed var(--rule); display: flex; flex-direction: column; gap: 10px; }
+  .stub::before, .stub::after { content: ""; position: absolute; left: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--sky); }
+  .stub::before { top: -10px; } .stub::after { bottom: -10px; }
+  .barcode { height: 34px; margin-top: auto; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px); opacity: .85; }
+
+  /* Header art: a globe with the NYC → Paris route, plus luggage stickers */
+  .hero { display: flex; align-items: center; gap: 24px; }
+  .hero-text { flex: 1; min-width: 0; }
+  .hero-art { position: relative; flex: none; width: 210px; height: 150px; }
+  .hero-art .globe { position: absolute; left: 42px; top: 8px; width: 134px; height: 134px; color: var(--accent); }
+  .sticker { position: absolute; display: grid; place-items: center; align-content: center; text-align: center; color: var(--ticket);
+             font: 700 12px/1.05 var(--display); letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 5px 12px -7px rgba(0, 0, 0, .55); }
+  .sticker small { display: block; margin-top: 3px; font: 400 8px var(--mono); letter-spacing: .16em; opacity: .85; }
+  .sticker.paris { right: 0; top: 0; width: 70px; height: 70px; border-radius: 50%; background: var(--accent); outline: 1.5px solid var(--ticket); outline-offset: -6px; transform: rotate(-12deg); }
+  .sticker.nyc { left: 0; bottom: 4px; width: 96px; height: 48px; border-radius: 50%; background: var(--sun); outline: 1.5px solid var(--ticket); outline-offset: -5px; transform: rotate(8deg); }
+  .sticker.voyage { right: 14px; bottom: 0; padding: 3px 10px; background: var(--leather); font-size: 10px; border-radius: 3px; transform: rotate(-4deg); }
+
+  /* Itinerary: where you are in the three steps */
+  .itinerary { display: flex; align-items: center; margin: 26px 0 0; padding: 0; list-style: none; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .itinerary li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .itinerary li + li { flex: 1; }
+  .itinerary li + li::before { content: ""; flex: 1; min-width: 16px; margin: 0 12px; border-top: 2px dashed var(--leather); opacity: .55; }
+  .itinerary .ic { width: 30px; height: 30px; padding: 6px; border-radius: 50%; border: 1.5px solid var(--rule); background: var(--ticket); }
+  .itinerary li.done { color: var(--accent-ink); }
+  .itinerary li.done .ic { background: var(--accent); border-color: var(--accent); color: var(--ticket); }
+  .itinerary li.active { color: var(--ink); }
+  .itinerary li.active .ic { background: var(--ink); border-color: var(--ink); color: var(--ticket); }
+
+  /* Icons (inline SVG symbols) */
+  .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Tickets */
+  main { max-width: 860px; margin: 0 auto; padding: 0 20px 48px; }
+  .card { position: relative; background: var(--ticket); border-radius: var(--radius); padding: 18px 22px 20px; margin: 20px 0; box-shadow: 0 10px 28px -20px rgba(22, 24, 29, .45); }
+  .step { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .step b { color: var(--accent-ink); font-weight: 600; }
+  .step .num { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%; background: var(--sun); color: var(--ticket); letter-spacing: 0; }
+  h2 { font: 600 22px/1.25 var(--display); margin: 0 0 4px; letter-spacing: .01em; }
+  h3 { display: flex; align-items: center; gap: 8px; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 .ic { width: 16px; height: 16px; color: var(--accent); }
+
+  /* Step 1: a suitcase. Handle on top, a strapped lid holding the luggage tag, rivets at the base. */
+  .suitcase { margin-top: 48px; padding: 0 0 22px; border-radius: 20px; border-bottom: 10px solid var(--leather);
+              background: radial-gradient(circle at 16px calc(100% - 14px), var(--leather) 3px, transparent 3.5px),
+                          radial-gradient(circle at calc(100% - 16px) calc(100% - 14px), var(--leather) 3px, transparent 3.5px), var(--ticket); }
+  .suitcase::before { content: ""; position: absolute; top: -30px; left: 50%; width: 116px; height: 36px; transform: translateX(-50%);
+                      border: 7px solid var(--leather); border-bottom: 0; border-radius: 18px 18px 0 0; }
+  .lid { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-radius: 20px 20px 0 0;
+         background: var(--ink); border-bottom: 3px solid var(--leather); }
+  /* Leather corner caps, as on a steamer trunk */
+  .lid::before, .lid::after { content: ""; position: absolute; top: 0; width: 30px; height: 30px; border: 0 solid var(--leather); border-top-width: 7px; }
+  .lid::before { left: 0; border-left-width: 7px; border-top-left-radius: 20px; }
+  .lid::after { right: 0; border-right-width: 7px; border-top-right-radius: 20px; }
+  .lid .route-mini { position: relative; z-index: 1; font: 700 11px var(--mono); letter-spacing: .16em; color: var(--sun-soft); }
+  .tag { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px 7px 26px; color: var(--ink);
+         font: 700 12px var(--mono); letter-spacing: .14em; text-transform: uppercase;
+         background: radial-gradient(circle at 13px 50%, var(--leather) 3.5px, transparent 4px), var(--ticket);
+         clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); transform: rotate(-2deg); }
+  .tag .num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sun); color: var(--ticket); letter-spacing: 0; }
+  .tag small { font: 400 11px var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .suitcase .inner { padding: 22px 22px 0; }
+
+  /* Step 2: a passport page. Navy cover band with the emblem, guilloche paper, machine-readable strip. */
+  .passport { padding: 0; overflow: hidden; border-left: 10px solid var(--leather);
+              background: repeating-radial-gradient(circle at 105% -5%, transparent 0 13px, rgba(100, 26, 51, .05) 13px 14px), var(--ticket); }
+  .passport-head { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: var(--ink); color: var(--sun-soft); }
+  .passport-head .emblem { width: 40px; height: 40px; stroke-width: 1.2; }
+  .passport-head .t1 { font: 600 17px/1.1 var(--display); letter-spacing: .22em; text-transform: uppercase; }
+  .passport-head .t2 { font: 400 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+  .passport-head .page { margin-left: auto; text-align: right; font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  .passport-head .page .num { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--sun); color: var(--ticket); letter-spacing: 0; }
+  .passport .inner { padding: 18px 22px 20px; }
+  .mrz { padding: 10px 22px; background: var(--tint); border-top: 1px solid var(--line); font: 400 13px var(--mono); letter-spacing: .2em; color: var(--muted); white-space: nowrap; overflow: hidden; }
   .note { color: var(--muted); font-size: 13px; }
-  .headline { font-size: 20px; font-weight: 600; margin: 4px 0 10px; }
+  .errors { color: var(--bad); font-size: 14px; }
+  .errors:not(:empty) { margin-top: 18px; padding: 10px 14px; background: var(--sun-soft); border-left: 4px solid var(--bad); border-radius: 8px; color: var(--ink); }
+  .errors p { margin: 0 0 4px; color: var(--bad); }
+
+  /* Chat */
+  #log { display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 10px 14px; border-radius: 12px; max-width: 88%; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: var(--tint); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .msg.error { border-color: var(--bad); }
+  .msg.pending { color: var(--muted); font-style: italic; }
+  .sources { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); white-space: normal; }
+  details.trace { margin-top: 6px; font: 12px var(--mono); color: var(--muted); white-space: normal; }
+  details.trace summary { cursor: pointer; }
+  details.trace pre { white-space: pre-wrap; word-break: break-word; background: var(--ticket); border: 1px solid var(--line); padding: 6px 8px; border-radius: 8px; max-height: 220px; overflow: auto; }
+  form.ask { display: flex; gap: 8px; margin-top: 14px; }
+  form.ask textarea { flex: 1; resize: vertical; min-height: 48px; padding: 11px 14px; font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--line); border-radius: 12px; }
+  textarea:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible, .examples a:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .examples { margin-top: 18px; }
+  .examples-head { font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .examples-head span { margin-left: 6px; font: 400 12px var(--sans); letter-spacing: 0; text-transform: none; }
+  .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .ex-grid a { display: flex; gap: 12px; padding: 12px 14px; color: var(--ink); text-decoration: none; cursor: pointer;
+               background: var(--tint); border: 1px solid var(--line); border-radius: 10px; }
+  .ex-grid a:hover { border-color: var(--sun); background: var(--sun-soft); }
+  .ex-grid a > span { display: flex; flex-direction: column; gap: 3px; }
+  .ex-grid .ic { width: 36px; height: 36px; padding: 7px; border-radius: 50%; background: var(--leather-soft); border: 1.5px solid var(--leather-soft); color: var(--leather-ink); }
+  .ex-grid a:hover .ic { border-color: var(--sun); color: var(--sun); }
+  .ex-grid b { font: 600 14px var(--sans); }
+  .ex-grid q { font: italic 13.5px/1.4 var(--sans); color: var(--ink); }
+  .ex-grid small { font-size: 12px; color: var(--muted); }
+
+  /* Buttons */
+  button { font: 600 14px var(--sans); padding: 10px 18px; border-radius: 99px; border: 1.5px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--accent-ink); border-color: var(--accent-ink); }
+  button.secondary { background: transparent; color: var(--ink); border-color: var(--rule); }
+  button.secondary:hover:not(:disabled) { background: var(--tint); border-color: var(--ink); color: var(--ink); }
+  button:disabled { opacity: .5; cursor: default; }
+  form.ask button { border-radius: 12px; padding: 0 22px; }
+
+  /* Review card: passenger details */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+  label.field { display: block; font: 500 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  label.field[data-field="product_name"] { grid-column: 1 / -1; }
+  label.field input, label.field select {
+    display: block; width: 100%; margin-top: 4px; padding: 8px 10px; font: 600 15px var(--sans); letter-spacing: normal; color: var(--ink);
+    background: var(--tint); border: 1px solid var(--line); border-radius: 8px;
+  }
+  label.field input[type="number"] { font-family: var(--mono); font-weight: 500; }
+  label.field input:hover, label.field select:hover { border-color: var(--rule); }
+  .question { padding: 10px 12px; font: 14px var(--sans) !important; letter-spacing: normal !important; text-transform: none !important; color: var(--ink) !important;
+              background: var(--sun-soft); border: 1px solid var(--line); border-radius: 10px; }
+  .needs-you { margin: 16px 0 6px; padding: 14px 16px 16px; background: var(--sun-soft); border: 2px dashed var(--sun); border-radius: 12px; }
+  .needs-you.done { background: var(--accent-soft); border-color: var(--accent); border-style: solid; }
+  .needs-you > .note { margin: 6px 0 12px; color: var(--ink); }
+  .needs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .stamp { display: inline-block; padding: 3px 10px; font: 700 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--sun); border: 2px solid currentColor; border-radius: 4px; transform: rotate(-1.5deg); }
+  .needs-you.done .stamp { color: var(--accent); }
+  .needs-count { font: 700 12px var(--mono); letter-spacing: .08em; color: var(--muted); }
+  .needs-you .question { background: var(--ticket); border-color: var(--line); }
+  .needs-you .question.unanswered { border-color: var(--sun); }
+  .approve-hint { align-self: center; }
+  .question .opts { display: flex; gap: 16px; margin-top: 6px; }
+  .question .opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+  .listing { margin-top: 4px; font: 12px/1.45 var(--sans); letter-spacing: normal; text-transform: none; color: var(--muted); }
+
+  /* Provenance tags as luggage-label stamps */
+  .badge { display: inline-block; margin-left: 6px; padding: 0 7px; font: 600 10px/16px var(--mono); letter-spacing: .1em; text-transform: uppercase;
+           color: var(--muted); border: 1.5px solid currentColor; border-radius: 99px; vertical-align: 1px; }
+  .badge.catalog, .badge.sourced { color: var(--good); }
+  .badge.inferred, .badge.assumption, .badge.found_online, .badge.price_search { color: var(--warn); }
+  .badge.user { color: var(--blue); }
+  .badge.calculated { color: var(--ink); }
+  .badge.not_calculated { color: var(--bad); }
+
+  /* Result: the boarding pass */
+  #result { padding: 0 0 0; overflow: visible; }
+  #result .pass-band { border-top-right-radius: var(--radius); }
+  #result .body { position: relative; padding: 18px 22px 4px; }
+  #result .stamp.big { position: absolute; top: 14px; right: 22px; padding: 6px 12px; font-size: 11px; color: var(--accent); border-width: 2.5px; border-radius: 6px; transform: rotate(6deg); opacity: .85; }
+  #result h2 { padding-right: 150px; }
+  .headline { display: flex; gap: 12px; align-items: flex-start; }
+  .headline .ic { width: 28px; height: 28px; margin-top: 2px; color: var(--accent); }
+  .headline { margin: 6px 0 12px; padding: 14px 16px; font: 600 22px/1.3 var(--display); background: var(--accent-soft); border-left: 5px solid var(--sun); border-radius: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  td { padding: 7px 4px; border-top: 1px solid var(--line); vertical-align: top; }
-  td.amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  tr.total td { font-weight: 600; border-top: 2px solid var(--ink); }
+  td { padding: 8px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  td.amt { text-align: right; white-space: nowrap; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
   ul.compact { margin: 4px 0; padding-left: 20px; }
-  ul.compact li { margin: 3px 0; }
-  .disclaimer { font-size: 12px; color: var(--muted); margin-top: 14px; }
-  a { color: var(--accent); }
-  .hidden { display: none; }
+  ul.compact li { margin: 4px 0; }
+  ul.compact li::marker { color: var(--sun); }
+  .disclaimer { margin-top: 18px; font-size: 12px; color: var(--muted); }
+  .tear { position: relative; display: flex; align-items: center; gap: 18px; margin-top: 16px; padding: 16px 22px 18px; border-top: 2px dashed var(--rule); }
+  .tear::before, .tear::after { content: ""; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--sky); }
+  .tear::before { left: -10px; } .tear::after { right: -10px; }
+  .tear .barcode { flex: 1; margin: 0; height: 40px; }
+  .tear .code { font: 600 12px var(--mono); letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
+
+  @media (max-width: 640px) {
+    .grid, .ex-grid { grid-template-columns: 1fr; }
+    .msg { max-width: 100%; }
+    .stub { display: none; }
+    .pass-band { border-top-right-radius: var(--radius); }
+    .route .city { font-size: 32px; }
+    form.ask { flex-direction: column; }
+    .headline { font-size: 18px; }
+    .tear .code { display: none; }
+    .step > span:nth-child(2) { display: none; }
+    .hero-art { display: none; }
+    .wing, .motto { display: none; }
+    .itinerary li:not(.active) span { display: none; }
+    .lid .route-mini, .tag small, .passport-head .t2 { display: none; }
+    #result .stamp.big { position: static; display: inline-block; margin-bottom: 6px; }
+    #result h2 { padding-right: 0; }
+    form.ask button { padding: 11px 22px; }
+  }
 </style>
 </head>
 <body>
+<div class="repp" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></symbol>
+  <symbol id="i-suitcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4.5h6V7M8 7v13M16 7v13"/></symbol>
+  <symbol id="i-passport" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10.5" r="3.2"/><path d="M8.8 10.5h6.4M12 7.3c-1.2 1.6-1.2 4.8 0 6.4M12 7.3c1.2 1.6 1.2 4.8 0 6.4M9 17h6"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7h18v3.2a1.8 1.8 0 0 0 0 3.6V17H3v-3.2a1.8 1.8 0 0 0 0-3.6z"/><path d="M15 7v10" stroke-dasharray="1.5 2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M4.5 7.5h15M4.5 16.5h15"/></symbol>
+  <symbol id="i-hanger" viewBox="0 0 24 24"><path d="M12 8.5V8a2 2 0 1 0-2-2"/><path d="M12 8.5 3.5 15a1.2 1.2 0 0 0 .7 2.2h15.6a1.2 1.2 0 0 0 .7-2.2z"/></symbol>
+  <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M9.5 3.5h5l-.8 7h-3.4z"/><path d="M5 14h14v3H5zM6 20h12"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+</svg>
 <header>
-  <h1>RefundRoute</h1>
-  <p>Should you buy it in Paris or at home? Compare the real cost after the French VAT refund and US customs, with the official rules cited.</p>
-  <span class="scope">US resident · buying in France · returning to the US</span>
+  <div class="hero">
+    <div class="hero-text">
+      <div class="brand">
+        <div class="crest" aria-hidden="true">
+          <svg class="wing" viewBox="0 0 34 18"><path d="M33 9H8M33 5H12C8 5 4 4 1 2M33 13H14c-4 0-8 1-11 3"/></svg>
+          <div class="logo">RR</div>
+          <svg class="wing r" viewBox="0 0 34 18"><path d="M33 9H8M33 5H12C8 5 4 4 1 2M33 13H14c-4 0-8 1-11 3"/></svg>
+        </div>
+        <div><h1>RefundRoute</h1><div class="motto">New York · Paris · Tax-free shopping</div></div>
+      </div>
+      <p>Should you buy it in Paris or at home? Compare the real cost after the French VAT refund and US customs, with the official rules cited.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg class="globe ic" viewBox="0 0 120 120" style="stroke-width:1.4">
+        <circle cx="60" cy="60" r="52" fill="var(--ticket)"/>
+        <ellipse cx="60" cy="60" rx="22" ry="52"/><ellipse cx="60" cy="60" rx="42" ry="52"/>
+        <path d="M8 60h104M14 36h92M14 84h92"/>
+        <path d="M30 50 Q58 18 88 44" stroke="var(--sun)" stroke-width="2.2" stroke-dasharray="4 4"/>
+        <circle cx="30" cy="50" r="4" fill="var(--sun)" stroke="none"/><circle cx="88" cy="44" r="4" fill="var(--sun)" stroke="none"/>
+      </svg>
+      <div class="sticker nyc">New York<small>USA</small></div>
+      <div class="sticker paris">Paris<small>France</small></div>
+      <div class="sticker voyage">Bon voyage</div>
+    </div>
+  </div>
+  <div class="pass" aria-label="Supported trip">
+    <div class="pass-main">
+      <div class="pass-band"><span>Passenger ticket &amp; baggage check</span><span>Planning aid</span></div>
+      <div class="route">
+        <div class="city">USA<small>United States</small></div>
+        <div class="path" aria-hidden="true"></div>
+        <div class="city">FRA<small>France</small></div>
+      </div>
+      <div class="pass-fields">
+        <div><span class="k">Passenger</span>US resident</div>
+        <div><span class="k">Shopping</span>Fashion &amp; bags</div>
+        <div><span class="k">Return</span>To the US</div>
+      </div>
+    </div>
+    <div class="stub" aria-hidden="true">
+      <div><span class="k">Flight</span>RR 001</div>
+      <div><span class="k">Class</span>Shopping</div>
+      <div class="barcode"></div>
+    </div>
+  </div>
 </header>
 
 <main>
-  <section class="card">
+  <ol class="itinerary" aria-label="Steps">
+    <li class="active"><svg class="ic"><use href="#i-suitcase"/></svg><span>Check in</span></li>
+    <li><svg class="ic"><use href="#i-passport"/></svg><span>Passport control</span></li>
+    <li><svg class="ic"><use href="#i-ticket"/></svg><span>Boarding pass</span></li>
+  </ol>
+
+  <section class="card suitcase">
+    <div class="lid">
+      <span class="tag"><span class="num">1</span>Check in <small>what are you buying?</small></span>
+      <span class="route-mini">NYC ✈ PAR</span>
+    </div>
+    <div class="inner">
     <div id="log" aria-live="polite"></div>
     <form class="ask" id="ask">
       <textarea id="input" placeholder="e.g. I live in NYC and I'm going to Paris. Is the LV Neverfull MM cheaper there? It's $2,200 here and €1,700 there." required></textarea>
@@ -82,31 +330,56 @@
       <button class="secondary" id="manual" type="button">Fill in a comparison by hand</button>
       <button class="secondary" id="reset" type="button">New conversation</button>
     </div>
-    <div class="examples">Try:
-      <a data-ex="How much is the Chanel Classic Flap in Paris vs New York City?">an item with several sizes</a> ·
-      <a data-ex="Can I get the VAT back if I buy two things in different shops for €60 each?">a refund rule question</a> ·
-      <a data-ex="How much duty will I pay bringing a $1,500 bag back from France?">a customs question</a>
+    <div class="examples" id="examples">
+      <div class="examples-head">Try an example <span>click one to put it in the box, then edit or send</span></div>
+      <div class="ex-grid">
+        <a tabindex="0" data-ex="I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?">
+          <svg class="ic"><use href="#i-bag"/></svg><span><b>Compare a bag, start to finish</b><q>Is the Louis Vuitton Neverfull MM cheaper in Paris? I live in NYC.</q>
+          <small>You get a review card to check, then the real cost in each country.</small></span></a>
+        <a tabindex="0" data-ex="How much is the Chanel Classic Flap in Paris vs New York City?">
+          <svg class="ic"><use href="#i-hanger"/></svg><span><b>An item that comes in sizes</b><q>How much is the Chanel Classic Flap in Paris vs New York?</q>
+          <small>The agent asks which size before it compares anything.</small></span></a>
+        <a tabindex="0" data-ex="Can I get the VAT back if I buy two things in different shops for €60 each?">
+          <svg class="ic"><use href="#i-receipt"/></svg><span><b>Check a VAT refund rule</b><q>Can I get the VAT back on two €60 items from different shops?</q>
+          <small>Answered from the official French rules, with sources linked.</small></span></a>
+        <a tabindex="0" data-ex="How much duty will I pay bringing a $1,500 bag back from France?">
+          <svg class="ic"><use href="#i-stamp"/></svg><span><b>Estimate US customs</b><q>How much duty on a $1,500 bag brought back from France?</q>
+          <small>Explains the duty-free allowance and duty, citing US customs rules.</small></span></a>
+      </div>
+    </div>
     </div>
   </section>
 
-  <section class="card hidden" id="review">
+  <section class="card passport hidden" id="review">
+    <div class="passport-head">
+      <svg class="ic emblem"><use href="#i-globe"/></svg>
+      <div><div class="t1">Trip papers</div><div class="t2">Purchase details · no ID or passport needed</div></div>
+      <div class="page"><span class="num">2</span>Passport control</div>
+    </div>
+    <div class="inner">
     <h2>Review before calculating</h2>
     <p class="note">Nothing is calculated until you approve. Tags show where each value came from: <span class="badge catalog">catalog</span><span class="badge user">you</span><span class="badge price_search">found online</span><span class="badge inferred">inferred</span><span class="badge">default</span>. Editing a field marks it as yours.</p>
+    <div class="needs-you" id="needs-you">
+      <div class="needs-head"><span class="stamp">Your answers needed</span><span class="needs-count" id="needs-count"></span></div>
+      <p class="note">RefundRoute can't know these about you, so the agent never fills them in. Answer them yourself before calculating: they decide whether you qualify for the VAT refund.</p>
+      <div class="grid" id="fields-questions"></div>
+    </div>
     <div id="uncertainties"></div>
-    <h3>Item and prices</h3>
+    <h3><svg class="ic"><use href="#i-bag"/></svg>Item and prices</h3>
     <p class="note">Got a quote from a sales associate? Type it in the price field and choose "Sales associate quote". Your price replaces any catalog price.</p>
     <div class="grid" id="fields-item"></div>
-    <h3>US sales tax</h3>
+    <h3><svg class="ic"><use href="#i-receipt"/></svg>US sales tax</h3>
     <div class="grid" id="fields-tax"></div>
-    <h3>Questions only you can answer</h3>
-    <div class="grid" id="fields-questions"></div>
-    <h3>Optional</h3>
+    <h3><svg class="ic"><use href="#i-plus"/></svg>Optional</h3>
     <div class="grid" id="fields-optional"></div>
     <div class="errors" id="review-errors"></div>
     <div class="row-actions">
       <button id="approve" type="button">Approve and calculate</button>
       <button class="secondary" id="discard" type="button">Discard</button>
+      <span class="note approve-hint" id="approve-hint"></span>
     </div>
+    </div>
+    <div class="mrz" aria-hidden="true">RR&lt;PLANNING&lt;AID&lt;&lt;NO&lt;PERSONAL&lt;DATA&lt;STORED&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
   </section>
 
   <section class="card hidden" id="result"></section>
@@ -119,6 +392,18 @@ let proposal = null;
 let config = { required_answers: {}, fx: null, tax_locations: [] };
 
 fetch("/api/config").then(r => r.json()).then(c => { config = c; });
+
+// ---------- itinerary ----------
+
+// The step tracker follows whichever card is showing: review → step 2, result → step 3.
+function updateStage() {
+  const stage = !$("result").classList.contains("hidden") ? 3 : !$("review").classList.contains("hidden") ? 2 : 1;
+  document.querySelectorAll(".itinerary li").forEach((li, i) => {
+    li.classList.toggle("active", i + 1 === stage);
+    li.classList.toggle("done", i + 1 < stage);
+  });
+}
+for (const id of ["review", "result"]) new MutationObserver(updateStage).observe($(id), { attributes: true, attributeFilter: ["class"] });
 
 // ---------- chat ----------
 
@@ -144,7 +429,17 @@ function addMessage(role, text, extra = {}) {
   div.scrollIntoView({ block: "nearest" });
 }
 
+const FIRST_PLACEHOLDER = $("input").placeholder;
+function setStarted(started) {
+  $("input").placeholder = started ? "Reply or ask a follow-up…" : FIRST_PLACEHOLDER;
+  $("examples").classList.toggle("hidden", started);
+}
+
 async function send(text) {
+  setStarted(true);
+  // A follow-up supersedes the pending review card; a new proposal (if any) replaces it below.
+  $("review").classList.add("hidden");
+  proposal = null;
   addMessage("user", text);
   $("send").disabled = true;
   const pending = document.createElement("div");
@@ -177,11 +472,16 @@ $("ask").addEventListener("submit", (e) => {
 $("input").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ask").requestSubmit(); }
 });
-document.querySelectorAll("[data-ex]").forEach(a => a.addEventListener("click", () => { $("input").value = a.dataset.ex; $("input").focus(); }));
+document.querySelectorAll("[data-ex]").forEach(a => {
+  const use = () => { $("input").value = a.dataset.ex; $("input").focus(); };
+  a.addEventListener("click", use);
+  a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); use(); } });
+});
 $("reset").addEventListener("click", async () => {
   if (sessionId) await fetch(`/api/clear?session_id=${encodeURIComponent(sessionId)}`, { method: "POST" });
   sessionId = null; proposal = null;
   $("log").innerHTML = ""; $("review").classList.add("hidden"); $("result").classList.add("hidden");
+  setStarted(false);
 });
 $("manual").addEventListener("click", () => showReview({
   product_name: "", us_price_usd: "", fr_price_eur: "", us_tax_mode: "location", us_tax_location: "",
@@ -249,6 +549,7 @@ function showReview(p) {
     $("listings-confirmed").addEventListener("change", (e) => { proposal.listings_confirmed = e.target.checked; });
   }
   syncTaxFields();
+  updateNeedsYou();
   $("review").classList.remove("hidden");
   $("review").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -265,7 +566,7 @@ function renderField(name, label, type, options) {
     wrap.innerHTML = `${escapeHtml(label)} ${badge}<span class="opts">
       <label><input type="radio" name="${name}" value="true" ${value === true ? "checked" : ""}> Yes</label>
       <label><input type="radio" name="${name}" value="false" ${value === false ? "checked" : ""}> No</label></span>`;
-    wrap.querySelectorAll("input").forEach(i => i.addEventListener("change", () => setField(name, i.value === "true")));
+    wrap.querySelectorAll("input").forEach(i => i.addEventListener("change", () => { setField(name, i.value === "true"); updateNeedsYou(); }));
     return wrap;
   }
   if (type === "select") {
@@ -276,6 +577,19 @@ function renderField(name, label, type, options) {
   wrap.innerHTML = `${escapeHtml(label)} ${badge}<input type="${type}" ${type === "number" ? 'step="any" min="0"' : ""} value="${escapeAttr(value ?? "")}">`;
   wrap.querySelector("input").addEventListener("input", (e) => setField(name, e.target.value));
   return wrap;
+}
+
+// The yes/no eligibility questions must be answered by the user before Approve is enabled
+// (the server re-checks them in approval.py).
+function updateNeedsYou() {
+  const keys = FIELDS.questions.filter(f => f[2] === "yesno").map(f => f[0]);
+  const answered = keys.filter(k => proposal && typeof proposal[k] === "boolean").length;
+  const done = answered === keys.length;
+  keys.forEach(k => document.querySelector(`[data-field="${k}"]`)?.classList.toggle("unanswered", !(proposal && typeof proposal[k] === "boolean")));
+  $("needs-count").textContent = `${answered} of ${keys.length} answered`;
+  $("needs-you").classList.toggle("done", done);
+  $("approve").disabled = !done;
+  $("approve-hint").textContent = done ? "" : "Answer the questions at the top first.";
 }
 
 function setField(name, value) {
@@ -322,12 +636,15 @@ $("approve").addEventListener("click", async () => {
     const data = await r.json();
     if (data.status !== "ok") {
       const errs = data.errors || (data.detail ? data.detail.map(d => d.msg) : ["Something went wrong."]);
-      $("review-errors").innerHTML = `<ul class="compact">${errs.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>`;
+      const details = data.details || [];
+      $("review-errors").innerHTML = `<p><strong>Before I can calculate, I still need:</strong></p><ul class="compact">${errs.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` +
+        (details.length ? `<details class="trace"><summary>Technical details</summary><pre>${details.map(escapeHtml).join("\n")}</pre></details>` : "");
+      $("review-errors").scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
     }
     showResult(data.result);
   } finally {
-    $("approve").disabled = false;
+    updateNeedsYou();
   }
 });
 $("discard").addEventListener("click", () => { proposal = null; $("review").classList.add("hidden"); });
@@ -352,22 +669,33 @@ function lineRows(lines) {
 function showResult(r) {
   const el = $("result");
   el.innerHTML = `
+    <div class="pass-band"><span>3 · Boarding pass · USA ✈ FRA</span><span>${new Date().toISOString().slice(0, 10)}</span></div>
+    <div class="body">
+    <span class="stamp big">Planning estimate</span>
     <h2>${escapeHtml(r.product_name)}</h2>
-    <p class="headline">${escapeHtml(r.headline)}</p>
+    <p class="headline"><svg class="ic"><use href="#i-bag"/></svg><span>${escapeHtml(r.headline)}</span></p>
     <div class="grid">
-      <div><h3>Buying in the US</h3><table>${lineRows(r.us_lines)}
+      <div><h3><svg class="ic"><use href="#i-suitcase"/></svg>Buying in the US</h3><table>${lineRows(r.us_lines)}
         <tr class="total"><td>Total</td><td class="amt">${fmt(r.us_total_usd)}</td></tr></table></div>
-      <div><h3>Buying in France</h3><table>${lineRows(r.fr_lines)}
+      <div><h3><svg class="ic"><use href="#i-globe"/></svg>Buying in France</h3><table>${lineRows(r.fr_lines)}
         <tr class="total"><td>Estimated net cost</td><td class="amt">${amount(r.fr_net_low_usd, r.fr_net_high_usd)}</td></tr></table></div>
     </div>
     ${r.not_included.length ? `<h3>Not included</h3><ul class="compact">${r.not_included.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
     <h3>Assumptions</h3><ul class="compact">${r.assumptions.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
     <h3>Checklist</h3><ul class="compact">${r.checklist.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
     <h3>Sources</h3><ul class="compact">${r.citations.map(c => `<li><a href="${escapeAttr(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a> (checked ${escapeHtml(c.checked)})</li>`).join("")}</ul>
-    <p class="disclaimer">An estimate for planning, not tax, customs, or legal advice. Rules and prices change: check the sources before you buy or travel.</p>`;
+    <p class="disclaimer">An estimate for planning, not tax, customs, or legal advice. Rules and prices change: check the sources before you buy or travel.</p>
+    </div>
+    <div class="tear" aria-hidden="true"><div class="barcode"></div><span class="code">${passCode(r.product_name)}</span></div>`;
   el.classList.remove("hidden");
   $("review").classList.add("hidden");
   el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// Decorative booking-reference code for the boarding-pass stub.
+function passCode(name) {
+  const letters = String(name || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3).padEnd(3, "X");
+  return `${letters}-${new Date().toISOString().slice(5, 10).replace("-", "")} · USA ✈ FRA`;
 }
 
 function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
