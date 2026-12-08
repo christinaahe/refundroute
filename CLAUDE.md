@@ -242,10 +242,17 @@ Report: pass rate per behavior, overall, mean latency, mean tokens per case (for
 - [x] Scope broadened to fashion in general; live price search via PricesAPI added (tool, UI, fixtures, tests). Harness guards added from eval and live-test failures: searched prices only via offer ids from the search; user-labeled prices must appear in the user's text; model-word mismatch check (One/Original, LV8, travel/voyage…); same-item confirmation required on the review card; proposals blocked after 2 rejections in a turn; non-France destinations blocked. 90 unit tests pass; evals 55/57 case-runs (96%) over 3 runs, judge 100%, ~9.8k prompt tokens and ~3 s per case.
 - [x] Deployed to Cloud Run (us-central1, max 1 instance, 1 GiB, PricesAPI key from Secret Manager `pricesapi-key`): https://refundroute-727379569786.us-central1.run.app. Smoke-tested live: health, live FX, grader tasks 1 and 3, a price search. Redeploy with the command in README → Deploy (no Python version pin: the builder offers 3.13–3.15). `requirements.txt` is generated from `uv.lock` (`uv export --no-dev --no-hashes --format requirements-txt -o requirements.txt`); regenerate it after changing dependencies.
 - Known model weakness found by evals: Gemini sometimes mislabels its own choices as `provenance: user` to get past a guard. Harness guards (tax lookup gate, catalog price checks) and the review card catch it; mention it in DESIGN.md Risks.
-- [ ] **Human tasks:** everything in `MANUAL_CHECKS.md` (French VAT rate, operator fees, catalog prices, rule proofreading).
+- [x] **Human tasks (12/6):** French VAT rate, operator fees (assumption), customs numbers, NYC tax, catalog prices for the Neverfull MM and Hermès Oran. Still open in `MANUAL_CHECKS.md` §5: authors' IDs, rehearsal on the deployed URL; optionally a human skim of the rule files (§3 was checked by Claude).
 
 ### Dec 7 — make it real
-- Run evals against Gemini; fix prompt/tool failures; deploy full happy path.
+- [x] Gaby (`9dc0d59`, on `main`): plain-language approval errors on the review card, with the raw validation messages under "Technical details".
+- [x] Price search filters: known secondhand dealers, rentals and outlier prices (>5× from the median) are hidden. Found from a Chanel Classic Flap search, which returns only secondhand listings (Chanel doesn't sell it online).
+- [x] Example prompts and grader task 2 moved from the Chanel Classic Flap to things the data supports: LV Neverfull (size question → MM), Hermès Oran sandals, a Zara blazer price search.
+- [x] Visual results page (§2): verdict, waterfall colored by source, refund conditions, checklist timeline, folded details. Review card: required tags, sticky progress bar with Approve, blocking-field highlights, listing cards, `brand` field (agent fills it; catalog brand wins).
+- [x] Trip cart (§2, `refundroute/cart.py`, `POST /api/cart`), with "Another item from <shop>" / "Shop for something else" after adding. Decisions (Christina): one visit per shop (no shopping day); shop assumed to offer tax-free sales (question removed).
+- [x] Committed and pushed as `3c29598`. 126 unit tests pass. Evals 19/19 (100%) in one run on 2026-12-07, judge 100%, ~8.8k prompt tokens and ~2.8 s per case, 3 cases recovered after a guard rejected the first proposal (`evals/results/20261207-215944.json`, local only).
+- [ ] Redeploy: the live site still runs the 12/6 version.
+- Branch `expand-multi-country` (Gaby): eight destinations and cheapest-places / suggestions modes; 53 policy numbers unverified. Not merged; Gaby merges `main` into it first, and the team decides on 12/9 whether it merges (else it's future work). It already has the "suggest products by category" feature, so that isn't being built on `main`.
 
 ### Dec 8 — harden + demo
 - Add failure/injection eval cases; mobile layout; rehearse grader tasks on the deployed URL.
