@@ -3,7 +3,8 @@
 PricesAPI returns shopping offers from many sellers. Raw results are noisy (resale listings,
 different variants, different products per country), so this module:
 - marks each offer as the brand's own store ('official'), a 'retailer', or 'resale';
-- drops resale offers (used goods are not comparable) and reports how many were dropped;
+- drops resale offers (used goods are not comparable), rentals, and prices far from the
+  market's median (data errors), and reports how many of each were dropped;
 - puts official offers first;
 - caches results for 24 hours, and enforces a daily cap on live searches so the free
   quota can't be exhausted by a loop or a stranger on the public URL.
@@ -40,11 +41,27 @@ RESALE_SELLERS = {
     "dallas designer handbags", "madonnina resell", "ebay", "poshmark", "depop", "vinted", "grailed",
     "tradesy", "reebonz", "what goes around comes around", "luxe du jour", "brandco", "whatnot",
     "luxe collective", "trenbe", "dokodemo", "mercari", "farfetch pre-owned",
+    # Secondhand dealers and auction houses whose listings don't say "pre-owned" (found in a
+    # Chanel Classic Flap search, 2026-12-07). Chanel and Hermès don't sell these bags online,
+    # so almost every non-official listing for them is secondhand.
+    "madison avenue couture", "designer revival", "redeluxe", "luv luxe", "folies d'eugenie",
+    "soline", "the luxury closet", "redo luxury", "the collector edit", "lux lair", "myzah",
+    "sotheby", "christie", "luxbags", "known source", "lovintage", "dearluxe", "ann's fabulous finds",
+    "royal bag spa", "the luxury exchange", "brand street tokyo", "elady", "brandville", "mine & yours",
+    "hewi", "shopshops", "urban exchange", "goods luxury", "keeks designer", "lost designer",
+    "959 deluxe", "atoutluxe", "a retro tale", "reloved again", "luxclusif", "joli closet", "jebwa",
 }
 RESALE_WORDS = re.compile(
     r"pre-?owned|preloved|pre-loved|second[- ]hand|seconde main|d'occasion|\bused\b|vintage|resell|resale|consignment|authentic\)|by rebag",
     re.I,
 )
+# Rentals and subscriptions quote a monthly fee, not a price.
+RENTAL_SELLERS = {"vivrelle", "bag borrow or steal", "rent the runway", "armarium"}
+RENTAL_WORDS = re.compile(r"\brental\b|\brent\b|subscription|monthly|per month|location mensuelle", re.I)
+# An offer more than this many times above or below the median of the market's other offers
+# is a data error (e.g. a $7.9-quintillion listing) or a different product, not a price.
+OUTLIER_FACTOR = 5
+MIN_OFFERS_FOR_OUTLIERS = 3
 
 _cache: dict[tuple[str, str], tuple[float, dict]] = {}
 _daily: dict[str, int] = {}
@@ -72,29 +89,47 @@ def _slug(text: str) -> str:
 
 
 def classify(offer: dict, brand: str) -> str:
-    """'official' if sold by the brand's own store, 'resale' for used/resale, else 'retailer'."""
+    """'official' if sold by the brand's own store, 'resale' for used/resale, 'rental' for
+    rentals and subscriptions, else 'retailer'."""
     seller = (offer.get("seller") or "").lower()
     domain = urllib.parse.urlparse(offer.get("seller_url") or offer.get("url") or "").netloc.lower()
     title = offer.get("product_title") or offer.get("title") or ""
     brand_slug = _slug(brand)
     if any(r in seller for r in RESALE_SELLERS) or RESALE_WORDS.search(title) or RESALE_WORDS.search(seller):
         return "resale"
+    if any(r in seller for r in RENTAL_SELLERS) or RENTAL_WORDS.search(title):
+        return "rental"
     if brand_slug and (brand_slug in _slug(domain) or _slug(seller).startswith(brand_slug)):
         return "official"
     return "retailer"
 
 
+def _drop_outliers(offers: list[dict]) -> tuple[list[dict], int]:
+    """Drop retailer offers far from the median price. The brand's own store is always kept."""
+    if len(offers) < MIN_OFFERS_FOR_OUTLIERS:
+        return offers, 0
+    ordered = sorted(o["price"] for o in offers)
+    mid = len(ordered) // 2
+    median = ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
+    kept = [o for o in offers if o["kind"] == "official" or median / OUTLIER_FACTOR <= o["price"] <= median * OUTLIER_FACTOR]
+    return kept, len(offers) - len(kept)
+
+
 def clean(raw: dict, brand: str, market: str) -> dict:
     """Flatten a PricesAPI response into the offers the agent should see."""
-    offers, resale = [], 0
+    offers, resale, rental = [], 0, 0
     seen = set()
     for product in (raw.get("data") or {}).get("products") or []:
         for o in product.get("offers") or []:
-            if o.get("price") is None or o.get("currency") != MARKETS[market]:
+            price = o.get("price")
+            if not isinstance(price, (int, float)) or price <= 0 or o.get("currency") != MARKETS[market]:
                 continue
             kind = classify(o, brand)
             if kind == "resale":
                 resale += 1
+                continue
+            if kind == "rental":
+                rental += 1
                 continue
             key = (o.get("url"), o.get("price"))
             if key in seen:
@@ -109,6 +144,7 @@ def clean(raw: dict, brand: str, market: str) -> dict:
                 "url": o.get("url"),
                 "stock": o.get("stock_status"),
             })
+    offers, outliers = _drop_outliers(offers)
     offers.sort(key=lambda o: (o["kind"] != "official",))
     scraped = ((raw.get("meta") or {}).get("scraped_at")) or datetime.now(timezone.utc).isoformat(timespec="seconds")
     return {
@@ -116,6 +152,8 @@ def clean(raw: dict, brand: str, market: str) -> dict:
         "offers": offers[:MAX_OFFERS],
         "official_found": any(o["kind"] == "official" for o in offers),
         "resale_hidden": resale,
+        "rental_hidden": rental,
+        "outlier_prices_hidden": outliers,
         "found_at": scraped[:10],
     }
 

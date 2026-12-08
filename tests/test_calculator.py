@@ -215,3 +215,68 @@ def test_nyc_clothing_at_110_is_taxed(policy):
 def test_cheap_handbag_is_taxed(policy):
     r = calc(policy, us_price_usd="95", fr_price_eur="80.00", item_category="other")
     assert r.us_total_usd == Decimal("103.43")  # 95 × 1.08875 = 103.43125
+
+
+# --- At-a-glance fields for the result page: verdict, eligibility rows, checklist stages ---
+
+from refundroute.calculator import _verdict, round_down_nice  # noqa: E402
+
+
+@pytest.mark.parametrize("amount, nice", [("906.40", 900), ("948", 940), ("1234.56", 1200), ("57.30", 57), ("100", 100), ("12999", 12000)])
+def test_round_down_nice_never_rounds_up(amount, nice):
+    assert round_down_nice(Decimal(amount)) == nice
+
+
+def test_verdict_shows_rounded_guaranteed_saving(policy):
+    r = calc(policy, fr_price_eur="1200.00", us_price_usd="1500")  # saves $451.85–$484.25
+    assert (r.verdict.tone, r.verdict.text) == ("save", "Save over $450 in Paris")
+
+
+@pytest.mark.parametrize("low, high, tone, text", [
+    ("900", "950", "save", "Save $900 in Paris"),                 # exact: no "over"
+    ("-300", "-120.50", "more", "Costs over $120 more in Paris"),  # smallest extra cost
+    ("-40", "60", "even", "Could go either way in Paris"),
+    ("-5", "8", "even", "About the same price in Paris"),
+    (None, "873.75", "unknown", "Could save up to $870 in Paris"),
+    (None, None, "unknown", "Not enough information to compare yet"),
+])
+def test_verdict_cases(low, high, tone, text):
+    v = _verdict(None if low is None else Decimal(low), None if high is None else Decimal(high))
+    assert (v.tone, v.text) == (tone, text)
+
+
+@pytest.mark.parametrize("overrides", [
+    {"fr_price_eur": "100.00", "us_price_usd": "120"},
+    {"age_16_or_over": False},
+    {"stay_under_6_months": False},
+    {"shop_offers_tax_free": "no"},
+])
+def test_eligibility_rows_agree_with_refund(policy, overrides):
+    r = calc(policy, **overrides)
+    assert r.refund_status == "not_eligible"
+    assert sum(c.status == "fail" for c in r.eligibility) == 1
+
+
+def test_eligibility_rows_when_eligible_or_unknown(policy):
+    assert all(c.status == "pass" for c in calc(policy).eligibility)
+    unknown = calc(policy, shop_offers_tax_free="unknown").eligibility
+    assert [c.status for c in unknown].count("unknown") == 1
+    small = calc(policy, fr_price_eur="80.00", us_price_usd="90", same_store_total_eur="150.00").eligibility
+    assert next(c for c in small if "one shop" in c.label).note.startswith("€150.00: your same-day total")
+
+
+def test_timeline_stages_in_travel_order(policy):
+    r = calc(policy)
+    assert [s.stage for s in r.timeline] == ["shop", "leaving_france", "arriving_us"]
+    assert r.checklist[0].startswith("In the shop: Ask the shop")
+    ineligible = calc(policy, age_16_or_over=False)
+    assert [s.stage for s in ineligible.timeline] == ["arriving_us"]
+
+
+def test_shop_assumed_to_offer_tax_free_sales(policy):
+    values = make_proposal()
+    values.pop("shop_offers_tax_free")
+    r = calculate(ComparisonProposal.model_validate(values), policy)
+    assert r.refund_status == "estimated" and line(r.fr_lines, "VAT refund").high < 0  # a refund, not a 0-floor range
+    shop = next(c for c in r.eligibility if "tax-free" in c.label)
+    assert shop.status == "pass" and shop.note.startswith("Assumed")

@@ -2,7 +2,7 @@
 
 Things a person on the team must check in a browser, because automated fetching failed or because the answer needs human judgment. When you confirm something, update the data file it points to (set `verified: true`, fill the source URL and today's date), then tick it here.
 
-Last updated: 2026-12-06.
+Last updated: 2026-12-07.
 
 Status key: **Blocking** = the result shows "not calculated" (or the demo can't run) until it's done. **Recommended** = the app works without it, but a number or claim rests on an older or indirect source.
 
@@ -29,20 +29,15 @@ Each side (US, France) is verified separately: set `us.verified` / `fr.verified`
 | hermes-oran-sandal | Beige/Natural, ref. H202272Z AE | $900 (official listing, 2026-12-06) | €635 (official listing, 2026-12-06) | ✅ Both sides verified (Christina, 2026-12-06) |
 | lv-neverfull-mm | MM, Monogram canvas, ref. M46975 | $2,240 (official page via [Wayback, 2026-08-11](https://web.archive.org/web/20260811140802/https://us.louisvuitton.com/eng-us/products/neverfull-mm-monogram-nvprod5350101v/M46975)) | €1,550 ([official French product page](https://fr.louisvuitton.com/fra-fr/produits/sac-neverfull-mm-monogram-nvprod5350101v/M46975), checked in a browser 2026-12-06) | ✅ Both sides verified (Christina, 2026-12-06) |
 | lv-neverfull-gm | GM, Monogram canvas | — | — | Optional; fine price-less |
-| chanel-classic-flap-small / medium / large | lambskin | — | — | Leave price-less (Chanel doesn't publish prices online). Still drives the size-ambiguity demo (grader task 2) |
+| chanel-classic-flap-small / medium / large | lambskin | — | — | Leave price-less (Chanel doesn't sell the Classic Flap online; price search finds only secondhand listings, 2026-12-07). Kept for the `ambiguous-chanel-size` eval case. Grader task 2 now uses the Neverfull (MM / GM) |
 
 **Automated attempt (2026-12-06):** Louis Vuitton and Chanel return 403 to scripts (US and FR). Hermès listing pages loaded and gave the Oran prices above; Hermès product pages then returned a Cloudflare challenge, so material is unconfirmed. No further automated requests should be sent to these sites.
 
-**Other sources for LV / Chanel prices, best first:**
-1. A person opens the official product pages in a normal browser (about 5 minutes per brand).
-2. Wayback Machine snapshots (web.archive.org) of the official product pages: official, dated, and citable, but possibly older than the latest price increase. Record the snapshot date as `checked`.
-3. Price-tracking sites that publish Chanel/LV prices by country after each increase (e.g. PurseBop, Spotted Fashion): secondary sources, so store them like the refund fee (labeled as an assumption), not as catalog fact.
-4. In-store or client-advisor quotes: reliable but not citable by URL.
-5. Leave LV/Chanel price-less: the ambiguity demo (grader task 2) doesn't need prices, and users can type prices. Use Hermès Oran for grader task 1.
-
-Notes: Chanel may not list prices for every bag online, and Hermès sells few items online. If a price isn't publicly listed, swap in a product that is. Keep at least one product family with 2+ variants so the ambiguity demo (grader task 2) still works.
+**Sources for any new catalog price, best first:** (1) the official product page opened in a normal browser; (2) a Wayback Machine snapshot of it (record the snapshot date as `checked`); (3) an in-store quote, which is reliable but not citable, so enter it on the review card as a sales associate quote instead. Price trackers and blogs are not used (decision above). Keep at least one product family with 2+ variants that has prices, so grader task 2 (the size question) can finish: today that's the Neverfull MM.
 
 **Live price search (added 2026-12-06):** prices for anything not in the catalog now come from PricesAPI (licensed API, no scraping). They are not human-verified: the review card tags them "found online" with seller and link, and the user approves. Nothing to check here beyond rehearsing a search in the demo (e.g. a Zara or Nike item) to see what it returns that day.
+
+**Search filters (added 2026-12-07):** a live Chanel Classic Flap search returned only secondhand listings (Chanel doesn't sell it online), and some got through as "retailer": dealers whose titles don't say "pre-owned", a $239/month rental, and a $7.9-quintillion data error. `prices.py` now also hides known secondhand dealers (list in `RESALE_SELLERS`, from that search), rentals, and any non-official price more than 5× above or below the market's median. These are heuristics, not verified facts; the same-item checkbox on the review card stays the final check. For Chanel and Hermès bags, enter prices yourself (sales associate quote) or use the catalog.
 
 ## 3. Rule corpus (`data/rules/`) ✅ Done 2026-12-06 (Claude, at Christina's request)
 
@@ -67,12 +62,22 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 - ✅ **NYC clothing/footwear under $110 is now modeled (2026-12-06).** New `item_category` field (clothing_footwear / other), set by the catalog or the agent and editable on the review card; the exemption threshold is in `policy.json` from Pub 718-C (NYC 0%). Handbags are "other" (taxable per TB-ST-530). Remaining limit: the agent decides what counts as clothing; NY's detailed list (TB-ST-530) has edge cases (e.g. hats exempt, hair clips taxable) that the agent may misjudge, but the user sees and can change the item type.
 - **Card conversion rates and fees are out of scope.** Results use the ECB mid-market rate (Frankfurter's ECB-only endpoint) and warn that the card's rate and foreign transaction fees (often up to 3%) aren't included. On a €10,000 bag, 3% is about $300, so worth one line in DESIGN.md Risks.
 - **Searched prices can mismatch items across countries.** In testing, US and French results were often different products (Le Pliage One tote vs travel bag; Air Force 1 '07 vs '07 LV8), and the model paired them anyway, once renaming the product to fit. Now handled by a model-word guard plus a required "same item" checkbox on the review card, but the guard is a keyword heuristic, so the human check is the real safeguard. Worth a line in DESIGN.md Risks.
+- **The verdict rounds down (added 2026-12-07).** The big line on the result ("Save over $900 in Paris") is the *guaranteed* saving (the low end of the range) rounded down to two significant figures, so "over" is always true; the exact range is right under it. Differences under $10 read "About the same price". If France's full cost is open-ended (duty above the flat-rate band), it reads "Could save up to $X". Christina chose the "Save over $X" wording.
+- **Trip cart rules (added 2026-12-07).** Agree or tell Claude to change:
+  - **One visit per shop (decided 2026-12-07, Christina).** The rule is €100 per shop, per day; the cart assumes everything from one shop is bought on the same day, so it groups by shop only. Stated in the cart's assumptions.
+  - A shop is the name the user types, matched ignoring case and extra spaces: "Zara Rivoli" and "zara rivoli" are one shop, but "Zara" and "Zara Rivoli" are two.
+  - **The shop is assumed to offer tax-free sales (decided 2026-12-07, Christina):** people use RefundRoute to plan tax-free purchases, so the review card no longer asks. The result's refund conditions mark it "Assumed" and the checklist says to ask the shop before buying.
+  - A same-shop total typed on a review card (spending outside the cart) is added to that shop's cart total; with several, the largest is used (they probably describe the same other purchases).
+  - The trip's duty is split across items by value. CBP applies the exemption to the highest-duty items first, so the real split may differ (stated in the cart's assumptions).
+  - The plan maximizes the **guaranteed** saving (low end of each range), consistent with the verdict. It's greedy (moves one item home at a time), which is fine for carts this size but not guaranteed optimal.
+  - Above the $1,800 flat-rate band, duty isn't estimated: the cart shows savings before it and says how much value is above the band, instead of making every saving open-ended. Worth a line in DESIGN.md Risks.
+  - The trip answers (age, stay) come from the most recent review card.
 - **Provenance tags come from the model** and can be wrong. Evals caught Gemini marking its own choice ("leave sales tax out") as the user's. The harness now blocks the cases we found, but please eyeball the tags on the review card during rehearsal.
 
 ## 4b. Grader task numbers
 
-- **Now stale:** verifying the VAT rate changed the grader task 1 result (the refund is now shown as a range instead of "not calculated"). After the remaining checks, rerun tests and task 1, then update the README's expected results.
-- Grader task 1 in `README.md` quotes $2,395.25 (US) and $30 duty, computed with today's FX and the current `policy.json`. If you refresh FX or verify the VAT rate, rerun task 1 and update the README's expected results.
+- Grader task 1 in `README.md` quotes the result at the stored rate (1 EUR = 1.0801 USD): $2,438.80 in NYC, about $1,491–$1,533 in Paris, $26.22 duty, France cheaper by about $906–$948, verdict "Save over $900 in Paris". The deployed app uses the live ECB rate, so on the day the figures move a little (on 2026-12-07 the verdict read "Save over $890"). The README says so; recheck the wording after any change to `policy.json` or the catalog.
+- Grader task 2 changed on 2026-12-07 from the Chanel Classic Flap to the LV Neverfull (asks MM or GM; answering MM gives the task 1 review card). Checked against the model twice.
 
 ## 5. Deployment and submission
 
@@ -80,4 +85,5 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 - [x] Vertex AI, Cloud Run, Cloud Build, Artifact Registry, Secret Manager enabled; runtime service account has Vertex AI User.
 - [x] `pricesapi-key` secret created and readable by the runtime service account. PricesAPI free credits: 3,000 at signup, about 2,950 left after testing (2026-12-06).
 - [ ] Both authors' IDs for `submission.json`.
-- [ ] Rehearse the three grader tasks on the deployed URL in a fresh browser (tasks 1 and 3 already pass via API).
+- [ ] Redeploy: the live site still runs the 2026-12-06 version (without Gaby's review-card messages, the search filters, the new examples or the visual results page).
+- [ ] Rehearse the three grader tasks on the deployed URL in a fresh browser, after the redeploy (task 2 changed on 2026-12-07).

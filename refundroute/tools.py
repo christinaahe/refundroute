@@ -79,6 +79,7 @@ TOOLS = [
         {
             "product_name": {**_S, "description": "Exact product including variant."},
             "product_id": {**_S, "description": "Catalog id from find_products; omit for items not in the catalog."},
+            "brand": {**_S, "description": "The brand, e.g. 'Zara' or 'Louis Vuitton'."},
             "us_price_usd": {**_N, "description": "US list price in USD."},
             "fr_price_eur": {**_N, "description": "France list price in EUR (VAT included)."},
             "us_offer_id": {**_S, "description": "offer_id from search_prices to use as the US price (instead of typing us_price_usd)."},
@@ -94,7 +95,6 @@ TOOLS = [
             "same_store_total_eur": {**_N, "description": "Total in the same French shop the same day, including this item, if the user said so."},
             "age_16_or_over": {**_B, "description": "Only if the user said so."},
             "stay_under_6_months": {**_B, "description": "Only if the user said so."},
-            "shop_offers_tax_free": {"type": "string", "enum": ["yes", "no", "unknown"]},
             "quoted_refund_eur": {**_N, "description": "Refund the shop quoted, if the user knows it."},
             "provenance": {
                 "type": "object",
@@ -226,6 +226,9 @@ class Toolbox:
         if errors:
             self.rejected_proposals += 1
             return _json({"status": "invalid", "errors": errors})
+        product = self.catalog.get(proposal.product_id) if proposal.product_id else None
+        if product:  # the catalog's brand wins over the model's spelling
+            proposal.brand = product["brand"]
         self.proposal = proposal
         return _json({"status": "pending_user_approval", "note": "The user now sees a review card. Tell them briefly to check it and approve; do not compute anything."})
 
@@ -277,7 +280,7 @@ class Toolbox:
                         f"({mismatch}). Pick an offer for the same model, or show the user the candidates and ask."
                     )
                 else:
-                    setattr(p, f"{side}_price_listing", {k: offer.get(k) for k in ("seller", "kind", "title", "found_at", "url")})
+                    setattr(p, f"{side}_price_listing", {k: offer.get(k) for k in ("seller", "kind", "title", "found_at", "url", "price", "currency")})
         return errors
 
     def _user_price_errors(self, p: ComparisonProposal) -> list[str]:

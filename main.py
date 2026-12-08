@@ -11,7 +11,9 @@ from pydantic import BaseModel
 from refundroute.agent import Agent
 from refundroute.approval import REQUIRED_ANSWERS, approve
 from refundroute.calculator import span
+from refundroute.cart import analyze as analyze_cart
 from refundroute.fx import current_rate
+from refundroute.schemas import CartRequest
 
 BASE_DIR = Path(__file__).parent
 log = logging.getLogger("refundroute")
@@ -72,7 +74,18 @@ def approve_comparison(request: ApproveRequest) -> dict:
             f"The user approved the comparison for {result.product_name}. The calculator showed: {result.headline} "
             f"France net {span(result.fr_net_low_usd, result.fr_net_high_usd)}. Refund status {result.refund_status}, customs status {result.customs_status}.",
         )
-    return {"status": "ok", "result": result.model_dump(mode="json")}
+    product = agent.catalog.get(request.proposal.get("product_id") or "")
+    return {"status": "ok", "result": result.model_dump(mode="json"), "brand": product["brand"] if product else None}
+
+
+@app.post("/api/cart")
+def cart(request: CartRequest) -> dict:
+    """Trip cart analysis. Stateless: the browser keeps the cart and sends it each time (nothing is stored)."""
+    result, errors = analyze_cart(request, agent.policy, agent.catalog, current_rate(agent.policy))
+    if errors:
+        return {"status": "invalid", "errors": errors}
+    log.info("cart items=%d in_france=%d", len(result.items), sum(i.buy_in_france for i in result.items))
+    return {"status": "ok", "cart": result.model_dump(mode="json")}
 
 
 @app.post("/api/clear")

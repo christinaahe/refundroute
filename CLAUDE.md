@@ -38,7 +38,11 @@ The README must describe the product, link to the deployed app, give three exact
 
 ### The answer the product gives
 
-The top of every result is one comparison: **"Buying in France costs an estimated $X–$Y (vs. $Z in the US): about $A–$B cheaper."** Underneath: the line items (listed price, FX, US sales tax, VAT included, estimated VAT refund range, estimated customs range), which numbers are sourced vs. assumed vs. user-entered, citations, and a short departure/arrival checklist. If a component cannot be estimated (unverified policy number, ineligible purchase), the headline says so and shows the gross comparison instead.
+The top of every result is a verdict, the guaranteed saving rounded down (**"Save over $900 in Paris"**, `calculator._verdict`), with the exact comparison under it: **"France is cheaper by $A–$B. France costs about $X–$Y after refund and customs, vs $Z in the US."** Then a waterfall chart of the line items colored by source (solid = known, striped = range, faded = open-ended), the refund conditions as pass/fail/unknown rows, and the checklist as a shop → leaving France → arriving in the US timeline; the tables and assumptions are folded under "Show the math". Underneath it all: the line items (listed price, FX, US sales tax, VAT included, estimated VAT refund range, estimated customs range), which numbers are sourced vs. assumed vs. user-entered, citations, and a short departure/arrival checklist. If a component cannot be estimated (unverified policy number, ineligible purchase), the headline says so and shows the gross comparison instead.
+
+### Trip cart (added 2026-12-07)
+
+After approving a comparison, the user can add the item to a **trip cart** with its brand and the French shop. The cart (`refundroute/cart.py`, `POST /api/cart`) gets right what single comparisons can't: items from the **same shop** count together toward the €100 détaxe minimum (different shops never combine; the rule is per shop, per day, and the cart assumes one visit per shop), and the **$800 duty-free exemption and 3% band are shared** across the whole trip. It plans which items to buy in Paris vs at home to maximize the guaranteed saving (greedy: move an item home only if that helps, so an item that's slightly cheaper at home can stay if it gets its shop over the minimum), ranks items by saving, shows each shop's progress to €100 ("€10.06 short: spending that much more here in the same visit would get about $9.77–$12.22 back"), savings by brand, and a trip customs meter. Duty above the flat-rate band isn't estimated: savings are shown before it and the verdict says so ("Save over $1,200 before extra duty"). The cart lives only in the browser tab (sessionStorage) and the endpoint is stateless (rule 3). Every item went through the review card first, and the server re-validates all of them on each call.
 
 ### Why it is agentic
 
@@ -125,7 +129,7 @@ All money is `Decimal`, rounded half-up to cents at the end of each named line i
 **France side (EUR, VAT-inclusive list price):**
 - `fr_price_usd = fr_price_eur × usd_per_eur`
 - VAT contained in the price: `vat = fr_price × r / (1 + r)` with `r = fr_standard_vat_rate` (policy). VAT is never added on top.
-- **Refund eligibility** (all must hold, else refund = 0 with the failed condition named): US resident; aged 16+; in France under 6 months; same-store, same-day total > policy minimum (€100); retailer offers tax-free sales (user answer; unknown → "uncertain", show both cases).
+- **Refund eligibility** (all must hold, else refund = 0 with the failed condition named): US resident; aged 16+; in France under 6 months; same-store, same-day total > policy minimum (€100); retailer offers tax-free sales (assumed yes since 2026-12-07: not asked on the review card; the result marks it as assumed and the checklist says to ask the shop. The calculator still handles "no"/"unknown" if set).
 - **Refund amount, most precise available:** (a) the refund the shop quoted, if the user entered one; else (b) if the operator fee share is verified, `vat × (1 − fee_high)` to `vat × (1 − fee_low)`; else (c) a bounded range from 0 (no refund) to the full VAT (no fees), labeled as such. If the VAT rate is unverified and no quote is given, the refund is "not calculated". If the shop's tax-free participation is unknown, the low end is 0.
 
 **US customs (marginal duty this item adds):**
@@ -146,7 +150,7 @@ All money is `Decimal`, rounded half-up to cents at the end of each named line i
 ├── MANUAL_CHECKS.md           # what humans must verify (rule 8)
 ├── DESIGN.md                  # handwritten by the user; never AI-edited
 ├── README.md
-├── main.py                    # FastAPI: /, /health, /api/chat, /api/approve, /api/clear
+├── main.py                    # FastAPI: /, /health, /api/chat, /api/approve, /api/cart, /api/clear
 ├── index.html                 # chat, review card, result view
 ├── pyproject.toml
 ├── Procfile
@@ -160,7 +164,8 @@ All money is `Decimal`, rounded half-up to cents at the end of each named line i
 │   ├── prices.py              # PricesAPI search: classify official/retailer/resale, cache, daily cap
 │   ├── schemas.py             # ComparisonProposal, ComparisonResult, etc.
 │   ├── approval.py            # re-validation and eligibility gate
-│   └── calculator.py          # pure Decimal math
+│   ├── calculator.py          # pure Decimal math
+│   └── cart.py                # trip cart: per-shop minimums, shared customs, buy-where plan
 ├── data/
 │   ├── products.json          # curated catalog (source URL, checked date, verified)
 │   ├── policy.json            # every policy number + source + verified flag
@@ -256,7 +261,7 @@ Report: pass rate per behavior, overall, mean latency, mean tokens per case (for
 |---|---|
 | Policy numbers wrong or outdated | Single `policy.json`, sourced, `verified` flag gates use, checked dates shown |
 | Prices change / vary by variant | Curated, dated catalog; variants are separate entries; user confirms |
-| Price search returns resale, different variants, or different products per country | Resale filtered in code; brand's own store first; model-word mismatch guard; the user must confirm the listings are the same item before calculating. Live testing showed the model will otherwise pair different models (Le Pliage One vs Original; AF1 '07 vs '07 LV8) and even rename the product to fit a listing |
+| Price search returns resale, different variants, or different products per country | Resale (incl. known secondhand dealers), rentals and outlier prices (>5× from the median) filtered in code; brand's own store first; model-word mismatch guard; the user must confirm the listings are the same item before calculating. Live testing showed the model will otherwise pair different models (Le Pliage One vs Original; AF1 '07 vs '07 LV8) and even rename the product to fit a listing |
 | Price search slow (15–40 s) or quota exhausted | Both countries in parallel; 24 h cache; 2 searches per message; daily cap (40); UI shows a "still working" message; on failure the agent asks for prices |
 | Model guesses instead of asking | System prompt + approval gate + eval cases for ambiguity |
 | Model invents rules | Answers only from read files; judge eval; citations shown |

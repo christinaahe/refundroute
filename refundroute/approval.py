@@ -33,7 +33,6 @@ FIELD_PROMPTS = {
     "quoted_refund_eur": "the refund the shop quoted",
     "us_tax_mode": "how to handle US sales tax",
     "item_category": "the item type",
-    "shop_offers_tax_free": "whether the shop offers tax-free sales",
 }
 NUMBER_FIELDS = {"us_price_usd", "fr_price_eur", "us_tax_rate_percent", "usd_per_eur", "other_purchases_usd", "same_store_total_eur", "quoted_refund_eur"}
 

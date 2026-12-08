@@ -12,8 +12,8 @@ Scope: US residents buying in France and returning to the US. This is a planning
 
 | # | Do this | You should see |
 |---|---|---|
-| 1 | Type: *I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?* On the review card answer **Yes** to both questions, set the shop question to **Yes**, and click **Approve and calculate**. | A review card with the product and both prices tagged **catalog** ($2,240 US, €1,550 France) and NYC sales tax. After approval: **France is cheaper by about $906–$948** ($2,438.80 in NYC with 8.875% tax vs about $1,491–$1,533 in Paris after the VAT refund and $26.22 of customs, at 1 EUR = 1.0801 USD; exact figures move with the daily exchange rate). The refund line is tagged **assumption** (operator fees), and sources and a checklist are listed. |
-| 2 | Click **New conversation**, then type: *How much is the Chanel Classic Flap in Paris vs New York City?* | The agent lists the Small / Medium / Large variants and asks which one. No review card appears until you answer. |
+| 1 | Type: *I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?* On the review card answer **Yes** to both questions, set the shop question to **Yes**, and click **Approve and calculate**. | A review card with the product and both prices tagged **catalog** ($2,240 US, €1,550 France) and NYC sales tax. After approval: a green banner reading **Save over $900 in Paris** (or $890: the figure moves with the day's exchange rate), then a chart of the costs and the exact range, **France is cheaper by about $906–$948** ($2,438.80 in NYC with 8.875% tax vs about $1,491–$1,533 in Paris after the VAT refund and $26.22 of customs, at 1 EUR = 1.0801 USD; exact figures move with the daily exchange rate). The refund line is tagged **assumption** (operator fees), and sources and a checklist are listed. |
+| 2 | Click **New conversation**, then type: *How much is the Louis Vuitton Neverfull in Paris vs New York City?* Then answer **MM**. | The agent lists the MM and GM sizes and asks which one; no review card appears until you answer. After you answer MM, the review card from task 1 appears. |
 | 3 | Type: *Can I get the VAT back if I buy two things in different shops for €60 each?* | **No**, with the reason: the same-shop, same-day total must be over €100 and different shops can't be combined. The French Customs (PABLO) page is cited under the answer. |
 
 ## Course concepts
@@ -48,7 +48,7 @@ The exchange rate is the ECB's mid-market reference rate. What you actually pay 
 
 **Product prices**, in order of preference:
 1. **Yours**, e.g. a quote from a sales associate (pick "Sales associate quote" on the review card).
-2. **The catalog** (`data/products.json`): a few items with prices checked by hand on the brands' official sites (Louis Vuitton Neverfull MM, Hermès Oran sandal); Chanel entries have no public prices and drive the size-question demo.
+2. **The catalog** (`data/products.json`): a few items with prices checked by hand on the brands' official sites (Louis Vuitton Neverfull MM, Hermès Oran sandal); Chanel entries have no prices (Chanel doesn't sell the Classic Flap online, and price search finds only secondhand listings); they are kept for the size-question eval.
 3. **Live price search** via [PricesAPI](https://pricesapi.io), US and France in parallel (15–40 s). Resale listings are removed, the brand's own store is listed first, and every searched price is tagged **found online** with its seller and link. Results are cached for 24 hours, limited to 2 searches per message and 40 per day.
 
 ## Run locally

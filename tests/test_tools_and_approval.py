@@ -283,3 +283,14 @@ def test_approval_errors_are_plain_language(catalog, policy):
     # The raw schema messages are kept alongside, for the card's "Technical details" dropdown.
     assert any(d.startswith("fr_price_eur:") for d in details)
     assert any(d.startswith("age_16_or_over:") for d in details)
+
+
+def test_catalog_brand_fills_the_proposal(catalog, policy):
+    from tests.conftest import make_proposal as mp
+    b = toolbox(catalog, policy)
+    product = catalog.products[1]  # verified on both sides in the test catalog
+    us, fr = product["us"]["price_usd"], product["fr"]["price_eur"]
+    b.user_text = f"${us} and €{fr}"
+    b.run("propose_comparison", mp(product_name=product["name"], product_id=product["id"], us_price_usd=str(us), fr_price_eur=str(fr),
+                                   us_price_basis="catalog", fr_price_basis="catalog", brand="misspelled"))
+    assert b.proposal is not None and b.proposal.brand == product["brand"]
