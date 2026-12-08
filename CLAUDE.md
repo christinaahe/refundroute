@@ -4,6 +4,8 @@ Agentic AI course final project. Two team members: Christina and Gaby. Presentat
 
 This file is the source of truth for scope, architecture, concepts, and build priorities. Read it before starting a task. When time is short, follow the cut list and protect a working deployment.
 
+> **Note for Gaby (2026-12-08, from Christina): pick this up on `expand-multi-country`.** `docs/expansion/` has a CSV of tourist VAT-refund numbers for 34 countries (`vat-refund-by-country.csv`, from GoodVAT: a commercial guide, not official) and `VAT_SOURCES.md`, which checks every number against official sources. Use it to fill `policy.json` → `countries.<code>`, but only flip `verified` after opening the official link (rule 7). Key points: (1) **7 CSV minimums are wrong or need changing**: Belgium €125 (not €50), Hungary €175 / HUF 68,000 (not 74,000), Ireland €75 (not €30), Malta probably €50 (not €100), Lithuania possibly €40 (not €55), Germany is VAT-inclusive, Portugal is VAT-exclusive (§5 of that file). (2) The checklist of what still needs a person or an official source is §6. (3) Of the branch's destinations, **Italy, Spain, Netherlands, Japan and South Korea** are in the CSV; the UK and Switzerland aren't. (4) Most countries apply the minimum **per receipt**, not France's per shop per day, and Japan switched to refund-after-export on 1 Nov 2026: both affect the calculator. Also: `main` moved a lot on 12/7 (trip cart, visual results page, review-card changes, `brand` field); merge `main` into your branch first (about 30 conflict blocks, mostly because `ComparisonProposal` changed shape on your branch).
+
 ---
 
 ## 0. Hard rules
