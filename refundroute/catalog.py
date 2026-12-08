@@ -1,10 +1,14 @@
-"""Curated product catalog with variant-ambiguity detection."""
+"""Curated product catalog: search with variant-ambiguity detection, and suggestions by category.
+
+Prices live per market (markets.<code>) and are shown only where a human verified them.
+"""
 
 import json
 import re
 from pathlib import Path
 
 from refundroute import DATA_DIR
+from refundroute.schemas import COUNTRY_CODES
 
 STOPWORDS = {"the", "a", "an", "bag", "in", "of", "and", "price", "how", "much", "is"}
 
@@ -35,7 +39,7 @@ class Catalog:
             if score:
                 scored.append((score, p))
         if not scored:
-            return {"matches": [], "ambiguous": False, "note": "No catalog product matches. Ask the user for the exact item and both prices."}
+            return {"matches": [], "ambiguous": False, "note": "No catalog product matches. Ask the user for the exact item, or search prices."}
 
         best = max(s for s, _ in scored)
         top = [p for s, p in scored if s == best]
@@ -49,25 +53,44 @@ class Catalog:
             note = "One exact match."
         return {"matches": [_public(p) for p in top], "ambiguous": ambiguous, "note": note}
 
+    def suggest(self, category: str) -> dict:
+        """Catalog items in a category with a verified US price and at least one verified destination price."""
+        usable, skipped = [], 0
+        for p in self.products:
+            if p.get("suggest_category") != category:
+                continue
+            if market_price(p, "us") is not None and verified_destinations(p):
+                usable.append(_public(p))
+            else:
+                skipped += 1
+        note = ("Propose these ids with propose_suggestions; prices are filled from the catalog, so do not type any."
+                if usable else "No item in this category has checked prices yet. Tell the user suggestions aren't available for it yet.")
+        if usable and len(usable) < 3:
+            note += f" Only {len(usable)} item(s) have checked prices; say so rather than padding the list."
+        return {"category": category, "items": usable, "items_without_checked_prices": skipped, "note": note}
 
-def side_price(product: dict, side: str):
-    """The checked price for one side ('us' or 'fr'), or None if missing or unverified."""
-    info = product.get(side) or {}
-    key = "price_usd" if side == "us" else "price_eur"
-    return info.get(key) if info.get("verified") else None
+
+def market_price(product: dict, market: str):
+    """The checked price for one market ('us', 'fr', 'it', ...), or None if missing or unverified."""
+    info = (product.get("markets") or {}).get(market) or {}
+    return info.get("price") if info.get("verified") and info.get("price") is not None else None
+
+
+def verified_destinations(product: dict) -> list[str]:
+    return [c for c in COUNTRY_CODES if market_price(product, c) is not None]
 
 
 def _public(p: dict) -> dict:
-    """What the model sees. Unverified prices are withheld, not shown as data. Each side stands alone."""
-    out = {"id": p["id"], "brand": p["brand"], "name": p["name"], "variant": p["variant"], "item_category": p.get("category", "other")}
-    missing = []
-    for side, key, label in (("us", "us_price_usd", "US"), ("fr", "fr_price_eur_vat_included", "France")):
-        price = side_price(p, side)
-        if price is None:
-            missing.append(label)
-        else:
-            out[key] = price
-            out[f"{side}_checked"] = p[side]["checked"]
-    if missing:
-        out["prices"] = f"No checked {' or '.join(missing)} price on file. Ask the user for it (a sales associate's quote is fine)."
+    """What the model sees. Unverified prices are withheld, not shown as data. Each market stands alone."""
+    out = {"id": p["id"], "brand": p["brand"], "name": p["name"], "variant": p["variant"],
+           "item_category": p.get("category", "other"), "suggest_category": p.get("suggest_category")}
+    prices = {}
+    for market in ("us", *COUNTRY_CODES):
+        price = market_price(p, market)
+        if price is not None:
+            info = p["markets"][market]
+            prices[market] = {"price": price, "currency": info["currency"], "checked": info["checked"]}
+    out["checked_prices"] = prices
+    if "us" not in prices:
+        out["note"] = "No checked US price on file. Ask the user for it (a sales associate's quote is fine) or search prices."
     return out

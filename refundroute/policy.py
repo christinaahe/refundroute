@@ -20,25 +20,72 @@ class Sourced:
     basis: str = "sourced"  # "assumption" = a team-approved estimate, labeled as such wherever it is used
 
 
+COUNTRY_CODES = ("fr", "it", "es", "nl", "jp", "gb", "kr", "ch")
+
+
+class CountryPolicy:
+    """One destination's numbers (policy.json -> countries.<code>). Only verified values are handed out."""
+
+    def __init__(self, code: str, raw: dict):
+        self.code = code
+        self.raw = raw
+        self.name: str = raw["name"]
+        self.currency: str = raw["currency"]
+        self.market: str | None = raw.get("market")
+        self.places: list[str] = raw.get("places", [])
+        self.refund_rule_url: str | None = raw.get("refund_rule_url")
+
+    def get(self, key: str) -> Sourced | None:
+        return _sourced(self.raw.get(key))
+
+    def flag(self, key: str) -> tuple[bool | str, Sourced] | None:
+        """A verified non-numeric value (refund_available, refund_mechanism) with its source, or None."""
+        entry = self.raw.get(key) or {}
+        if not entry.get("verified") or entry.get("value") is None:
+            return None
+        return entry["value"], Sourced(Decimal(0), entry["source"], entry.get("source_title", ""), entry["checked"])
+
+    def min_purchase(self) -> tuple[Sourced, str, str] | None:
+        """(amount, comparison 'over'|'at_least', scope text), or None unless all three are verified."""
+        entry = self.raw.get("min_purchase_local") or {}
+        sourced = _sourced(entry)
+        if sourced is None or entry.get("comparison") not in ("over", "at_least"):
+            return None
+        return sourced, entry["comparison"], entry.get("scope") or "same shop"
+
+    def fee_share(self) -> tuple[Sourced, Sourced] | None:
+        entry = self.raw.get("fee_share") or {}
+        if not entry.get("verified") or entry.get("low") is None or entry.get("high") is None:
+            return None
+        common = dict(source=entry["source"], source_title=entry.get("source_title", ""), checked=entry["checked"], basis=entry.get("basis", "sourced"))
+        return Sourced(Decimal(str(entry["low"])), **common), Sourced(Decimal(str(entry["high"])), **common)
+
+
 class Policy:
     def __init__(self, raw: dict):
         self.raw = raw
+        self.countries = {code: CountryPolicy(code, c) for code, c in (raw.get("countries") or {}).items()}
 
     @classmethod
     def load(cls, path: Path = DATA_DIR / "policy.json") -> "Policy":
         return cls(json.loads(path.read_text()))
 
     def get(self, key: str) -> Sourced | None:
-        """The verified value for key, or None if missing or unverified."""
+        """The verified value for a top-level key (shared US numbers, FX fallbacks), or None if missing or unverified."""
         entry = self.raw.get(key)
         return _sourced(entry)
 
-    def fee_share(self) -> tuple[Sourced, Sourced] | None:
-        entry = self.raw.get("fr_refund_operator_fee_share") or {}
-        if not entry.get("verified") or entry.get("low") is None or entry.get("high") is None:
-            return None
-        common = dict(source=entry["source"], source_title=entry.get("source_title", ""), checked=entry["checked"], basis=entry.get("basis", "sourced"))
-        return Sourced(Decimal(str(entry["low"])), **common), Sourced(Decimal(str(entry["high"])), **common)
+    def country(self, code: str) -> CountryPolicy:
+        return self.countries[code]
+
+    def countries_named_in(self, text: str) -> list[str]:
+        """Codes of supported destinations whose country or city names appear in text."""
+        lowered = text.lower()
+        return [code for code, c in self.countries.items()
+                if any(re.search(rf"(?<![\w]){re.escape(place)}(?![\w])", lowered) for place in c.places)]
+
+    def fx_entry(self, currency: str) -> dict:
+        return self.raw.get(f"fx_usd_per_{currency.lower()}") or {}
 
     def _entry_for(self, location: str) -> dict | None:
         """The us_sales_tax entry for a location, matched by name or alias, or None."""
@@ -73,8 +120,8 @@ class Policy:
     def known_tax_locations(self) -> list[str]:
         return [e["label"] for e in self.raw.get("us_sales_tax", {}).values() if e.get("verified")]
 
-    def fx_as_of(self) -> str | None:
-        entry = self.raw.get("fx_usd_per_eur") or {}
+    def fx_as_of(self, currency: str = "EUR") -> str | None:
+        entry = self.fx_entry(currency)
         return entry.get("as_of") if entry.get("verified") else None
 
 

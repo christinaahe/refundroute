@@ -1,0 +1,232 @@
+{
+ "success": true,
+ "data": {
+  "query": "Longchamp Le Pliage",
+  "market": "it",
+  "products": [
+   {
+    "position": 1,
+    "pid": 171215677,
+    "cluster_id": "9864147409395809431",
+    "catalog_id": "12020558821916814935",
+    "title": "Longchamp Le Pliage Shoulder Bag Beige",
+    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcS92zqcwRCTKo6iYKwKp2_PTbfVQtqxTGq9FD-cUvZpcECWbTtiWQqiN0HOJMlX-hCJUTK0k4iGKOjSXfJ6AcBXOHjImruMHM8rKYRVJyDcP0LkHmx0dxATsck",
+    "headline_price": 135,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "And more prices",
+    "multi_store": false,
+    "rating": null,
+    "reviews": 15000,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Dell'Oglio",
+      "seller_url": "https://doboutique.com",
+      "price": 125,
+      "currency": "EUR",
+      "product_title": "M Le Pliage Beige Shoulder Bag",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between 11 – 17 Dec €12",
+      "shipping": 12,
+      "url": "https://doboutique.com/products/m-le-pliage-beige-shoulder-bag-l2605089-p71?variant=48396452954444&country=IT&currency=EUR"
+     },
+     {
+      "seller": "Etsy",
+      "seller_url": "https://www.etsy.com",
+      "price": 84.99,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage L - Paper White",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.etsy.com/de-en/listing/4631760629/longchamp-le-pliage-l-paper-white?gpla=1&gao=1"
+     },
+     {
+      "seller": "Spinnaker Boutique",
+      "seller_url": "https://www.spinnakerboutique.com",
+      "price": 125,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage Original Tote Bag M",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €15",
+      "shipping": 15,
+      "url": "https://www.spinnakerboutique.com/it-IT/product/26804/longchamp/borse_tote/le_pliage_original_tote_bag_m?nat=IT"
+     },
+     {
+      "seller": "StockX",
+      "seller_url": "https://stockx.com",
+      "price": 730,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage M Shoulder Bag Beige",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €10.95",
+      "shipping": 10.95,
+      "url": "https://stockx.com/longchamp-le-pliage-m-shoulder-bag-beige-beige?country=DE&currencyCode=EUR"
+     },
+     {
+      "seller": "ModeSens",
+      "seller_url": "https://modesens.com",
+      "price": 153,
+      "currency": "EUR",
+      "product_title": "Large Le Pliage Original Tote Bag In Beige",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €33",
+      "shipping": 33,
+      "url": "https://modesens.com/product/longchamp-large-le-pliage-original-tote-bag-beige-155742511/?country=it&language=en&refinfo=gSH_ggfLongcfb-LuBaShTo155742511"
+     },
+     {
+      "seller": "Etsy",
+      "seller_url": "https://www.etsy.com",
+      "price": 82.99,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage Original - Size M | White",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €6",
+      "shipping": 6,
+      "url": "https://www.etsy.com/de-en/listing/4633203633/longchamp-le-pliage-original-size-m-o?gpla=1&gao=1"
+     },
+     {
+      "seller": "Spinnaker Boutique",
+      "seller_url": "https://www.spinnakerboutique.com",
+      "price": 135,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage Original Tote Bag L",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €15",
+      "shipping": 15,
+      "url": "https://www.spinnakerboutique.com/it-IT/product/25105/longchamp/borse_tote/le_pliage_original_tote_bag_l?nat=IT"
+     },
+     {
+      "seller": "ModeSens",
+      "seller_url": "https://modesens.com",
+      "price": 135,
+      "currency": "EUR",
+      "product_title": "Le Pliage Recycled Nylon And Leather Bag In Yellow Cream",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €10",
+      "shipping": 10,
+      "url": "https://modesens.com/product/longchamp-le-pliage-recycled-nylon-and-leather-bag-yellow-cream-96275117/?country=it&language=en&refinfo=gSH_ggfLongcfb-ApAcHaWaCa96275117"
+     },
+     {
+      "seller": "ModeSens",
+      "seller_url": "https://modesens.com",
+      "price": 125,
+      "currency": "EUR",
+      "product_title": "Borsa Da Spalla M Le Pliage Original In Neutro",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €50",
+      "shipping": 50,
+      "url": "https://modesens.com/product/longchamp-borsa-da-spalla-m-le-pliage-original-neutro-141050044/?country=it&language=en&refinfo=gSH_ggfLongcfb-ApAcHaWaCa141050044"
+     },
+     {
+      "seller": "GuerraStoreOfficial",
+      "seller_url": "https://guerrastore.it",
+      "price": 135,
+      "currency": "EUR",
+      "product_title": "LONGCHAMP Shoulder bag L Le Pliage Original – Guerra Store Carta / UNI",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery between 15 – 17 Dec €11",
+      "shipping": 11,
+      "url": "https://guerrastore.it/en/products/longchamp-borsa-da-spalla-l-le-pliage-original-l1899089-002?variant=58292219380094&country=IT&currency=EUR"
+     }
+    ],
+    "offerCount": 10,
+    "product_ref": {
+     "id": "171215677",
+     "id_type": "pricesapi",
+     "market": "it"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 171215678,
+    "cluster_id": "4878206732345692256",
+    "catalog_id": "1678386870362398367",
+    "title": "Longchamp Le Pliage Blue",
+    "image": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSzxfnmYPmoDg2NThu7chjQvBCvjWrYy68ZbUNQzWitZh3wlEWihnrDyzFve3veIri1B0tb6CfaskRfeuP_n4ddwtF7xUMAJ0IhOMfZFFk",
+    "headline_price": 90,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "And more prices",
+    "multi_store": false,
+    "rating": null,
+    "reviews": 1000,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Etsy",
+      "seller_url": "https://www.etsy.com",
+      "price": 66.42,
+      "currency": "EUR",
+      "product_title": "Longchamp Navy Blue Mini Crossbody Bag with Shoulder Strap, Small Nylon Handbag, Lightweight Everyday Purse",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.etsy.com/de-en/listing/4630097718/longchamp-navy-blue-mini-crossbody-bag?gpla=1&gao=1"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "171215678",
+     "id_type": "pricesapi",
+     "market": "it"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 171215679,
+    "cluster_id": "2286203060328526721",
+    "catalog_id": "13660143970280737381",
+    "title": "Longchamp Le Pliage Energy Top Bag Beige",
+    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRBj9OH-CDAuCpdmOaHYqg6C-qvNtqGsC4q0nKvUXzDFm3TfsflwaYzzBTvbYY0l7XrJBZzPF903pQUwiZh6AtvCMad3QB8ec0wCtrmrcRMMAm4wHTcrDk5OA",
+    "headline_price": 240,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "And more prices",
+    "multi_store": false,
+    "rating": null,
+    "reviews": 818,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "ModeSens",
+      "seller_url": "https://modesens.com",
+      "price": 240,
+      "currency": "EUR",
+      "product_title": "L Top Handle Bag Le Pliage Energy In Nude & Neutrals",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €50",
+      "shipping": 50,
+      "url": "https://modesens.com/product/longchamp-l-top-handle-bag-le-pliage-energy-nude-and-neutrals-158798411/?country=it&language=en&refinfo=gSH_ggfLongcfb-ApAcHaWaCa158798411"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "171215679",
+     "id_type": "pricesapi",
+     "market": "it"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 17723,
+  "raw_count": 50,
+  "gid_bearing_count": 3,
+  "discover_ms": 3561,
+  "products_ms": 14108,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-07T18:30:48.521Z",
+  "schedule_state": "not_scheduled"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

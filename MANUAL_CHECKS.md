@@ -2,7 +2,7 @@
 
 Things a person on the team must check in a browser, because automated fetching failed or because the answer needs human judgment. When you confirm something, update the data file it points to (set `verified: true`, fill the source URL and today's date), then tick it here.
 
-Last updated: 2026-12-07.
+Last updated: 2026-12-07 (expansion items in §6).
 
 Status key: **Blocking** = the result shows "not calculated" (or the demo can't run) until it's done. **Recommended** = the app works without it, but a number or claim rests on an older or indirect source.
 
@@ -87,3 +87,65 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 - [ ] Both authors' IDs for `submission.json`.
 - [ ] Redeploy: the live site still runs the 2026-12-06 version (without Gaby's review-card messages, the search filters, the new examples or the visual results page).
 - [ ] Rehearse the three grader tasks on the deployed URL in a fresh browser, after the redeploy (task 2 changed on 2026-12-07).
+
+---
+
+## 6. Expansion to eight destinations (branch `expand-multi-country`, added 2026-12-07)
+
+Every number below starts as `null` with `verified: false` in `policy.json` → `countries.<code>`. Until a person fills it from the official source and flips `verified`, that destination's refund (or the whole destination, if its VAT rate is missing) shows "not calculated" and is listed below the ranking. **Claude must not fill these from memory (rule 7).** The "leads" column only says where to look; it is not a number to copy.
+
+### 6.1 Policy numbers per destination (`policy.json` → `countries.<code>`)
+
+For each destination, check and fill: `vat_rate` (standard rate that applies to clothing, shoes and bags), `refund.available` (does a tourist refund for non-EU / non-resident visitors exist today?), `refund.mechanism` (refund after export / tax-free at the till / immediate refund in store), `refund.min_purchase_local` (and whether it is per shop, per day, per receipt), `refund.min_age`, `refund.max_stay_months` (or days), `refund.same_day_required`, `refund.fee_share` (source, or a team assumption with `basis: assumption` and a `rationale`, as for France in 1.2), and `fx_fallback` (one ECB rate with its date).
+
+| # | Destination | Status | Leads (to check, not to copy) |
+|---|---|---|---|
+| 6.1.1 | Italy (it) | **Blocking for IT** | Agenzia delle Dogane e dei Monopoli (tax-free shopping / OTELLO); Agenzia delle Entrate for the VAT rate |
+| 6.1.2 | Spain (es) | **Blocking for ES** | Agencia Tributaria (DIVA electronic validation); check whether a minimum purchase still applies |
+| 6.1.3 | Netherlands (nl) | **Blocking for NL** | Belastingdienst (VAT rates; export by travelers); Dutch customs (Douane) for validation |
+| 6.1.4 | Japan (jp) | **Blocking for JP** | Japan Tourism Agency / National Tax Agency tax-free shopping pages. **Check the mechanism carefully:** Japan announced a change from tax-free-at-the-till to a refund model; confirm what applies on the trip date |
+| 6.1.5 | United Kingdom (gb) | **Blocking for GB** | GOV.UK: confirm whether the tourist VAT refund (VAT Retail Export Scheme) is still withdrawn for Great Britain; if so set `refund.available: false` with the GOV.UK citation, and fill `vat_rate` |
+| 6.1.6 | South Korea (kr) | **Blocking for KR** | Korea Customs Service / National Tax Service tourist tax refund pages (immediate refund in store vs. refund at departure; minimums) |
+| 6.1.7 | Switzerland (ch) | **Blocking for CH** | Swiss Federal Office for Customs and Border Security (BAZG) and Federal Tax Administration (ESTV) for the VAT rate and the export minimum |
+| 6.1.8 | Refund fee share for each new destination | **Team decision** | Operators rarely publish fees. For each country: find a source, or approve an assumption with a written rationale, or leave it unverified (refund then shows the 0–full-tax bounded range) |
+
+| 6.1.9 | France `refund_available` / `refund_mechanism` | **Confirm (Christina)** | New fields created when France moved into `countries.fr`. Claude marked them `verified: true` from the PABLO page Christina already verified on 12/6 ("non-EU residents can get VAT back on goods they take home"; refund after export validation). They are yes/no and mechanism flags, not numbers, but a person should confirm them and tick here |
+| 6.1.10 | FX fallbacks for JPY, GBP, KRW, CHF (`fx_usd_per_jpy` etc.) | **Blocking only if Frankfurter is down** | Fetched from ECB data via Frankfurter on 2026-12-07 and stored `verified: false`. Check each against the ECB reference-rate page (cross rate via EUR), fill `checked`, flip `verified`. Until then a destination in that currency is skipped (with a reason) whenever the live API fails |
+
+### 6.2 Rule files (`data/rules/`)
+
+One file per official source per destination, same format as the France files (front matter: title, jurisdiction, url, checked; summary in our own words with brief quotes). Claude can draft each from the official page you point it to (or text you paste), as it did for France; **a person proofreads each against the source before it is merged** (as Christina did on 12/6). Missing files mean the agent says it cannot verify that country's rules.
+
+- [ ] it — tax-free shopping rules
+- [ ] es — tax-free shopping rules
+- [ ] nl — tax-free shopping rules
+- [ ] jp — tax-free shopping rules (current mechanism)
+- [ ] gb — status of the tourist VAT refund
+- [ ] kr — tourist tax refund rules
+- [ ] ch — VAT refund for tourists / export rules
+- [ ] VAT rate source for each destination (may live in the same file)
+
+### 6.3 Price search coverage
+
+- [x] PricesAPI market probe (2026-12-07, Claude, one "Longchamp Le Pliage" search each): IT 12 offers (EUR), ES 10 (EUR), NL 17 (EUR), JP 29 (JPY), GB 43 (GBP), KR 122 (KRW), CH 9 (CHF); 14–32 s each. Mostly retailers and marketplaces (Farfetch, Cettire, Lyst, Qoo10, G마켓…), **no Longchamp official store** in this sample, several resale sellers not yet on the resale list (e.g. Vestiaire Collective variants, KREAM, trenbe). Raw responses saved outside the repo; to be cleaned into eval fixtures.
+- [ ] **Plan limit found:** the Personal plan allows **6 live searches per minute** (a 7th parallel call got HTTP 429). Cheapest places needs 9 → throttled in code (~1–1.5 min uncached). About 2,950 free credits were left on 12/6 (§5). Team: decide the daily cap (`PRICESAPI_DAILY_CAP`, now 40); each uncached cheapest-places question uses ~9.
+- [ ] Extend the resale seller list from the probe results (Korean and Japanese resale marketplaces).
+
+### 6.4 Catalog prices for suggestions (`data/products.json`)
+
+Suggestions use only verified catalog prices (official brand pages, as in §2). Each item needs its US price verified plus at least one destination; more destinations make better suggestions. Categories: handbags, shoes & sneakers, small leather goods, clothing. Suggest at least 3 items per category you want to demo (top 3 are shown).
+
+- [ ] Pick the items (Claude can propose candidates that brands list publicly in several countries; you check the prices)
+- [ ] Verify each item's price per market on the brand's official site (or Wayback), recording URL and date
+
+### 6.5 Interpretation calls for the expansion (agree or tell Claude to change)
+
+- **Listed prices include tax in every destination** (as in France). The calculator extracts the tax from the list price. Confirm for Japan and South Korea, where both tax-inclusive and tax-exclusive prices can appear.
+- **One destination per comparison.** Visiting two countries means two comparisons; the US $800 exemption is shared across the whole trip and is modeled only through "other goods you'll bring home".
+- **Ranking by guaranteed saving** (low end of the range; decided 2026-12-07). Destinations with anything "not calculated" are never ranked.
+- **Age is asked as a number and stay length in days**, because thresholds differ by country. Nothing is stored after the session.
+- **Customs is the same for every destination** (US rules); the value is the tax-inclusive price in USD.
+- **Items above $1,800: ranked "before duty" (decided 2026-12-07, Gaby).** Duty on value above the $800 exemption + $1,000 flat-rate band depends on the item's HTS code, which RefundRoute doesn't classify. Such items are ranked and summarised on savings *before* that duty, labelled "before duty" with the amount it applies to; a user who knows the rate can enter it on the review card ("your rate"). Check the wording reads clearly on the card and result.
+- [ ] **Extra tariffs on travelers' goods.** Confirm with CBP how tariffs in force after 2026-07-24 treat returning travelers' personal purchases (the calculator already carries an assumption saying this is unconfirmed). If they apply by country of manufacture, the "same rate at every destination" reasoning still holds, but the full duty would be higher.
+- **Harness guards added from the 2026-12-07 evals** (all return an error to the model, which must then ask the user): a comparison needs a destination the user named or a "where is it cheapest" request; a searched price is refused when the catalog has a checked price for that market, or (in a trip check) when the user typed a price in that country's currency; a tax rate must be one the user typed; a tax location must be one the user named; "tax omitted / included" needs the user to have mentioned tax; LV's personalisable "Mon Monogram" counts as a different model; a reply that tells the user to approve a card that was rejected is replaced with an honest "nothing to approve yet". Agree, or say which to loosen.
+- **Merging `main` into this branch (2026-12-07, Claude; agree or tell Claude to change):** (a) the shop is assumed to offer tax-free sales in **every** destination, not just France (main's decision for France was extended); (b) the verdict names the country ("Save over $900 in France", was "in Paris"); (c) the trip cart stays **France only**: other destinations' per-shop rules aren't verified, so a cart item must have a France destination; (d) the refund-condition rows follow each country's verified numbers and show "not verified yet" rows otherwise.

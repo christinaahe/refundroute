@@ -1,0 +1,287 @@
+{
+ "success": true,
+ "data": {
+  "query": "Longchamp Le Pliage",
+  "market": "nl",
+  "products": [
+   {
+    "position": 1,
+    "pid": 171219893,
+    "cluster_id": "6289926091695459138",
+    "catalog_id": "17367518137927203683",
+    "title": "Longchamp Le Pliage M Top Handle bag",
+    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTLXP2oIPv7pzQb3Rh3BFWgXpEy7ImpcHHkCrMXnu8T9Pd3gADcAT8URP8g2nXS5Rm3qcSgf7xIjjvPx2rOx_qwdTb0Dmq8esXn4yUnaELS3JSretS1J22MvNw",
+    "headline_price": 125,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "Edisac",
+    "multi_store": false,
+    "rating": null,
+    "reviews": 6000,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Edisac.nl",
+      "seller_url": "https://www.edisac.nl",
+      "price": 125,
+      "currency": "EUR",
+      "product_title": "Handtas M Le Pliage Green Longchamp Violet - Unieke Maat",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Thu - Fri",
+      "shipping": 0,
+      "url": "https://www.edisac.nl/handtas-m-le-pliage-green-longchamp-01623919-291-nl/356201"
+     },
+     {
+      "seller": "Etsy",
+      "seller_url": "https://www.etsy.com",
+      "price": 85.09,
+      "currency": "EUR",
+      "product_title": "Longchamp Pink Nylon Tote Bag, Leather Trim, Foldable Travel Purse, Lightweight Everyday Handbag",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.etsy.com/de-en/listing/4626931893/longchamp-pink-nylon-tote-bag-leather?gpla=1&gao=1"
+     },
+     {
+      "seller": "fas-bee.com",
+      "seller_url": "https://fas-bee.com",
+      "price": 277.92,
+      "currency": "EUR",
+      "product_title": "Longchamp LONGCHAMP Longchamp LONGCHAMP Le Pliage Green Le Pliage green M Handbag M Top Handle Bag",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €46.02",
+      "shipping": 46.02,
+      "url": "https://fas-bee.com/en/products/437995?variant=41734816366650&currency=USD"
+     },
+     {
+      "seller": "Edisac.nl",
+      "seller_url": "https://www.edisac.nl",
+      "price": 125,
+      "currency": "EUR",
+      "product_title": "Handtas M Le Pliage Green Longchamp Groen - Unieke Maat",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Thu - Fri",
+      "shipping": 0,
+      "url": "https://www.edisac.nl/handtas-m-le-pliage-green-longchamp-01623919-291-nl/318551"
+     },
+     {
+      "seller": "Edisac.nl",
+      "seller_url": "https://www.edisac.nl",
+      "price": 125,
+      "currency": "EUR",
+      "product_title": "Handtas M Le Pliage Green Longchamp Grijs - Unieke Maat",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery between Thu - Fri",
+      "shipping": 0,
+      "url": "https://www.edisac.nl/handtas-m-le-pliage-green-longchamp-01623919-291-nl/196551"
+     },
+     {
+      "seller": "fas-bee.com",
+      "seller_url": "https://fas-bee.com",
+      "price": 278.84,
+      "currency": "EUR",
+      "product_title": "Longchamp LONGCHAMP Longchamp LONGCHAMP Le Pliage Green Le Pliage green M Handbag M Top Handle Bag",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €46.02",
+      "shipping": 46.02,
+      "url": "https://fas-bee.com/en/products/437995?variant=41734816432186&currency=USD"
+     },
+     {
+      "seller": "noix d'Arec",
+      "seller_url": "https://www.noixdarec.com",
+      "price": 120,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage Green Shopping Bag M Cognac",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery between 15 – 16 Dec €60",
+      "shipping": 60,
+      "url": "https://www.noixdarec.com/en/women-leather-bags/30909-longchamp-le-pliage-green-shopping-bag-m-cognac.html"
+     },
+     {
+      "seller": "PinkOrchard.com",
+      "seller_url": "https://www.pinkorchard.com",
+      "price": 140.95,
+      "currency": "EUR",
+      "product_title": "Longchamp 1602002 Planetes Medium Top Handle Tote Bag",
+      "stock_status": "Out of stock",
+      "delivery_info": null,
+      "shipping": null,
+      "url": "https://www.pinkorchard.com/products/longchamp-planetes-medium-top-handle-tote-bag-orange?variant=32485190402093&country=AT&currency=EUR"
+     },
+     {
+      "seller": "noix d'Arec",
+      "seller_url": "https://www.noixdarec.com",
+      "price": 120,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage Green Handbag M Marine",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery between 15 – 16 Dec €60",
+      "shipping": 60,
+      "url": "https://www.noixdarec.com/en/women-leather-bags/28622-longchamp-le-pliage-green-handbag-m-marine.html"
+     },
+     {
+      "seller": "noix d'Arec",
+      "seller_url": "https://www.noixdarec.com",
+      "price": 96,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage Green Handbag M Chestnut",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery between 15 – 16 Dec €60",
+      "shipping": 60,
+      "url": "https://www.noixdarec.com/en/women-leather-bags/37878-longchamp-le-pliage-green-handbag-m-chestnut.html"
+     },
+     {
+      "seller": "noix d'Arec",
+      "seller_url": "https://www.noixdarec.com",
+      "price": 120,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage Green Handbag M Artichoke",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery between 15 – 16 Dec €60",
+      "shipping": 60,
+      "url": "https://www.noixdarec.com/en/women-leather-bags/41320-longchamp-le-pliage-green-handbag-m-artichoke.html"
+     },
+     {
+      "seller": "noix d'Arec",
+      "seller_url": "https://www.noixdarec.com",
+      "price": 120,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage Green Handbag M Peacock",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery between 15 – 16 Dec €60",
+      "shipping": 60,
+      "url": "https://www.noixdarec.com/en/women-leather-bags/38078-longchamp-le-pliage-green-handbag-m-peacock.html"
+     }
+    ],
+    "offerCount": 12,
+    "product_ref": {
+     "id": "171219893",
+     "id_type": "pricesapi",
+     "market": "nl"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 171219896,
+    "cluster_id": "7922911224149269948",
+    "catalog_id": "7653308342986881740",
+    "title": "LONGCHAMP 'Le Pliage Energy Xs and Black",
+    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSQf9D6uOCB_2cjLZZxKB8A3c8ghFtm6L83eKNGEfcYh4YceQG0VqsV3wGHb93MFRxx8_H2WJ4MHLk7Yz-ceRE-jIitwoi4SaE1nbxVQsHQOHLwBdcGHHdhIhU",
+    "headline_price": 210,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "de Bijenkorf",
+    "multi_store": false,
+    "rating": null,
+    "reviews": 296,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Dell'Oglio",
+      "seller_url": "https://doboutique.com",
+      "price": 210,
+      "currency": "EUR",
+      "product_title": "Le Pliage Energy Black Handbag",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery €20",
+      "shipping": 20,
+      "url": "https://doboutique.com/products/le-pliage-energy-black-handbag-l1500hsr-001?variant=48396450758988&country=AT&currency=EUR"
+     },
+     {
+      "seller": "fas-bee.com",
+      "seller_url": "https://fas-bee.com",
+      "price": 510.56,
+      "currency": "EUR",
+      "product_title": "Longchamp Longchamp Longchamp 1500 HSR Handbag Le Pliage Energy Size XS",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery €46",
+      "shipping": 46,
+      "url": "https://fas-bee.com/en/products/5702577?variant=41976330649658&currency=USD"
+     },
+     {
+      "seller": "Outlet Americas",
+      "seller_url": "https://www.outletamericas.com",
+      "price": 308.95,
+      "currency": "EUR",
+      "product_title": "Longchamp Le Pliage Énergie Handbag XS Black",
+      "stock_status": "See merchant for availability",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://www.outletamericas.com/en-eu/products/longchamp-le-pliage-energie-handbag-xs?variant=67605676163345&country=AT&currency=EUR"
+     },
+     {
+      "seller": "GuerraStoreOfficial",
+      "seller_url": "https://guerrastore.it",
+      "price": 210,
+      "currency": "EUR",
+      "product_title": "LONGCHAMP Bag with Handle XS Le Pliage Energy – Guerra Store Nero / UN",
+      "stock_status": "Out of stock",
+      "delivery_info": "Delivery between 15 – 17 Dec €47",
+      "shipping": 47,
+      "url": "https://guerrastore.it/en/products/longchamp-borsa-con-manico-xs-le-pliage-energy-l1500hsr-001?variant=58125225460094&country=AT&currency=EUR"
+     }
+    ],
+    "offerCount": 4,
+    "product_ref": {
+     "id": "171219896",
+     "id_type": "pricesapi",
+     "market": "nl"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 171219897,
+    "cluster_id": "4878206732345692256",
+    "catalog_id": "16635608124684300157",
+    "title": "Longchamp Le Pliage Original Beige",
+    "image": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSKGP2PQGO0i11qBaYTTyj0LMVBPzy_Qx1n6c3Z6H9EDu2JfALjMrpTbOE0f6qy_5lTHvVXs4sEB2pRqBZbY_lRmukYSXyrwnwQN2pbHDq5zUBIkk_j9Ym-FeI",
+    "headline_price": 90,
+    "headline_currency": "EUR",
+    "condition_label": null,
+    "source": "And more prices",
+    "multi_store": false,
+    "rating": null,
+    "reviews": 1000,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "seller": "Julian Fashion",
+      "seller_url": "https://www.julian-fashion.com",
+      "price": 89.26,
+      "currency": "EUR",
+      "product_title": "LONGCHAMP Le Pliage Original Pouch",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Wed - Sat €20",
+      "shipping": 20,
+      "url": "https://www.julian-fashion.com/en-eu/products/le-pliage-original-pouch-34175089p86"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "171219897",
+     "id_type": "pricesapi",
+     "market": "nl"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 13603,
+  "raw_count": 52,
+  "gid_bearing_count": 3,
+  "discover_ms": 2734,
+  "products_ms": 10825,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-07T18:32:29.929Z",
+  "schedule_state": "cap_reached"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

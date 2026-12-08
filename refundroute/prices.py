@@ -7,7 +7,9 @@ different variants, different products per country), so this module:
   market's median (data errors), and reports how many of each were dropped;
 - puts official offers first;
 - caches results for 24 hours, and enforces a daily cap on live searches so the free
-  quota can't be exhausted by a loop or a stranger on the public URL.
+  quota can't be exhausted by a loop or a stranger on the public URL;
+- throttles live searches to the plan's limit (6 per minute; a 7th parallel call gets HTTP 429),
+  so a nine-market search waits for the window instead of failing.
 
 Prices found here are online listings, not verified facts: the agent proposes them with the
 seller and link, and the user approves them on the review card (CLAUDE.md rule 4).
@@ -32,7 +34,9 @@ TIMEOUT_SECONDS = 90  # live searches take 15-40 s; a cold one can take longer
 CACHE_SECONDS = 24 * 3600
 DAILY_CAP = int(os.environ.get("PRICESAPI_DAILY_CAP", "40"))
 MAX_OFFERS = 8
-MARKETS = {"us": "USD", "fr": "EUR"}
+MARKETS = {"us": "USD", "fr": "EUR", "it": "EUR", "es": "EUR", "nl": "EUR", "jp": "JPY", "gb": "GBP", "kr": "KRW", "ch": "CHF"}
+RATE_LIMIT = int(os.environ.get("PRICESAPI_PER_MINUTE", "6"))
+RATE_WINDOW_SECONDS = 61  # a second of margin over the plan's one-minute window
 
 RESALE_SELLERS = {
     "fashionphile", "rebag", "therealreal", "the realreal", "vestiaire", "stockx", "goat", "flight club",
@@ -41,6 +45,7 @@ RESALE_SELLERS = {
     "dallas designer handbags", "madonnina resell", "ebay", "poshmark", "depop", "vinted", "grailed",
     "tradesy", "reebonz", "what goes around comes around", "luxe du jour", "brandco", "whatnot",
     "luxe collective", "trenbe", "dokodemo", "mercari", "farfetch pre-owned",
+    "kream", "culture circle", "mine & yours",  # resale marketplaces seen in the 2026-12-07 market probe
     # Secondhand dealers and auction houses whose listings don't say "pre-owned" (found in a
     # Chanel Classic Flap search, 2026-12-07). Chanel and Hermès don't sell these bags online,
     # so almost every non-official listing for them is secondhand.
@@ -66,6 +71,32 @@ MIN_OFFERS_FOR_OUTLIERS = 3
 _cache: dict[tuple[str, str], tuple[float, dict]] = {}
 _daily: dict[str, int] = {}
 _lock = threading.Lock()
+
+
+class RateLimiter:
+    """At most `limit` acquisitions per `window` seconds, across threads. acquire() blocks until a slot is free."""
+
+    def __init__(self, limit: int, window: float, clock=time.monotonic, sleep=time.sleep):
+        self.limit, self.window, self.clock, self.sleep = limit, window, clock, sleep
+        self.starts: list[float] = []
+        self.lock = threading.Lock()
+
+    def acquire(self) -> float:
+        """Returns the seconds waited."""
+        waited = 0.0
+        while True:
+            with self.lock:
+                now = self.clock()
+                self.starts = [t for t in self.starts if now - t < self.window]
+                if len(self.starts) < self.limit:
+                    self.starts.append(now)
+                    return waited
+                wait = self.window - (now - self.starts[0])
+            self.sleep(max(wait, 0.05))
+            waited += max(wait, 0.05)
+
+
+_limiter = RateLimiter(RATE_LIMIT, RATE_WINDOW_SECONDS)
 
 
 class PriceSearchUnavailable(Exception):
@@ -182,17 +213,21 @@ def search_market(query: str, brand: str, market: str, fetch=_fetch) -> dict:
         if _daily.get(today, 0) >= DAILY_CAP:
             raise PriceSearchUnavailable("Daily price-search limit reached.")
         _daily[today] = _daily.get(today, 0) + 1
+    if fetch is _fetch:  # only live calls count against the per-minute plan limit
+        _limiter.acquire()
     raw = fetch(query, market)
     with _lock:
         _cache[cache_key] = (time.time(), raw)
     return {**clean(raw, brand, market), "cached": False}
 
 
-def search_both(brand: str, query_us: str, query_fr: str, fetch=_fetch) -> dict:
-    """US and France in parallel (each live search takes 15-40 s)."""
-    jobs = {"us": query_us, "fr": query_fr}
+def search_many(brand: str, queries: dict[str, str], fetch=_fetch) -> dict:
+    """Several markets in parallel (each live search takes 15-40 s; beyond 6 per minute, the rest wait)."""
+    jobs = {m: q for m, q in queries.items() if m in MARKETS and q}
     results = {}
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    if not jobs:
+        return results
+    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
         futures = {m: pool.submit(search_market, q, brand, m, fetch) for m, q in jobs.items()}
         for market, future in futures.items():
             try:
@@ -200,6 +235,11 @@ def search_both(brand: str, query_us: str, query_fr: str, fetch=_fetch) -> dict:
             except PriceSearchUnavailable as e:
                 results[market] = {"market": market, "error": str(e), "offers": []}
     return results
+
+
+def search_both(brand: str, query_us: str, query_fr: str, fetch=_fetch) -> dict:
+    """US and France in parallel (kept for callers of the original two-market search)."""
+    return search_many(brand, {"us": query_us, "fr": query_fr}, fetch)
 
 
 def fixture_fetch(directory: Path):

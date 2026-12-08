@@ -12,7 +12,7 @@ def item(brand="Brand", store="Shop A", **overrides):
 
 
 def cart(policy, catalog, *items, **trip):
-    request = CartRequest.model_validate({"items": list(items), "age_16_or_over": True, "stay_under_6_months": True} | trip)
+    request = CartRequest.model_validate({"items": list(items), "age_at_least": {16: True}, "stay_days": 10} | trip)
     result, errors = analyze(request, policy, catalog, None)
     assert errors == [], errors
     return result
@@ -96,6 +96,20 @@ def test_cart_requires_trip_answers_and_valid_items(policy, catalog):
     result, errors = analyze(request, policy, catalog, None)
     assert result is None
     assert any("16 or older" in e for e in errors) and any("Broken" in e for e in errors)
+
+
+def test_cart_is_france_only(policy, catalog):
+    request = CartRequest.model_validate({"items": [item(product_name="Bag", country="jp", fr_price_eur="300000")],
+                                          "age_at_least": {16: True}, "stay_days": 10})
+    result, errors = analyze(request, policy, catalog, None)
+    assert result is None and any("France only" in e for e in errors)
+
+
+def test_cart_uses_only_the_france_destination(policy, catalog):
+    p = make_proposal(product_name="Bag", us_price_usd="2000", usd_per_eur="1", us_tax_mode="omitted", us_tax_location=None)
+    p["destinations"] = [{"country": "jp", "price_local": "300000"}, p["destinations"][0] | {"price_local": "1500"}]
+    r = cart(policy, catalog, {"proposal": p, "brand": "B", "store": "S"})
+    assert r.items[0].fr_price_eur == Decimal("1500")
 
 
 def test_big_trip_shows_savings_before_duty_above_the_band(policy, catalog):

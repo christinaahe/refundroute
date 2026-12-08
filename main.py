@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from refundroute.agent import Agent
-from refundroute.approval import REQUIRED_ANSWERS, approve
+from refundroute.approval import REQUIRED_ANSWERS, age_thresholds, approve
 from refundroute.calculator import span
 from refundroute.cart import analyze as analyze_cart
 from refundroute.fx import current_rate
@@ -46,10 +46,16 @@ def health() -> dict:
 @app.get("/api/config")
 def config() -> dict:
     """What the review card needs to render: the questions only the user can answer, and the checked rates."""
-    fx = current_rate(agent.policy)
+    rates = {}
+    for country in agent.policy.countries.values():
+        if country.currency not in rates:
+            q = current_rate(agent.policy, country.currency)
+            rates[country.currency] = {"usd_per_unit": str(q.usd_per_unit), "as_of": q.as_of, "live": q.live} if q else None
     return {
         "required_answers": REQUIRED_ANSWERS,
-        "fx": {"usd_per_eur": str(fx.usd_per_eur), "as_of": fx.as_of, "live": fx.live} if fx else None,
+        "fx": rates,
+        "countries": {code: {"name": c.name, "currency": c.currency, "min_age": (age[0] if (age := age_thresholds(agent.policy, [code])) else None)}
+                      for code, c in agent.policy.countries.items()},
         "tax_locations": agent.policy.known_tax_locations(),
     }
 
@@ -65,23 +71,29 @@ def chat(request: ChatRequest) -> dict:
 
 @app.post("/api/approve")
 def approve_comparison(request: ApproveRequest) -> dict:
-    result, errors, details = approve(request.proposal, agent.policy, agent.catalog)
+    outcome, errors, details = approve(request.proposal, agent.policy, agent.catalog)
     if errors:
         return {"status": "invalid", "errors": errors, "details": details}
+    kind, result = outcome["kind"], outcome["result"]
     if request.session_id:
-        agent.note(
-            request.session_id,
-            f"The user approved the comparison for {result.product_name}. The calculator showed: {result.headline} "
-            f"France net {span(result.fr_net_low_usd, result.fr_net_high_usd)}. Refund status {result.refund_status}, customs status {result.customs_status}.",
-        )
+        if kind == "comparison":
+            text = (f"The user approved the comparison for {result.product_name} in {result.country_name}. The calculator showed: {result.headline} "
+                    f"{result.country_name} net {span(result.dest_net_low_usd, result.dest_net_high_usd)}. Refund status {result.refund_status}, customs status {result.customs_status}.")
+        elif kind == "ranking":
+            order = ", ".join(f"{r.rank}. {r.country_name}" for r in result.ranked) or "none"
+            text = f"The user approved a cheapest-places comparison for {result.product_name}. The calculator showed: {result.headline} Ranking: {order}."
+        else:
+            order = ", ".join(f"{r.rank}. {r.product_name}" for r in result.ranked) or "none"
+            text = f"The user approved suggestions for {result.category}. The calculator showed: {result.headline} Ranking: {order}."
+        agent.note(request.session_id, text)
     product = agent.catalog.get(request.proposal.get("product_id") or "")
-    return {"status": "ok", "result": result.model_dump(mode="json"), "brand": product["brand"] if product else None}
+    return {"status": "ok", "kind": kind, "result": result.model_dump(mode="json"), "brand": product["brand"] if product else None}
 
 
 @app.post("/api/cart")
 def cart(request: CartRequest) -> dict:
-    """Trip cart analysis. Stateless: the browser keeps the cart and sends it each time (nothing is stored)."""
-    result, errors = analyze_cart(request, agent.policy, agent.catalog, current_rate(agent.policy))
+    """Trip cart analysis (France only). Stateless: the browser keeps the cart and sends it each time (nothing is stored)."""
+    result, errors = analyze_cart(request, agent.policy, agent.catalog, current_rate(agent.policy, "EUR"))
     if errors:
         return {"status": "invalid", "errors": errors}
     log.info("cart items=%d in_france=%d", len(result.items), sum(i.buy_in_france for i in result.items))
