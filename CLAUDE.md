@@ -61,11 +61,15 @@ The probe (one "Longchamp Le Pliage" search per market) returned mostly retailer
 
 ### The answer the product gives
 
-- **Trip check:** one comparison at the top: **"Buying in Italy costs an estimated $X–$Y (vs. $Z in the US): about $A–$B cheaper."** Then line items (listed price, FX, US sales tax, VAT included, estimated refund range, estimated customs range), provenance (sourced / assumed / user-entered / found online), citations, and a departure/arrival checklist.
+- **Trip check:** a verdict, the guaranteed saving rounded down (**"Save over $900 in France"**, `calculator._verdict`), with the exact comparison under it: **"France is cheaper by $A–$B. France costs about $X–$Y after refund and customs, vs $Z in the US."** Then a waterfall chart of the line items colored by source (solid = known, striped = range, faded = open-ended), the destination's refund conditions as pass/fail/unknown rows, and the checklist as a shop → leaving <country> → arriving in the US timeline; the tables (listed price, FX, US sales tax, tax included, estimated refund range, estimated customs range, provenance) and assumptions are folded under "Show the math".
 - **Cheapest places:** a ranked table of the top 5 destinations by **guaranteed saving** (the low end of the savings range; ties broken by the high end), each row expandable into the trip-check line items. Destinations with a component "not calculated" are listed below the ranked rows, never ranked on a guess. The US price is the baseline row.
 - **Suggestions:** the top 3 items in the category, ranked by **dollar saving** (guaranteed saving, as above) at each item's best destination, with the **percentage saving** shown next to it. Each row expands into that item's line items.
 
 If a component cannot be estimated (unverified policy number, ineligible purchase), the result says so and shows the gross comparison instead, as before.
+
+### Trip cart (added 2026-12-07; France only)
+
+After approving a trip check **in France**, the user can add the item to a **trip cart** with its brand and the French shop. The cart (`refundroute/cart.py`, `POST /api/cart`) gets right what single comparisons can't: items from the **same shop** count together toward the €100 détaxe minimum (different shops never combine; the rule is per shop, per day, and the cart assumes one visit per shop), and the **$800 duty-free exemption and 3% band are shared** across the whole trip. It plans which items to buy in Paris vs at home to maximize the guaranteed saving (greedy: move an item home only if that helps, so an item that's slightly cheaper at home can stay if it gets its shop over the minimum), ranks items by saving, shows each shop's progress to €100 ("€10.06 short: spending that much more here in the same visit would get about $9.77–$12.22 back"), savings by brand, and a trip customs meter. Duty above the flat-rate band isn't estimated: savings are shown before it and the verdict says so ("Save over $1,200 before extra duty"). Each item's proposal is cut down to its France destination on the server; an item with no France destination is refused. Trip answers (`age_at_least`, `stay_days`) come from the last review card. The cart lives only in the browser tab (sessionStorage) and the endpoint is stateless (rule 3). Every item went through the review card first, and the server re-validates all of them on each call.
 
 ### Why it is agentic
 
@@ -159,7 +163,7 @@ All money is `Decimal`, rounded half-up to cents at the end of each named line i
 **Destination side (local currency, tax-inclusive list price):**
 - `dest_price_usd = dest_price_local × usd_per_unit` (FX for that currency).
 - Tax contained in the price: `vat = dest_price × r / (1 + r)` with `r = countries.<code>.vat_rate`. Tax is never added on top. (That listed prices include tax in every destination is an interpretation call in `MANUAL_CHECKS.md` §4.)
-- **Refund eligibility** (all must hold, else refund = 0 with the failed condition named): a tourist refund exists for the destination; US resident; age ≥ that country's minimum; stay ≤ that country's maximum; same-store (and same-day, where the country requires it) total ≥ that country's minimum; retailer offers tax-free sales (user answer; unknown → low end 0).
+- **Refund eligibility** (all must hold, else refund = 0 with the failed condition named): a tourist refund exists for the destination; US resident; age ≥ that country's minimum; stay ≤ that country's maximum; same-store (and same-day, where the country requires it) total ≥ that country's minimum; retailer offers tax-free sales (assumed yes since 2026-12-07, in every destination: not asked on the review card; the result marks it as assumed and the checklist says to ask the shop. The calculator still handles "no"/"unknown" if set; unknown → low end 0).
 - **Refund amount, most precise available:** (a) the refund the shop quoted, if the user entered one; else (b) if the country's fee share is verified or a team-approved assumption, `vat × (1 − fee_high)` to `vat × (1 − fee_low)`; else (c) a bounded range from 0 (no refund) to the full tax (no fees), labeled as such. If the VAT rate is unverified and no quote is given, the refund is "not calculated".
 
 **US customs (marginal duty this item adds):** unchanged and destination-independent:
@@ -185,7 +189,7 @@ All money is `Decimal`, rounded half-up to cents at the end of each named line i
 ├── MANUAL_CHECKS.md           # what humans must verify (rule 8)
 ├── DESIGN.md                  # handwritten by the user; never AI-edited
 ├── README.md
-├── main.py                    # FastAPI: /, /health, /api/chat, /api/approve, /api/clear
+├── main.py                    # FastAPI: /, /health, /api/chat, /api/approve, /api/cart, /api/clear
 ├── index.html                 # chat, review card, result view
 ├── pyproject.toml
 ├── Procfile
@@ -200,7 +204,8 @@ All money is `Decimal`, rounded half-up to cents at the end of each named line i
 │   ├── schemas.py             # ComparisonProposal, ComparisonResult, etc.
 │   ├── approval.py            # re-validation and eligibility gate
 │   ├── calculator.py          # pure Decimal math, destination-generic
-│   └── ranking.py             # orders results by guaranteed saving (pure)
+│   ├── ranking.py             # orders results by guaranteed saving (pure)
+│   └── cart.py                # trip cart (France only): per-shop minimums, shared customs, buy-where plan
 ├── data/
 │   ├── products.json          # curated catalog: per-market price, source URL, checked date, verified
 │   ├── policy.json            # every policy number + source + verified flag
@@ -283,10 +288,17 @@ If the branch merges, the grader tasks are revisited to show the new modes (e.g.
 - [x] Scope broadened to fashion in general; live price search via PricesAPI added (tool, UI, fixtures, tests). Harness guards added from eval and live-test failures: searched prices only via offer ids from the search; user-labeled prices must appear in the user's text; model-word mismatch check (One/Original, LV8, travel/voyage…); same-item confirmation required on the review card; proposals blocked after 2 rejections in a turn; non-France destinations blocked. 90 unit tests pass; evals 55/57 case-runs (96%) over 3 runs, judge 100%, ~9.8k prompt tokens and ~3 s per case.
 - [x] Deployed to Cloud Run (us-central1, max 1 instance, 1 GiB, PricesAPI key from Secret Manager `pricesapi-key`): https://refundroute-727379569786.us-central1.run.app. Smoke-tested live: health, live FX, grader tasks 1 and 3, a price search. Redeploy with the command in README → Deploy (no Python version pin: the builder offers 3.13–3.15). `requirements.txt` is generated from `uv.lock` (`uv export --no-dev --no-hashes --format requirements-txt -o requirements.txt`); regenerate it after changing dependencies.
 - Known model weakness found by evals: Gemini sometimes mislabels its own choices as `provenance: user` to get past a guard. Harness guards (tax lookup gate, catalog price checks) and the review card catch it; mention it in DESIGN.md Risks.
-- [ ] **Human tasks:** everything in `MANUAL_CHECKS.md` (French VAT rate, operator fees, catalog prices, rule proofreading).
+- [x] **Human tasks (12/6):** French VAT rate, operator fees (assumption), customs numbers, NYC tax, catalog prices for the Neverfull MM and Hermès Oran. Still open in `MANUAL_CHECKS.md` §5: authors' IDs, rehearsal on the deployed URL; optionally a human skim of the rule files (§3 was checked by Claude).
 
 ### Dec 7 — make it real
-- Run evals against Gemini; fix prompt/tool failures; deploy full happy path.
+- [x] Gaby (`9dc0d59`, on `main`): plain-language approval errors on the review card, with the raw validation messages under "Technical details".
+- [x] Price search filters: known secondhand dealers, rentals and outlier prices (>5× from the median) are hidden. Found from a Chanel Classic Flap search, which returns only secondhand listings (Chanel doesn't sell it online).
+- [x] Example prompts and grader task 2 moved from the Chanel Classic Flap to things the data supports: LV Neverfull (size question → MM), Hermès Oran sandals, a Zara blazer price search.
+- [x] Visual results page (§2): verdict, waterfall colored by source, refund conditions, checklist timeline, folded details. Review card: required tags, sticky progress bar with Approve, blocking-field highlights, listing cards, `brand` field (agent fills it; catalog brand wins).
+- [x] Trip cart (§2, `refundroute/cart.py`, `POST /api/cart`), with "Another item from <shop>" / "Shop for something else" after adding. Decisions (Christina): one visit per shop (no shopping day); shop assumed to offer tax-free sales (question removed).
+- [x] Committed and pushed as `3c29598`. 126 unit tests pass. Evals 19/19 (100%) in one run on 2026-12-07, judge 100%, ~8.8k prompt tokens and ~2.8 s per case, 3 cases recovered after a guard rejected the first proposal (`evals/results/20261207-215944.json`, local only).
+- [ ] Redeploy: the live site still runs the 12/6 version.
+- Branch `expand-multi-country` (Gaby): eight destinations and cheapest-places / suggestions modes; 53 policy numbers unverified. Not merged; Gaby merges `main` into it first, and the team decides on 12/9 whether it merges (else it's future work). It already has the "suggest products by category" feature, so that isn't being built on `main`.
 
 ### Dec 8 — harden + demo
 - Add failure/injection eval cases; mobile layout; rehearse grader tasks on the deployed URL.
@@ -314,7 +326,7 @@ Build order; each step keeps tests green. Stop where time runs out and cut from 
 |---|---|
 | Policy numbers wrong or outdated | Single `policy.json`, sourced, `verified` flag gates use, checked dates shown |
 | Prices change / vary by variant | Curated, dated catalog; variants are separate entries; user confirms |
-| Price search returns resale, different variants, or different products per country | Resale filtered in code; brand's own store first; model-word mismatch guard; the user must confirm the listings are the same item before calculating. Live testing showed the model will otherwise pair different models (Le Pliage One vs Original; AF1 '07 vs '07 LV8) and even rename the product to fit a listing |
+| Price search returns resale, different variants, or different products per country | Resale (incl. known secondhand dealers), rentals and outlier prices (>5× from the median) filtered in code; brand's own store first; model-word mismatch guard; the user must confirm the listings are the same item before calculating. Live testing showed the model will otherwise pair different models (Le Pliage One vs Original; AF1 '07 vs '07 LV8) and even rename the product to fit a listing |
 | Price search slow (15–40 s) or quota exhausted | Markets searched in parallel; 24 h cache; daily cap (configurable); UI shows a "still working" message; on failure the agent asks for prices |
 | PricesAPI plan limit: 6 live searches/minute | Cheapest places needs 9 searches (US + 8): the first 6 run at once and the rest wait for the window, so ~1–1.5 min per uncached question; the UI says so. Each cheapest-places question uses ~9 of the daily cap |
 | New destinations' rules unverified by the deadline | Unverified numbers are never used: those destinations show "not calculated" and are listed below the ranking; merge only with at least the demo destinations verified |

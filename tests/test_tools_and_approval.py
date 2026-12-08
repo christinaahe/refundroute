@@ -120,6 +120,14 @@ def test_catalog_price_must_match(catalog, policy):
     assert json.loads(toolbox(catalog, policy).run("propose_comparison", bad))["status"] == "invalid"
 
 
+def test_catalog_brand_fills_the_proposal(catalog, policy):
+    box = toolbox(catalog, policy)
+    p = make_proposal(product_id="chanel-classic-flap-medium", us_price_usd=10000, fr_price_eur=9000, brand="misspelled",
+                      provenance={"us_price_usd": "catalog", "fr_price_eur": "catalog"})
+    assert json.loads(box.run("propose_comparison", p))["status"] == "pending_user_approval"
+    assert box.proposal.brand == catalog.get("chanel-classic-flap-medium")["brand"]
+
+
 # --- approval gate ---
 
 

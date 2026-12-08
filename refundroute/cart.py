@@ -1,0 +1,389 @@
+"""Trip cart: several approved items, grouped by French shop.
+
+A cart is not just single comparisons added up, because two rules work across items:
+- the détaxe minimum (policy: €100) is per shop, per day: items bought together in one shop
+  count toward it, purchases in different shops can't be combined. The cart assumes everything
+  from one shop is bought in a single visit, so it groups by shop only;
+- the US duty-free exemption ($800) and the 3% flat-rate band cover the whole trip.
+
+The plan decides, for each item, whether to buy it in France or at home, to maximize the
+guaranteed saving (the low end of every range, as in the single-item verdict). Moving an
+item home can drop its shop below the minimum, so moves are tried one at a time and the best
+one is kept until no move helps (greedy; carts are small).
+
+Only France is supported: each item's proposal is cut down to its France destination (the
+rules above are France's). Pure Decimal math on top of calculator.calculate; nothing is
+stored (CLAUDE.md rule 3).
+"""
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from pydantic import ValidationError
+
+from refundroute.calculator import ZERO, CalculationError, calculate, flat_rate_duty, money, span, usd, eur, _verdict
+from refundroute.catalog import Catalog
+from refundroute.fx import FxQuote
+from refundroute.fx import fallback as fx_fallback
+from refundroute.policy import Policy
+from refundroute.schemas import (
+    CartBrand,
+    CartCustoms,
+    CartItemResult,
+    CartRequest,
+    CartResult,
+    CartStore,
+    Citation,
+    ComparisonProposal,
+    DestinationQuote,
+    Verdict,
+)
+
+CENT = Decimal("0.01")
+COUNTRY = "fr"  # the cart's rules (shop minimum per visit) are France's
+
+
+@dataclass
+class _Item:
+    index: int
+    proposal: ComparisonProposal
+    brand: str
+    store: str
+    us_total: Decimal
+    fx: Decimal
+
+    @property
+    def shop_key(self) -> str:
+        return " ".join(self.store.casefold().split())
+
+    @property
+    def dest(self) -> DestinationQuote:
+        return self.proposal.destinations[0]
+
+    @property
+    def price_eur(self) -> Decimal:
+        return self.dest.price_local
+
+    @property
+    def extra_eur(self) -> Decimal:
+        """Spending in the same shop that isn't in the cart, from a same-shop total the user entered."""
+        d = self.dest
+        return d.same_store_total_local - d.price_local if d.same_store_total_local is not None else ZERO
+
+    @property
+    def value_usd(self) -> Decimal:
+        """Customs value: the VAT-inclusive French price (19 CFR 148.101), unrounded as in calculator._customs."""
+        return self.price_eur * self.fx
+
+    def priced(self, store_total: Decimal, tax_free: str) -> ComparisonProposal:
+        """This item with its shop's total and tax-free answer filled in."""
+        d = self.dest.model_copy(update={"same_store_total_local": store_total, "shop_offers_tax_free": tax_free})
+        return self.proposal.model_copy(update={"destinations": [d]})
+
+
+@dataclass
+class _Line:
+    """One item bought in France, priced inside a given plan."""
+
+    fr_usd: Decimal
+    refund_low: Decimal
+    refund_high: Decimal | None
+
+
+def validate(request: CartRequest, policy: Policy, catalog: Catalog) -> tuple[list[ComparisonProposal], list[str]]:
+    """Re-validate every item the browser sends back, as /api/approve does for one item.
+    Returns each proposal cut down to its France destination."""
+    errors = []
+    min_age = policy.country(COUNTRY).get("min_age")
+    if min_age and not isinstance(request.age_at_least.get(int(min_age.value)), bool):
+        errors.append(f"Please answer: Are you {min_age.value} or older?")
+    if request.stay_days is None:
+        errors.append("Please answer: How many days will you stay in France?")
+    proposals = []
+    for item in request.items:
+        name = str(item.proposal.get("product_name") or "an item")
+        try:
+            p = ComparisonProposal.model_validate(item.proposal)
+        except ValidationError:
+            errors.append(f"The details for {name} are no longer valid. Remove it and add it again from a new comparison.")
+            continue
+        if p.product_id and catalog.get(p.product_id) is None:
+            errors.append(f"{name} isn't in the RefundRoute catalog anymore. Remove it and add it again.")
+        fr = next((d for d in p.destinations if d.country == COUNTRY), None)
+        if fr is None:
+            errors.append(f"{name} wasn't compared in France. The trip cart covers France only.")
+            continue
+        if (p.us_price_basis == "price_search" and p.us_listing_confirmed is not True) or (
+                fr.price_basis == "price_search" and fr.listing_confirmed is not True):
+            errors.append(f"{name} uses a price found online that wasn't confirmed as the same item. Remove it and add it again.")
+        proposals.append(p.model_copy(update={"destinations": [fr]}))
+    return proposals, errors
+
+
+def build(request: CartRequest, proposals: list[ComparisonProposal], policy: Policy, fx_quote: FxQuote | None) -> CartResult:
+    """The cart analysis. `proposals` are the validated items, in request order."""
+    trip = {"age_at_least": request.age_at_least, "stay_days": request.stay_days, "other_purchases_usd": ZERO}
+    proposals = [p.model_copy(update=trip) for p in proposals]
+    fx_quote = fx_quote if fx_quote is not None else fx_fallback(policy, "EUR")
+    citations: dict[str, Citation] = {}
+    assumptions: list[str] = []
+
+    def run(p: ComparisonProposal):
+        r = calculate(p, policy, fx_quote)
+        for c in r.citations:
+            citations.setdefault(c.url, c)
+        for a in r.assumptions:
+            # The per-item duty notes don't apply: the cart computes duty for the whole trip.
+            if not a.startswith(("Duty shown is what this item adds", "Duty uses the 3% flat rate")) and a not in assumptions:
+                assumptions.append(a)
+        return r
+
+    items = []
+    for i, (p, raw) in enumerate(zip(proposals, request.items)):
+        r = run(p)
+        fx = p.destinations[0].usd_per_unit or fx_quote.usd_per_unit
+        items.append(_Item(index=i, proposal=p, brand=raw.brand.strip(), store=raw.store.strip(), us_total=r.us_total_usd, fx=fx))
+
+    minimum = policy.country(COUNTRY).min_purchase()
+    exemption = policy.get("us_returning_resident_exemption_usd")
+    band = policy.get("us_flat_duty_band_usd")
+    rate = policy.get("us_flat_duty_rate")
+    customs_known = bool(exemption and band and rate)
+    if customs_known:
+        for s in (exemption, band, rate):
+            citations.setdefault(s.source, Citation(title=s.source_title, url=s.source, checked=s.checked))
+
+    def shop_answer(group: list[_Item]) -> str:
+        answers = {it.dest.shop_offers_tax_free for it in group}
+        return "no" if "no" in answers else "yes" if answers == {"yes"} else "unknown"
+
+    def price_in_france(group: list[_Item], store_total: Decimal) -> dict[int, _Line]:
+        tax_free = shop_answer(group)
+        out = {}
+        for it in group:
+            r = run(it.priced(store_total, tax_free))
+            refund = next(line for line in r.dest_lines if line.label.startswith("VAT refund"))
+            refund_high = None if refund.low is None else -refund.low
+            refund_low = ZERO if refund.high is None else -refund.high
+            out[it.index] = _Line(fr_usd=r.dest_lines[0].low, refund_low=refund_low, refund_high=refund_high)
+        return out
+
+    def shop_total(group: list[_Item]) -> Decimal:
+        # Cart items, plus the largest non-cart spend the user mentioned for this shop
+        # (several items' same-shop totals likely describe the same other purchases).
+        return sum((it.price_eur for it in group), ZERO) + max((it.extra_eur for it in group), default=ZERO)
+
+    def customs(in_france: list[_Item]) -> CartCustoms:
+        other = request.other_purchases_usd
+        value = other + sum((it.value_usd for it in in_france), ZERO)
+        if not customs_known:
+            return CartCustoms(status="not_calculated", value_usd=money(value), other_purchases_usd=other, exemption_usd=None,
+                               band_ceiling_usd=None, duty_low_usd=ZERO, duty_high_usd=None)
+        ceiling = exemption.value + band.value
+        added = money(flat_rate_duty(value, exemption.value, band.value, rate.value) - flat_rate_duty(other, exemption.value, band.value, rate.value))
+        above = max(ZERO, value - ceiling) - max(ZERO, other - ceiling)
+        status = "partial" if above > 0 else ("none_due" if added == 0 else "estimated")
+        return CartCustoms(status=status, value_usd=money(value), other_purchases_usd=other, exemption_usd=exemption.value,
+                           band_ceiling_usd=ceiling, duty_low_usd=added, duty_high_usd=None if status == "partial" else added,
+                           above_band_usd=money(max(ZERO, above)))
+
+    def evaluate(plan: set[int]):
+        """Price the plan: (lines per item, customs, guaranteed saving used to compare plans)."""
+        in_france = [it for it in items if it.index in plan]
+        groups: dict[str, list[_Item]] = {}
+        for it in in_france:
+            groups.setdefault(it.shop_key, []).append(it)
+        lines: dict[int, _Line] = {}
+        for group in groups.values():
+            lines |= price_in_france(group, shop_total(group))
+        duty = customs(in_france)
+        guaranteed = sum((it.us_total - lines[it.index].fr_usd + lines[it.index].refund_low for it in in_france), ZERO)
+        guaranteed -= duty.duty_high_usd if duty.duty_high_usd is not None else duty.duty_low_usd
+        return lines, duty, guaranteed
+
+    # Greedy plan: start with everything in France; move home whichever item helps most.
+    plan = {it.index for it in items}
+    _, _, best = evaluate(plan)
+    while plan:
+        moves = [(evaluate(plan - {i})[2], i) for i in sorted(plan)]
+        gain, move = max(moves, key=lambda m: (m[0], -m[1]))
+        if gain <= best + CENT:
+            break
+        plan.discard(move)
+        best = gain
+    lines, duty, _ = evaluate(plan)
+    everything, everything_duty, _ = evaluate({it.index for it in items})
+
+    # Duty for the trip, split across the France items by value (shares add up to the total).
+    # Duty above the flat-rate band (or unverified duty) can't be estimated; savings are shown
+    # before it, and the verdict and headline say so, rather than every saving turning open-ended.
+    shares = _split(duty.duty_low_usd, [it for it in items if it.index in plan])
+
+    results = []
+    for it in items:
+        if it.index in plan:
+            line, d_low = lines[it.index], shares[it.index]
+        else:  # shown as if added to the full cart, so the reason has numbers behind it
+            line, d_low = everything[it.index], _split(everything_duty.duty_low_usd, items)[it.index]
+        d_high = d_low
+        s_low = it.us_total - (line.fr_usd - line.refund_low + d_high)
+        s_high = None if line.refund_high is None else it.us_total - (line.fr_usd - line.refund_high + d_low)
+        results.append(CartItemResult(
+            index=it.index, product_name=it.proposal.product_name, brand=it.brand, store=it.store,
+            fr_price_eur=it.price_eur, fr_price_usd=line.fr_usd, us_total_usd=it.us_total,
+            refund_low_usd=line.refund_low, refund_high_usd=line.refund_high, duty_low_usd=d_low, duty_high_usd=d_high,
+            savings_low_usd=s_low, savings_high_usd=s_high, buy_in_france=it.index in plan,
+            reason=_reason(it.index in plan, s_low, s_high),
+        ))
+
+    stores = _stores(items, plan, lines, minimum, price_in_france, shop_answer, shop_total)
+    brands = _brands(results)
+
+    in_plan = [r for r in results if r.buy_in_france]
+    plan_us = sum((r.us_total_usd for r in in_plan), ZERO)
+    refunds_high = [r.refund_high_usd for r in in_plan]
+    plan_fr_low = None if None in refunds_high else sum((r.fr_price_usd - r.refund_high_usd for r in in_plan), ZERO) + duty.duty_low_usd
+    plan_fr_high = sum((r.fr_price_usd - r.refund_low_usd for r in in_plan), ZERO) + duty.duty_low_usd
+    savings_low = None if plan_fr_high is None else plan_us - plan_fr_high
+    savings_high = None if plan_fr_low is None else plan_us - plan_fr_low
+
+    not_included = []
+    if duty.status == "partial":
+        not_included.append(
+            f"Duty on the {usd(duty.above_band_usd)} of your France purchases above the {usd(duty.band_ceiling_usd)} flat-rate band: "
+            "it depends on each product's tariff rate, so savings are shown before it"
+        )
+    if duty.status == "not_calculated":
+        not_included.append("US customs duty (the exemption or duty rate is not verified yet)")
+    if any(r.refund_high_usd is None for r in in_plan):
+        not_included.append("VAT refund for some items (not calculated)")
+
+    if customs_known:
+        assumptions.append(
+            f"Customs covers the whole trip: one {usd(exemption.value)} duty-free exemption, then {rate.value * 100:.0f}% on the next "
+            f"{usd(band.value)}, applied to everything you bring home from France (VAT-inclusive prices) plus {usd(request.other_purchases_usd)} "
+            "of other purchases. Each item's duty is its share by value; CBP applies the exemption to the highest-duty items first, so the real split may differ."
+        )
+        if duty.duty_low_usd > 0:
+            assumptions.append(
+                "Duty uses the 3% flat rate from 19 CFR 148.102. A 2026 tariff excluded travelers' personal baggage, but we have not "
+                "confirmed how tariffs in force after July 24, 2026 treat it. Check CBP before relying on the duty estimate."
+            )
+    assumptions.append(
+        "The plan buys an item in Paris only if that raises your guaranteed saving (the low end of each range), "
+        "counting each shop's minimum and the shared customs exemption. Everything from one shop is assumed to be bought in a single visit, "
+        "because the minimum is per shop, per day: purchases split across days don't add up."
+    )
+
+    if not plan:
+        verdict = Verdict(tone="more", text="Buy everything at home")
+        headline = f"None of your {len(items)} item(s) is cheaper in Paris once refunds and customs are counted."
+    else:
+        where = {"partial": "before extra duty", "not_calculated": "before customs duty"}.get(duty.status, "by shopping in Paris")
+        verdict = _verdict(savings_low, savings_high, where=where)
+        home = len(items) - len(plan)
+        cost = f"about {span(plan_fr_low, plan_fr_high)}" if plan_fr_low is not None else f"at most {usd(plan_fr_high)}"
+        headline = (
+            f"Buy {len(plan)} of {len(items)} item(s) in Paris" + (f" and {home} at home" if home else "")
+            + f". In Paris they cost {cost} after refunds and the duty we can estimate, vs {usd(plan_us)} at home."
+        )
+        if duty.status == "partial":
+            headline += f" Duty on the {usd(duty.above_band_usd)} above {usd(duty.band_ceiling_usd)} is not included."
+        elif duty.status == "not_calculated":
+            headline += " US customs duty is not included (not verified yet)."
+        else:
+            headline = headline.replace("after refunds and the duty we can estimate", "after refunds and customs")
+
+    return CartResult(
+        verdict=verdict, headline=headline, items=results, stores=stores, brands=brands, customs=duty,
+        plan_us_total_usd=plan_us, plan_fr_low_usd=plan_fr_low, plan_fr_high_usd=plan_fr_high,
+        savings_low_usd=savings_low, savings_high_usd=savings_high,
+        not_included=not_included, assumptions=assumptions, citations=list(citations.values()),
+    )
+
+
+def _split(total: Decimal, group: list[_Item]) -> dict[int, Decimal]:
+    """Split a duty total across items by customs value, in cents, adding up exactly."""
+    out = {it.index: ZERO for it in group}
+    value = sum((it.value_usd for it in group), ZERO)
+    if not group or total == 0 or value == 0:
+        return out
+    running = ZERO
+    for it in group[:-1]:
+        out[it.index] = money(total * it.value_usd / value)
+        running += out[it.index]
+    out[group[-1].index] = total - running
+    return out
+
+
+def _reason(in_france: bool, low: Decimal | None, high: Decimal | None) -> str:
+    if in_france:
+        if low is not None and low > 0:
+            return f"Saves at least {usd(low)} in Paris."
+        return "Worth buying in Paris as part of the cart (it helps a shop reach the minimum, or the saving depends on the refund)."
+    if high is not None and high <= 0:
+        return f"Cheaper at home by at least {usd(-high)}."
+    return "Buying it at home leaves you better off overall (duty, or the saving depends on a refund that isn't certain)."
+
+
+def _meets(total: Decimal, minimum) -> bool:
+    amount, comparison, _ = minimum
+    return total > amount.value if comparison == "over" else total >= amount.value
+
+
+def _stores(items, plan, lines, minimum, price_in_france, shop_answer, shop_total) -> list[CartStore]:
+    lowest = None if minimum is None else (minimum[0].value + CENT if minimum[1] == "over" else minimum[0].value)
+    groups: dict[str, list[_Item]] = {}
+    for it in items:
+        groups.setdefault(it.shop_key, []).append(it)
+    out = []
+    for group in groups.values():
+        bought = [it for it in group if it.index in plan]
+        total = shop_total(bought) if bought else ZERO
+        refunds_high = [lines[it.index].refund_high for it in bought]
+        store = CartStore(
+            store=group[0].store, items=[it.index for it in group], planned_total_eur=total,
+            minimum_eur=minimum[0].value if minimum else None,
+            meets_minimum=None if minimum is None or not bought else _meets(total, minimum),
+            short_by_eur=None, tax_free=shop_answer(group),
+            refund_low_usd=sum((lines[it.index].refund_low for it in bought), ZERO),
+            refund_high_usd=None if None in refunds_high else sum(refunds_high, ZERO),
+        )
+        if not bought:
+            store.note = "The plan buys nothing here."
+        elif store.meets_minimum is False:
+            store.short_by_eur = lowest - total
+            # What the same items would get back if the shop's total cleared the minimum.
+            would = price_in_france(bought, lowest)  # same items, shop total just reaching the minimum
+            highs = [would[it.index].refund_high for it in bought]
+            store.refund_if_qualified_low_usd = sum((would[it.index].refund_low for it in bought), ZERO)
+            store.refund_if_qualified_high_usd = None if None in highs else sum(highs, ZERO)
+            store.note = (
+                f"{eur(store.short_by_eur)} short of the {eur(minimum[0].value)} minimum. Spending that much more here in the same visit "
+                f"would get about {span(store.refund_if_qualified_low_usd, store.refund_if_qualified_high_usd)} back on these items."
+            )
+        out.append(store)
+    return out
+
+
+def _brands(results: list[CartItemResult]) -> list[CartBrand]:
+    groups: dict[str, list[CartItemResult]] = {}
+    for r in results:
+        if r.buy_in_france:
+            groups.setdefault(r.brand.strip(), []).append(r)
+    out = []
+    for brand, rs in groups.items():
+        lows, highs = [r.savings_low_usd for r in rs], [r.savings_high_usd for r in rs]
+        out.append(CartBrand(brand=brand, items=len(rs), savings_low_usd=None if None in lows else sum(lows, ZERO),
+                             savings_high_usd=None if None in highs else sum(highs, ZERO)))
+    return sorted(out, key=lambda b: -(b.savings_low_usd if b.savings_low_usd is not None else Decimal("-1e9")))
+
+
+def analyze(request: CartRequest, policy: Policy, catalog: Catalog, fx_quote: FxQuote | None) -> tuple[CartResult | None, list[str]]:
+    proposals, errors = validate(request, policy, catalog)
+    if errors:
+        return None, errors
+    try:
+        return build(request, proposals, policy, fx_quote), []
+    except CalculationError as e:
+        return None, [str(e)]

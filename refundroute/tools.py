@@ -106,6 +106,7 @@ TOOLS = [
         {
             "product_name": {**_S, "description": "Exact product including variant."},
             "product_id": {**_S, "description": "Catalog id from find_products; omit for items not in the catalog."},
+            "brand": {**_S, "description": "The brand, e.g. 'Zara' or 'Louis Vuitton'."},
             "us_price_usd": {**_N, "description": "US list price in USD."},
             "us_offer_id": {**_S, "description": "offer_id from search_prices to use as the US price (instead of typing us_price_usd). Only for searched prices: leave it out for a catalog or user price."},
             "us_price_basis": {"type": "string", "enum": PRICE_BASES, "description": "Where the US price came from."},
@@ -120,7 +121,6 @@ TOOLS = [
                         "offer_id": {**_S, "description": "offer_id from search_prices for this country (instead of typing price_local). Only for searched prices: leave it out for a catalog or user price (catalog rows use price_basis 'catalog')."},
                         "price_basis": {"type": "string", "enum": PRICE_BASES, "description": "Where this price came from, e.g. 'sales_associate_quote'."},
                         "price_provenance": {"type": "string", "enum": ["catalog", "user", "inferred", "default"]},
-                        "shop_offers_tax_free": {"type": "string", "enum": ["yes", "no", "unknown"]},
                         "same_store_total_local": {**_N, "description": "Total in the same shop including this item, if the user said so."},
                         "quoted_refund_local": {**_N, "description": "Refund the shop quoted, if the user knows it."},
                         "usd_per_unit": {**_N, "description": "Only if the user gave their own exchange rate for this currency."},
@@ -295,6 +295,9 @@ class Toolbox:
                   + self._price_search_errors(proposal) + self._user_price_errors(proposal))
         if errors:
             return self._reject(errors)
+        product = self.catalog.get(proposal.product_id) if proposal.product_id else None
+        if product:  # the catalog's brand wins over the model's spelling
+            proposal.brand = product["brand"]
         self.proposal, self.proposal_kind = proposal, "comparison"
         return _json({"status": "pending_user_approval", "note": "The user now sees a review card. Tell them briefly to check it and approve; do not compute anything."})
 
@@ -383,7 +386,7 @@ class Toolbox:
         if mismatch:
             return [f"The {market} listing '{offer.get('title')}' looks like a different model from '{product_name}' ({mismatch}). "
                     "Pick an offer for the same model, leave that destination out, or show the user the candidates and ask."], None
-        return [], {k: offer.get(k) for k in ("seller", "kind", "title", "found_at", "url")}
+        return [], {k: offer.get(k) for k in ("seller", "kind", "title", "found_at", "url", "price", "currency")}
 
     def _price_search_errors(self, p: ComparisonProposal) -> list[str]:
         """A searched price must be one search_prices actually returned, at that price. Attaches the listing details."""

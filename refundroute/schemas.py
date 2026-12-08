@@ -72,7 +72,8 @@ class DestinationQuote(BaseModel):
     price_provenance: Provenance = "inferred"
     same_store_total_local: Decimal | None = Field(None, gt=0, le=1_000_000_000, description="Total in the same shop (the same day, where the country requires it), including this item. Null means just this item.")
     quoted_refund_local: Decimal | None = Field(None, ge=0, le=1_000_000_000, description="Refund the shop quoted, if the user knows it.")
-    shop_offers_tax_free: Literal["yes", "no", "unknown"] = "unknown"
+    # Assumed yes: people use RefundRoute to plan tax-free purchases; not asked on the review card.
+    shop_offers_tax_free: Literal["yes", "no", "unknown"] = "yes"
     usd_per_unit: Decimal | None = Field(None, gt=0, le=10, description="Only if the user gave their own exchange rate for this currency.")
 
     @field_validator("price_basis", mode="before")
@@ -144,6 +145,7 @@ class ComparisonProposal(TripAnswers):
 
     product_name: str = Field(min_length=2, max_length=160, description="Exact product, including variant (size, material).")
     product_id: str | None = Field(None, description="Catalog id if the product came from find_products; null for a user-described item.")
+    brand: str | None = Field(None, max_length=80, description="The brand, e.g. 'Zara'. Filled from the catalog when product_id is set.")
     us_price_usd: Decimal = Field(gt=0, le=1_000_000, description="US list price in USD.")
     us_price_basis: PriceBasis | None = Field(None, description="Where the US price came from.")
     us_price_url: str | None = Field(None, max_length=600, description="Link to the listing, when the US price came from search_prices.")
@@ -204,6 +206,27 @@ class Citation(BaseModel):
     checked: str
 
 
+class Verdict(BaseModel):
+    """The one-glance answer at the top of the result: a rounded-down guaranteed saving."""
+
+    tone: Literal["save", "more", "even", "unknown"]
+    text: str  # e.g. "Save over $900 in Paris"
+
+
+class EligibilityCheck(BaseModel):
+    """One détaxe condition and whether this traveler meets it."""
+
+    label: str
+    status: Literal["pass", "fail", "unknown"]
+    note: str = ""
+
+
+class ChecklistStage(BaseModel):
+    stage: Literal["shop", "leaving", "arriving_us"]
+    title: str
+    items: list[str]
+
+
 class ComparisonResult(BaseModel):
     """One item in one destination vs the US."""
 
@@ -212,6 +235,9 @@ class ComparisonResult(BaseModel):
     country_name: str
     currency: str
     headline: str
+    verdict: Verdict
+    eligibility: list[EligibilityCheck]
+    timeline: list[ChecklistStage]
     us_total_usd: Decimal
     dest_net_low_usd: Decimal | None
     dest_net_high_usd: Decimal | None
@@ -271,3 +297,88 @@ class SuggestionResult(BaseModel):
     top_n: int
     ranked: list[SuggestionRow]
     unranked: list[SuggestionRow]
+
+
+# ---------- Trip cart ----------
+
+class CartItemIn(BaseModel):
+    """An item the user approved on a review card, plus where they plan to buy it in France."""
+
+    proposal: dict
+    brand: str = Field(min_length=1, max_length=80)
+    store: str = Field(min_length=1, max_length=80, description="The French shop. Items from the same shop count together toward the détaxe minimum (assumed bought in one visit).")
+
+
+class CartRequest(BaseModel):
+    items: list[CartItemIn] = Field(min_length=1, max_length=25)
+    age_at_least: dict[int, bool] = Field(default_factory=dict)  # "Are you N or older?" keyed by France's minimum age
+    stay_days: int | None = Field(None, ge=0, le=3650)
+    other_purchases_usd: Decimal = Field(Decimal("0"), ge=0, le=1_000_000)
+
+
+class CartItemResult(BaseModel):
+    index: int
+    product_name: str
+    brand: str
+    store: str
+    fr_price_eur: Decimal
+    fr_price_usd: Decimal
+    us_total_usd: Decimal
+    refund_low_usd: Decimal
+    refund_high_usd: Decimal | None
+    duty_low_usd: Decimal
+    duty_high_usd: Decimal | None
+    savings_low_usd: Decimal | None
+    savings_high_usd: Decimal | None
+    buy_in_france: bool
+    reason: str
+
+
+class CartStore(BaseModel):
+    store: str
+    items: list[int]
+    planned_total_eur: Decimal  # what the plan buys here; counts toward the minimum
+    minimum_eur: Decimal | None
+    meets_minimum: bool | None
+    short_by_eur: Decimal | None
+    tax_free: Literal["yes", "no", "unknown"]
+    refund_low_usd: Decimal
+    refund_high_usd: Decimal | None
+    refund_if_qualified_low_usd: Decimal | None = None
+    refund_if_qualified_high_usd: Decimal | None = None
+    note: str = ""
+
+
+class CartBrand(BaseModel):
+    brand: str
+    items: int
+    savings_low_usd: Decimal | None
+    savings_high_usd: Decimal | None
+
+
+class CartCustoms(BaseModel):
+    status: Literal["estimated", "partial", "not_calculated", "none_due"]
+    value_usd: Decimal  # France purchases in the plan + other purchases
+    other_purchases_usd: Decimal
+    exemption_usd: Decimal | None
+    band_ceiling_usd: Decimal | None
+    duty_low_usd: Decimal
+    duty_high_usd: Decimal | None
+    above_band_usd: Decimal = Decimal("0")  # value dutied at each product's own tariff rate: not estimated
+
+
+class CartResult(BaseModel):
+    verdict: Verdict
+    headline: str
+    items: list[CartItemResult]
+    stores: list[CartStore]
+    brands: list[CartBrand]
+    customs: CartCustoms
+    plan_us_total_usd: Decimal
+    plan_fr_low_usd: Decimal | None
+    plan_fr_high_usd: Decimal | None
+    savings_low_usd: Decimal | None
+    savings_high_usd: Decimal | None
+    not_included: list[str]
+    assumptions: list[str]
+    citations: list[Citation]

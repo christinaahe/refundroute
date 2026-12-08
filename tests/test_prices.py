@@ -37,6 +37,43 @@ def test_clean_drops_resale_and_puts_official_first():
     assert all(o["kind"] != "resale" for o in r["offers"]) and all(o["currency"] == "EUR" for o in r["offers"])
 
 
+def test_classify_secondhand_dealers_and_rentals():
+    # Seen in a Chanel Classic Flap search: dealers whose titles don't say "pre-owned", and a rental.
+    assert prices.classify({"seller": "Madison Avenue Couture", "product_title": "Chanel Small Flap Bag"}, "Chanel") == "resale"
+    assert prices.classify({"seller": "Les Folies d'Eugenie", "product_title": "Chanel - Sac timeless 27"}, "Chanel") == "resale"
+    assert prices.classify({"seller": "Vivrelle", "product_title": "Chanel Mini Flap Bag - Couture Tier"}, "Chanel") == "rental"
+    assert prices.classify({"seller": "Shop", "product_title": "Chanel Flap Bag - Monthly Rental"}, "Chanel") == "rental"
+    assert prices.classify({"seller": "Nordstrom", "product_title": "Longchamp Le Pliage Original"}, "Longchamp") == "retailer"
+
+
+def offer(seller, price, title="Le Pliage Original Tote"):
+    return {"seller": seller, "price": price, "currency": "USD", "product_title": title, "url": f"https://{seller}.example/{price}"}
+
+
+def test_clean_drops_rentals_bad_and_outlier_prices():
+    raw_resp = {"data": {"products": [{"title": "Le Pliage", "offers": [
+        offer("Nordstrom", 165), offer("Bloomingdale's", 170), offer("Saks", 175),
+        offer("Boutique Patina", 7875561725037684000),  # data error seen live
+        offer("Cheap Listing", 12),                       # far below the median
+        offer("Bad", 0), offer("Missing", None),
+        offer("Vivrelle", 239, "Le Pliage - Monthly Rental"),
+    ]}]}}
+    r = prices.clean(raw_resp, "Longchamp", "us")
+    assert sorted(o["price"] for o in r["offers"]) == [165, 170, 175]
+    assert r["outlier_prices_hidden"] == 2 and r["rental_hidden"] == 1
+
+
+def test_outlier_filter_keeps_official_store_and_needs_enough_offers():
+    raw_resp = {"data": {"products": [{"title": "Le Pliage", "offers": [
+        offer("Nordstrom", 1000), offer("Saks", 1000), offer("Bloomingdale's", 1000),
+        {**offer("Longchamp", 150), "seller_url": "https://www.longchamp.com"},
+    ]}]}}
+    r = prices.clean(raw_resp, "Longchamp", "us")
+    assert any(o["kind"] == "official" and o["price"] == 150 for o in r["offers"])
+    two = {"data": {"products": [{"title": "x", "offers": [offer("A", 100), offer("B", 10000)]}]}}
+    assert prices.clean(two, "Longchamp", "us")["outlier_prices_hidden"] == 0  # too few offers to judge
+
+
 def test_cache_avoids_second_call():
     calls = []
     def fetch(q, m):

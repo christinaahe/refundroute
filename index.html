@@ -120,7 +120,7 @@
   .suitcase .inner { padding: 22px 22px 0; }
 
   /* Step 2: a passport page. Navy cover band with the emblem, guilloche paper, machine-readable strip. */
-  .passport { padding: 0; overflow: hidden; border-left: 10px solid var(--leather);
+  .passport { padding: 0; overflow: clip; border-left: 10px solid var(--leather);
               background: repeating-radial-gradient(circle at 105% -5%, transparent 0 13px, rgba(100, 26, 51, .05) 13px 14px), var(--ticket); }
   .passport-head { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: var(--ink); color: var(--sun-soft); }
   .passport-head .emblem { width: 40px; height: 40px; stroke-width: 1.2; }
@@ -242,9 +242,6 @@
   #result .body { position: relative; padding: 18px 22px 4px; }
   #result .stamp.big { position: absolute; top: 14px; right: 22px; padding: 6px 12px; font-size: 11px; color: var(--accent); border-width: 2.5px; border-radius: 6px; transform: rotate(6deg); opacity: .85; }
   #result h2 { padding-right: 150px; }
-  .headline { display: flex; gap: 12px; align-items: flex-start; }
-  .headline .ic { width: 28px; height: 28px; margin-top: 2px; color: var(--accent); }
-  .headline { margin: 6px 0 12px; padding: 14px 16px; font: 600 22px/1.3 var(--display); background: var(--accent-soft); border-left: 5px solid var(--sun); border-radius: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   td { padding: 8px 4px; border-top: 1px solid var(--line); vertical-align: top; }
   td.amt { text-align: right; white-space: nowrap; font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -259,14 +256,154 @@
   .tear .barcode { flex: 1; margin: 0; height: 40px; }
   .tear .code { font: 600 12px var(--mono); letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
 
+  /* Colors for where a number came from (charts and legends) */
+  :root { --k-sourced: #4f5d7a; --k-calculated: #1f2740; --k-user: #7a4a32; --k-assumption: #b0703a; --k-found: #c99a52; --k-total: #641a33;
+          --save: #2f6b4f; --save-soft: #e3eee6; --more-soft: #f6e2db; }
+
+  /* Result: verdict banner */
+  .verdict { display: flex; gap: 14px; align-items: center; margin: 8px 0 6px; padding: 16px 18px; border-radius: 12px; border-left: 6px solid var(--muted); background: var(--tint); }
+  .verdict .v-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--ticket); background: var(--muted); font: 700 24px/1 var(--display); }
+  .verdict .v-text { font: 700 30px/1.15 var(--display); letter-spacing: .005em; }
+  .verdict .v-detail { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+  .verdict.save { background: var(--save-soft); border-color: var(--save); } .verdict.save .v-icon { background: var(--save); } .verdict.save .v-text { color: var(--save); }
+  .verdict.more { background: var(--more-soft); border-color: var(--bad); } .verdict.more .v-icon { background: var(--bad); } .verdict.more .v-text { color: var(--bad); }
+
+  /* Result: waterfall chart, one row per line item, shared dollar scale */
+  .wf-group { margin: 10px 0 4px; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
+  .wf-group small { font: 400 11.5px var(--sans); letter-spacing: 0; text-transform: none; }
+  .wf-row { display: grid; grid-template-columns: minmax(140px, 36%) 1fr 128px; gap: 12px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .wf-row.total { font-weight: 700; border-top: 2px solid var(--ink); }
+  .wf-label { line-height: 1.3; }
+  .wf-label .badge { margin-left: 4px; }
+  .wf-amt { text-align: right; font: 13px var(--mono); font-variant-numeric: tabular-nums; }
+  .wf-track { position: relative; height: 22px; background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 25% 100%; }
+  .seg { position: absolute; top: 3px; bottom: 3px; min-width: 3px; border-radius: 3px; background: var(--c); }
+  .seg.range { background: repeating-linear-gradient(-45deg, var(--c) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1.5px var(--c); }
+  .seg.open { background: linear-gradient(90deg, var(--c), transparent); border-radius: 3px 0 0 3px; }
+  .seg.tick { width: 3px; min-width: 0; background: var(--muted); }
+  .seg.unknown { top: 1px; bottom: 1px; width: 22px; display: grid; place-items: center; background: transparent; border: 1.5px dashed var(--bad); color: var(--bad); font: 700 12px var(--mono); }
+  .us-line { position: absolute; top: -6px; bottom: -6px; border-left: 2px dashed var(--ink); opacity: .55; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 18px; height: 10px; border-radius: 2px; background: var(--c); }
+  .legend i.range { background: repeating-linear-gradient(-45deg, var(--muted) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1.5px var(--muted); }
+  .legend i.open { background: linear-gradient(90deg, var(--muted), transparent); }
+  .legend i.us { width: 0; height: 14px; border-left: 2px dashed var(--ink); border-radius: 0; background: none; }
+
+  /* Result: refund conditions */
+  .elig { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 0; padding: 0; list-style: none; }
+  .elig li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.35; }
+  .elig .mark { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font: 700 13px/1 var(--mono); }
+  .elig .pass .mark { background: var(--save); } .elig .fail .mark { background: var(--bad); } .elig .unknown .mark { background: var(--k-assumption); }
+  .elig .fail { color: var(--bad); }
+  .elig small { display: block; color: var(--muted); font-size: 12.5px; }
+
+  /* Result: checklist as a trip timeline */
+  .timeline { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 18px; margin: 4px 0 0; padding: 0; list-style: none; }
+  .timeline > li { position: relative; }
+  .timeline > li + li::before { content: ""; position: absolute; top: 18px; left: -18px; width: 18px; border-top: 2px dashed var(--leather); opacity: .55; }
+  .timeline .t-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font: 700 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .timeline .t-head .ic { width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--ink); color: var(--ticket); }
+  .timeline ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+  .timeline ul li { margin: 4px 0; }
+  .timeline ul li::marker { color: var(--sun); }
+
+  /* Result: folded details */
+  details.fold { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--tint); }
+  details.fold > summary { cursor: pointer; padding: 10px 14px; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); list-style: none; display: flex; justify-content: space-between; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: "Show ▾"; color: var(--muted); letter-spacing: .06em; }
+  details.fold[open] > summary::after { content: "Hide ▴"; }
+  details.fold > .fold-body { padding: 0 14px 12px; background: var(--ticket); border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
+  .not-included { margin-top: 12px; padding: 8px 12px; font-size: 13px; background: var(--more-soft); border-radius: 8px; }
+
+  /* Review card: readiness bar and field states */
+  .readiness { position: sticky; top: 0; z-index: 5; display: flex; gap: 14px; align-items: center; margin: 12px -22px 6px; padding: 10px 22px;
+               background: var(--ticket); border-bottom: 1px solid var(--line); box-shadow: 0 8px 14px -12px rgba(22, 24, 29, .5); }
+  .readiness > div { flex: 1; min-width: 0; }
+  .readiness button { flex: none; }
+  .readiness-head { display: flex; justify-content: space-between; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .readiness .bar { height: 8px; margin-top: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .readiness .bar span { display: block; height: 100%; width: 0; background: var(--sun); border-radius: 99px; transition: width .25s; }
+  .readiness.done .bar span { background: var(--save); }
+  .ready-missing { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .ready-missing button { padding: 3px 10px; font: 600 12px var(--sans); color: var(--ink); background: var(--ticket); border: 1.5px dashed var(--sun); border-radius: 99px; }
+  .ready-missing button:hover:not(:disabled) { background: var(--sun-soft); color: var(--ink); border-color: var(--ink); }
+  .req { margin-left: 6px; font: 700 9.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+  label.field.missing { color: var(--accent-ink); }
+  label.field.missing input, label.field.missing select { border: 2px solid var(--k-assumption); background: #fff6e6; }
+  .question.missing { border: 2px solid var(--k-assumption) !important; background: #fff6e6 !important; }
+  label.field.missing::after { content: "Needed to calculate"; display: block; margin-top: 4px; font: 600 11.5px var(--sans); letter-spacing: normal; text-transform: none; color: var(--k-assumption); }
+  label.field.blocking input, label.field.blocking select, .question.blocking { border: 2px solid var(--bad) !important; background: var(--more-soft); }
+  @keyframes nudge { 0%, 100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .blocking { animation: nudge .3s 2; }
+
+  /* Review card: an online listing */
+  .listing-card { margin-top: 6px; padding: 8px 10px; font: 13px/1.4 var(--sans); letter-spacing: normal; text-transform: none; color: var(--ink); background: var(--ticket); border: 1px solid var(--line); border-left: 4px solid var(--k-found); border-radius: 8px; }
+  .listing-card.official { border-left-color: var(--k-sourced); }
+  .listing-card .lc-top, .listing-card .lc-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .listing-card .lc-seller { font-weight: 700; }
+  .listing-card .lc-title { margin: 2px 0 4px; color: var(--muted); font-size: 12.5px; }
+  .listing-card .lc-price { font: 700 14px var(--mono); }
+  .listing-card a { font-weight: 600; white-space: nowrap; }
+  .badge.official { color: var(--k-sourced); } .badge.retailer { color: var(--k-assumption); }
+
+  /* Result: add to trip cart */
+  .add-cart { margin-top: 18px; padding: 14px 16px; border: 2px dashed var(--leather); border-radius: 12px; background: var(--leather-soft); }
+  .add-cart h3 { margin-top: 0; border: 0; padding: 0; color: var(--leather-ink); }
+  .add-cart .note { margin: 0 0 10px; color: var(--ink); }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .add-cart .row-actions { align-items: center; }
+
+  /* Trip cart */
+  #cart { padding: 0; }
+  #cart .pass-band { border-top-right-radius: var(--radius); background: var(--leather); }
+  #cart .body { padding: 16px 22px 18px; }
+  .plan { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  .plan h4 { margin: 0 0 6px; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .plan h4.paris { color: var(--save); }
+  .cart-item { position: relative; padding: 8px 32px 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .cart-item b { font-weight: 700; }
+  .cart-item .meta { color: var(--muted); font-size: 12px; }
+  .cart-item .why { font-size: 12.5px; color: var(--muted); }
+  .cart-item .amt { float: right; margin-left: 8px; font: 700 13px var(--mono); color: var(--save); }
+  .cart-item.home .amt { color: var(--muted); }
+  .cart-item .rank { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--save); color: #fff; font: 700 11px var(--mono); }
+  .cart-item .remove { position: absolute; right: 0; top: 8px; padding: 0 8px; font: 700 14px/22px var(--sans); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 99px; }
+  .cart-item .remove:hover:not(:disabled) { color: var(--bad); border-color: var(--bad); background: transparent; }
+  .sbar { position: relative; height: 10px; margin: 5px 0 2px; background: var(--tint); border-radius: 3px; }
+  .sbar .seg { top: 0; bottom: 0; }
+  .shops { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .shop { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--tint); font-size: 13px; }
+  .shop .name { font-weight: 700; } .shop .day { color: var(--muted); font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .meter { position: relative; height: 10px; margin: 8px 0 6px; border-radius: 99px; background: var(--line); }
+  .meter .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--k-assumption); }
+  .meter .fill.ok { background: var(--save); }
+  .meter .mark { position: absolute; top: -4px; bottom: -4px; border-left: 2px solid var(--ink); }
+  .meter .mark span { position: absolute; top: 18px; transform: translateX(-50%); font: 10px var(--mono); color: var(--muted); white-space: nowrap; }
+  .meter.wide { height: 14px; margin-bottom: 26px; }
+  .shop .meter { margin-bottom: 20px; }
+  .shop .status { margin-top: 2px; } .shop .status.ok { color: var(--save); } .shop .status.short { color: var(--warn); }
+  .brand-row { display: grid; grid-template-columns: minmax(120px, 30%) 1fr 150px; gap: 10px; align-items: center; padding: 4px 0; font-size: 13.5px; }
+  .brand-row .wf-track { height: 16px; background: none; }
+  .brand-row .wf-amt { font-size: 12.5px; }
+  .cart-open { border-color: var(--leather) !important; }
+
   @media (max-width: 640px) {
+    .plan, .grid3 { grid-template-columns: 1fr; }
+    .brand-row { grid-template-columns: 1fr auto; } .brand-row .wf-track { grid-column: 1 / -1; grid-row: 2; }
+    .verdict .v-text { font-size: 23px; }
+    .wf-row { grid-template-columns: 1fr auto; }
+    .wf-track { grid-column: 1 / -1; grid-row: 2; }
+    .elig { grid-template-columns: 1fr; }
+    .timeline { grid-auto-flow: row; }
+    .timeline > li + li::before { display: none; }
     .grid, .ex-grid { grid-template-columns: 1fr; }
     .msg { max-width: 100%; }
     .stub { display: none; }
     .pass-band { border-top-right-radius: var(--radius); }
     .route .city { font-size: 32px; }
     form.ask { flex-direction: column; }
-    .headline { font-size: 18px; }
     .tear .code { display: none; }
     .step > span:nth-child(2) { display: none; }
     .hero-art { display: none; }
@@ -290,6 +427,7 @@
   <symbol id="i-hanger" viewBox="0 0 24 24"><path d="M12 8.5V8a2 2 0 1 0-2-2"/><path d="M12 8.5 3.5 15a1.2 1.2 0 0 0 .7 2.2h15.6a1.2 1.2 0 0 0 .7-2.2z"/></symbol>
   <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M9.5 3.5h5l-.8 7h-3.4z"/><path d="M5 14h14v3H5zM6 20h12"/></symbol>
   <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3"/></symbol>
+  <symbol id="i-shoe" viewBox="0 0 24 24"><path d="M3 9.5V17h18v-1.6a2.4 2.4 0 0 0-1.8-2.3L14 11.8 11.5 7.5H8.8l-.8 1.8L5.5 8.5z"/><path d="M3 15h18M11 10.2l1.4-.6M12.2 12l1.4-.6"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
 </svg>
 <header>
@@ -361,6 +499,7 @@
     <div class="row-actions centered">
       <button class="secondary" id="manual" type="button">Fill in a comparison by hand</button>
       <button class="secondary" id="reset" type="button">New conversation</button>
+      <button class="secondary cart-open hidden" id="cart-open" type="button">Trip cart</button>
     </div>
     <div class="examples" id="examples">
       <div class="examples-head">Try an example <span>click one to put it in the box, then edit or send</span></div>
@@ -374,9 +513,15 @@
         <a tabindex="0" data-ex="I live in NYC and I'm going shopping abroad. Which handbags have the biggest savings?">
           <svg class="ic"><use href="#i-plus"/></svg><span><b>Get suggestions</b><q>I'm going shopping abroad. Which handbags have the biggest savings?</q>
           <small>The top 3 items from checked prices, each with its best country.</small></span></a>
-        <a tabindex="0" data-ex="How much is the Chanel Classic Flap in Paris vs New York City?">
-          <svg class="ic"><use href="#i-hanger"/></svg><span><b>An item that comes in sizes</b><q>How much is the Chanel Classic Flap in Paris vs New York?</q>
-          <small>The agent asks which size before it compares anything.</small></span></a>
+        <a tabindex="0" data-ex="How much is the Louis Vuitton Neverfull in Paris vs New York City?">
+          <svg class="ic"><use href="#i-suitcase"/></svg><span><b>An item that comes in sizes</b><q>How much is the Louis Vuitton Neverfull in Paris vs New York?</q>
+          <small>The agent asks which size (MM or GM) before it compares anything.</small></span></a>
+        <a tabindex="0" data-ex="I live in NYC and I'm going to Paris. Are the Hermès Oran sandals cheaper there?">
+          <svg class="ic"><use href="#i-shoe"/></svg><span><b>Compare a pair of shoes</b><q>Are the Hermès Oran sandals cheaper in Paris? I live in NYC.</q>
+          <small>Uses prices checked on Hermès's own US and French sites.</small></span></a>
+        <a tabindex="0" data-ex="I live in NYC. The Zara straight-fit blazer with shoulder pads in mid-green is €89.95 at Zara in Paris. Is it cheaper there? Look up the US price.">
+          <svg class="ic"><use href="#i-hanger"/></svg><span><b>Look up a price online</b><q>A Zara blazer is €89.95 in Paris. Is that cheaper than in NYC?</q>
+          <small>The agent searches Zara's US store and shows the listing for you to check.</small></span></a>
         <a tabindex="0" data-ex="Can I get the VAT back if I buy two things in different shops for €60 each?">
           <svg class="ic"><use href="#i-receipt"/></svg><span><b>Check a VAT refund rule</b><q>Can I get the VAT back on two €60 items from different shops?</q>
           <small>Answered from France's official rules, with sources linked.</small></span></a>
@@ -397,6 +542,14 @@
     <div class="inner">
     <h2>Review before calculating</h2>
     <p class="note">Nothing is calculated until you approve. Tags show where each value came from: <span class="badge catalog">catalog</span><span class="badge user">you</span><span class="badge price_search">found online</span><span class="badge inferred">inferred</span><span class="badge">default</span>. Editing a field marks it as yours. Fields marked <span class="req">*</span> must be filled in before you can approve; everything else is optional.</p>
+    <div class="readiness" id="readiness">
+      <div>
+        <div class="readiness-head"><span id="ready-title">Ready to calculate</span><span id="ready-count"></span></div>
+        <div class="bar"><span id="ready-bar"></span></div>
+        <div class="ready-missing" id="ready-missing"></div>
+      </div>
+      <button id="approve-top" type="button">Approve</button>
+    </div>
     <div class="needs-you" id="needs-you">
       <div class="needs-head"><span class="stamp">Your answers needed</span><span class="needs-count" id="needs-count"></span></div>
       <p class="note">RefundRoute can't know these about you, so the agent never fills them in. Answer them yourself before calculating: each country's age and length-of-stay rules decide whether you qualify for its tax refund. Nothing is stored after this session.</p>
@@ -431,6 +584,8 @@
   </section>
 
   <section class="card hidden" id="result"></section>
+
+  <section class="card hidden" id="cart" aria-live="polite"></section>
 </main>
 
 <script>
@@ -592,16 +747,18 @@ document.querySelectorAll("[data-ex]").forEach(a => {
   a.addEventListener("click", use);
   a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); use(); } });
 });
-$("reset").addEventListener("click", async () => {
+// A new conversation keeps the trip cart; only the chat, review card and result are cleared.
+async function resetConversation() {
   if (sessionId) await fetch(`/api/clear?session_id=${encodeURIComponent(sessionId)}`, { method: "POST" });
   sessionId = null; proposal = null;
   $("log").innerHTML = ""; $("review").classList.add("hidden"); $("result").classList.add("hidden");
   showTrip(null);
   setStarted(false);
-});
+}
+$("reset").addEventListener("click", () => { pendingShop = null; resetConversation(); });
 $("manual").addEventListener("click", () => showReview({
   product_name: "", us_price_usd: "", us_tax_mode: "location", us_tax_location: "", other_purchases_usd: "0",
-  destinations: [{ country: "fr", price_local: "", shop_offers_tax_free: "unknown", price_provenance: "user" }],
+  destinations: [{ country: "fr", price_local: "", price_provenance: "user" }],
   provenance: {}, uncertainties: [],
 }, "comparison"));
 
@@ -615,6 +772,7 @@ let proposalKind = "comparison";
 const FIELDS = {
   item: [
     ["product_name", "Product (exact variant)", "text"],
+    ["brand", "Brand", "text"],
     ["us_price_usd", "US list price (USD)", "number"],
     ["us_price_basis", "Where's the US price from?", "select", PRICE_BASIS_OPTIONS],
   ],
@@ -673,9 +831,17 @@ function showReview(p, kind = "comparison") {
   $("review").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function listingHtml(listing, scope) {
-  const store = listing.kind === "official" ? "brand's own store" : "retailer";
-  return `<div class="listing" data-listing="${scope}">Found online: ${escapeHtml(listing.seller || "")} (${store}${listing.found_at ? ", " + escapeHtml(listing.found_at) : ""}) · <a href="${escapeAttr(listing.url)}" target="_blank" rel="noopener">check the listing</a><br>${escapeHtml(listing.title || "")}</div>`;
+// An online listing the agent proposed, as a small card under its price field.
+function listingHtml(l, scope) {
+  const official = l.kind === "official";
+  const price = l.price != null && l.currency ? Number(l.price).toLocaleString("en-US", { style: "currency", currency: l.currency }) : "";
+  return `<div class="listing-card ${official ? "official" : ""}" data-listing="${scope}">
+    <div class="lc-top"><span class="lc-seller">${escapeHtml(l.seller || "Online seller")}</span>
+      <span class="badge ${official ? "official" : "retailer"}">${official ? "brand's own store" : "retailer"}</span></div>
+    <div class="lc-title">${escapeHtml(l.title || "")}</div>
+    <div class="lc-bottom"><span class="lc-price">${escapeHtml(price)}</span>
+      <span class="note">${l.found_at ? "found " + escapeHtml(l.found_at) : ""}</span>
+      <a href="${escapeAttr(l.url)}" target="_blank" rel="noopener">Open listing ↗</a></div></div>`;
 }
 
 function confirmHtml(id, where) {
@@ -730,7 +896,7 @@ function renderDestinations() {
   $("dest-add").innerHTML = free.length ? `<select id="dest-add-select">${free.map(c => `<option value="${c}">${escapeHtml(countryName(c))}</option>`).join("")}</select>
     <button type="button" class="secondary" id="dest-add-btn">Add a country</button>` : "";
   $("dest-add-btn")?.addEventListener("click", () => {
-    proposal.destinations.push({ country: $("dest-add-select").value, price_local: "", shop_offers_tax_free: "unknown", price_provenance: "user" });
+    proposal.destinations.push({ country: $("dest-add-select").value, price_local: "", price_provenance: "user" });
     renderDestinations(); renderQuestions(); showTrip(proposal.destinations.map(d => d.country));
   });
 }
@@ -839,6 +1005,55 @@ function updateNeedsYou() {
   const todo = [...(questionsDone ? [] : ["the questions at the top"]), ...missing.map(m => m[1])];
   $("approve").disabled = false;
   $("approve-hint").textContent = todo.length ? `Still needed: ${todo.join("; ")}.` : "";
+  // Readiness bar: each unanswered question and each missing field is one step.
+  const steps = [...keys.map(k => [k, k.startsWith("age_") ? `Age ${k.slice(4)}+ question` : "Stay length", answered(k)]),
+                 ...missing.map(([key, what]) => [key, what, false])];
+  const total = keys.length + missingFieldsTotal(), left = steps.filter(x => !x[2]);
+  const done = left.length === 0;
+  $("ready-count").textContent = `${total - left.length} of ${total}`;
+  $("ready-bar").style.width = `${Math.round(100 * (total - left.length) / Math.max(total, 1))}%`;
+  $("readiness").classList.toggle("done", done);
+  $("ready-title").textContent = done ? "Ready to calculate" : `Still needed (${left.length})`;
+  $("ready-missing").innerHTML = left.map(([key, label]) => `<button type="button" data-goto="${escapeAttr(key || "")}">${escapeHtml(label)}</button>`).join("");
+  $("ready-missing").querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => goToField(b.dataset.goto)));
+}
+
+// How many required fields the card has in all (filled or not), for the progress bar.
+function missingFieldsTotal() {
+  if (proposalKind === "suggestions") return 1 + (["location", "rate"].includes(proposal.us_tax_mode) ? 1 : 0);
+  const dests = proposal.destinations || [];
+  return 2 + (proposal.us_price_listing ? 1 : 0) + dests.length + dests.filter(d => d.price_listing).length
+    + (["location", "rate"].includes(proposal.us_tax_mode) ? 1 : 0);
+}
+
+function fieldEl(key) {
+  if (!key) return null;
+  return key.endsWith("-confirm") ? document.getElementById(key)?.closest(".question") : document.querySelector(`[data-field="${key}"]`);
+}
+
+function goToField(key) {
+  const el = fieldEl(key);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.querySelector("input, select")?.focus({ preventScroll: true });
+}
+
+// After the server rejects an approval, outline the fields its technical messages are about
+// ("destinations.0.price_local: ...", "age_at_least.16: ...", "us_price_usd: ...").
+function markBlocking(details) {
+  document.querySelectorAll(".blocking").forEach(e => e.classList.remove("blocking"));
+  const keys = new Set();
+  for (const d of details) {
+    const path = d.split(":")[0].trim();
+    let m;
+    if ((m = path.match(/^destinations\.(\d+)\.(\w+)/))) keys.add(`d${m[1]}.${m[2]}`);
+    else if ((m = path.match(/^age_at_least\.(\d+)/))) keys.add(`age_${m[1]}`);
+    else if (path.startsWith("listing_confirmed")) document.querySelectorAll('#review input[id$="-confirm"]:not(:checked)').forEach(i => keys.add(i.id));
+    else keys.add(path.split(".")[0]);
+  }
+  const hit = [...keys].map(fieldEl).filter(Boolean);
+  hit.forEach(el => el.classList.add("blocking"));
+  return hit[0] || null;
 }
 
 function setField(target, scope, name, value) {
@@ -864,6 +1079,8 @@ function setField(target, scope, name, value) {
   if (!scope) proposal.provenance[name] = "user";
   const b = document.querySelector(`[data-badge="${scope}${name}"]`) || (isDest ? document.querySelector(`[data-badge="${scope}price_local"]`) : null);
   if (b) { b.className = "badge user"; b.textContent = "you"; }
+  document.querySelector(`[data-field="${name}"]`)?.classList.remove("blocking");
+  updateNeedsYou();
 }
 
 function syncTaxFields() {
@@ -889,7 +1106,7 @@ function syncDutyField(isSuggest) {
 const blankToNull = (v) => (v === "" || v === undefined ? null : v);
 function payload() {
   const out = { ...proposal };
-  for (const k of ["us_tax_rate_percent", "us_tax_location", "product_id", "us_price_basis", "us_price_url", "stay_days", "duty_rate_percent"]) out[k] = blankToNull(out[k]);
+  for (const k of ["us_tax_rate_percent", "us_tax_location", "product_id", "brand", "us_price_basis", "us_price_url", "stay_days", "duty_rate_percent"]) out[k] = blankToNull(out[k]);
   if (proposalKind === "suggestions") out.duty_rate_percent = null;
   const ages = new Set(ageThresholds().map(String));
   out.age_at_least = Object.fromEntries(Object.entries(proposal.age_at_least || {}).filter(([a]) => ages.has(a)));
@@ -930,9 +1147,12 @@ $("approve").addEventListener("click", async () => {
       const details = data.details || [];
       $("review-errors").innerHTML = `<p><strong>Before I can calculate, I still need:</strong></p><ul class="compact">${errs.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` +
         (details.length ? `<details class="trace"><summary>Technical details</summary><pre>${details.map(escapeHtml).join("\n")}</pre></details>` : "");
-      $("review-errors").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const first = markBlocking(details);
+      (first || $("review-errors")).scrollIntoView({ behavior: "smooth", block: first ? "center" : "nearest" });
       return;
     }
+    const approved = payload();
+    lastApproved = data.kind === "comparison" ? { proposal: approved, brand: approved.brand || data.brand || "" } : null;
     showResult(data.kind, data.result);
   } catch (err) {
     // Server down or unreachable: say so instead of silently doing nothing.
@@ -942,6 +1162,7 @@ $("approve").addEventListener("click", async () => {
     updateNeedsYou();
   }
 });
+$("approve-top").addEventListener("click", () => $("approve").click());
 $("discard").addEventListener("click", () => { proposal = null; $("review").classList.add("hidden"); showTrip(null); });
 
 // ---------- result ----------
@@ -990,6 +1211,125 @@ function rankRows(rows, nameOf) {
   }).join("");
 }
 
+// ---------- result: waterfall chart ----------
+// Each line item moves a running cost along a shared dollar scale. Solid = a known amount,
+// striped = a range (e.g. the refund depends on fees), faded = open-ended (not fully estimated).
+// Bars are colored by where the number came from (KIND_COLOR).
+const KIND_COLOR = { sourced: "var(--k-sourced)", calculated: "var(--k-calculated)", user: "var(--k-user)", assumption: "var(--k-assumption)",
+                     found_online: "var(--k-found)", not_calculated: "var(--bad)", total: "var(--k-total)" };
+const KIND_LEGEND = { sourced: "Official source or catalog", calculated: "Calculated from official rules", user: "Entered by you",
+                      assumption: "Assumption (estimate)", found_online: "Found online", total: "Total" };
+const num = (x) => x === null || x === undefined ? null : Number(x);
+
+function chartGroup(lines, total) {
+  let at = 0;
+  const rows = lines.map((l, i) => {
+    const lo = num(l.low), hi = num(l.high);
+    const row = { label: l.label, kind: l.kind, note: l.note, amount: amount(l.low, l.high), segs: [] };
+    if (lo === null && hi === null) { row.unknownAt = at; return row; }
+    if (i === 0) { row.segs.push({ from: 0, to: lo, style: "solid" }); at = lo; return row; }
+    if (lo === 0 && hi === 0) { row.tickAt = at; return row; }  // e.g. no duty owed
+    // A change: the certain part (closest to zero) first, then the range or the open end.
+    let near, far;
+    if (lo !== null && hi !== null) [near, far] = Math.abs(lo) <= Math.abs(hi) ? [lo, hi] : [hi, lo];
+    else { near = lo ?? hi; far = null; }
+    if (near !== 0) row.segs.push({ from: at, to: at + near, style: "solid" });
+    if (far === null) row.segs.push({ from: at + near, open: true, style: "open" });
+    else if (far !== near) row.segs.push({ from: at + near, to: at + far, style: "range" });
+    at += near;
+    return row;
+  });
+  const lo = num(total.low), hi = num(total.high);
+  const t = { label: total.label, kind: "total", amount: amount(total.low, total.high), segs: [], total: true };
+  if (lo === null && hi === null) t.unknownAt = 0;
+  else if (lo === null) t.segs.push({ from: 0, to: hi, style: "range" });
+  else {
+    t.segs.push({ from: 0, to: lo, style: "solid" });
+    if (hi === null) t.segs.push({ from: lo, open: true, style: "open" });
+    else if (hi !== lo) t.segs.push({ from: lo, to: hi, style: "range" });
+  }
+  rows.push(t);
+  return rows;
+}
+
+function waterfall(r) {
+  const groups = [
+    { title: "Buying in the US", rows: chartGroup(r.us_lines, { label: "US total", low: r.us_total_usd, high: r.us_total_usd }) },
+    { title: `Buying in ${escapeHtml(r.country_name)}`, rows: chartGroup(r.dest_lines, { label: `${r.country_name}, after refund and customs`, low: r.dest_net_low_usd, high: r.dest_net_high_usd }), us: true },
+  ];
+  const ends = groups.flatMap(g => g.rows.flatMap(row => row.segs.flatMap(s => [s.from, s.to ?? s.from])));
+  const usTotal = Number(r.us_total_usd);
+  const max = Math.max(usTotal, ...ends) * 1.12 || 1;
+  const pc = (v) => `${(100 * Math.max(0, v) / max).toFixed(2)}%`;
+  const used = new Set(), styles = new Set();
+  const rowHtml = (row, showUs) => {
+    used.add(row.kind);
+    const color = KIND_COLOR[row.kind] || "var(--muted)";
+    const segs = row.segs.map(s => {
+      styles.add(s.style);
+      const left = s.open ? s.from : Math.min(s.from, s.to), width = s.open ? max * 0.08 : Math.abs(s.to - s.from);
+      return `<span class="seg ${s.style}" style="left:${pc(left)};width:${pc(width)};--c:${color}"></span>`;
+    }).join("")
+      + (row.unknownAt !== undefined ? `<span class="seg unknown" style="left:${pc(row.unknownAt)}" title="not calculated">?</span>` : "")
+      + (row.tickAt !== undefined ? `<span class="seg tick" style="left:${pc(row.tickAt)}"></span>` : "")
+      + (showUs ? `<span class="us-line" style="left:${pc(usTotal)}"></span>` : "");
+    const badge = row.total ? "" : `<span class="badge ${row.kind}">${KIND[row.kind]}</span>`;
+    return `<div class="wf-row ${row.total ? "total" : ""}" ${row.note ? `title="${escapeAttr(row.note)}"` : ""}>
+      <div class="wf-label">${escapeHtml(row.label)}${badge}</div><div class="wf-track">${segs}</div><div class="wf-amt">${escapeHtml(row.amount)}</div></div>`;
+  };
+  const body = groups.map(g => `<div class="wf-group"><span>${g.title}</span>${g.us ? `<small>dashed line = US total, ${fmt(usTotal)}</small>` : ""}</div>`
+    + g.rows.map(row => rowHtml(row, g.us)).join("")).join("");
+  const legend = [...used].filter(k => KIND_LEGEND[k]).map(k => `<span><i style="--c:${KIND_COLOR[k]}"></i>${KIND_LEGEND[k]}</span>`).join("")
+    + (styles.has("range") ? `<span><i class="range"></i>Range (depends on refund fees or your answers)</span>` : "")
+    + (styles.has("open") ? `<span><i class="open"></i>Open-ended (part not estimated)</span>` : "")
+    + `<span><i class="us"></i>US total</span>`;
+  return body + `<div class="legend">${legend}</div>`;
+}
+
+// ---------- result: refund conditions, trip timeline ----------
+const MARK = { pass: "✓", fail: "✕", unknown: "?" };
+function eligibility(r) {
+  const fails = r.eligibility.filter(c => c.status === "fail").length, unknown = r.eligibility.filter(c => c.status === "unknown").length;
+  const refund = r.country === "jp" ? "tax refund" : "VAT refund";
+  const title = fails ? `You don't qualify for the ${refund}` : unknown ? `${refund[0].toUpperCase() + refund.slice(1)}: some conditions are unconfirmed` : `You qualify for the ${refund}`;
+  return `<h3><svg class="ic"><use href="#i-receipt"/></svg>${title}</h3><ul class="elig">` + r.eligibility.map(c =>
+    `<li class="${c.status}"><span class="mark" aria-label="${c.status}">${MARK[c.status]}</span><span>${escapeHtml(c.label)}${c.note ? `<small>${escapeHtml(c.note)}</small>` : ""}</span></li>`).join("") + "</ul>";
+}
+
+const STAGE_ICON = { shop: "i-bag", leaving: "i-stamp", arriving_us: "i-passport" };
+function timeline(r) {
+  return `<h3><svg class="ic"><use href="#i-suitcase"/></svg>Your trip checklist</h3><ol class="timeline">` + r.timeline.map(s =>
+    `<li><div class="t-head"><svg class="ic"><use href="#${STAGE_ICON[s.stage]}"/></svg>${escapeHtml(s.title)}</div>
+     <ul>${s.items.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></li>`).join("") + "</ol>";
+}
+
+const VERDICT_ICON = { save: "↓", more: "↑", even: "≈", unknown: "?" };
+function verdictHtml(r) {
+  return `<div class="verdict ${r.verdict.tone}"><span class="v-icon" aria-hidden="true">${VERDICT_ICON[r.verdict.tone]}</span>
+      <div><div class="v-text">${escapeHtml(r.verdict.text)}</div><div class="v-detail">${escapeHtml(r.headline)}</div></div></div>`;
+}
+
+// One item in one country: verdict, waterfall, refund conditions, checklist; the tables folded away.
+function comparisonBody(r) {
+  return `${r.not_included.length ? `<div class="not-included"><strong>Not included:</strong> ${r.not_included.map(escapeHtml).join("; ")}</div>` : ""}
+    <h3><svg class="ic"><use href="#i-ticket"/></svg>Where the money goes</h3>
+    ${waterfall(r)}
+    ${eligibility(r)}
+    ${timeline(r)}
+    ${r.country === "fr" ? addToCartForm() : ""}
+    <details class="fold"><summary>Show the math</summary><div class="fold-body">
+      <div class="grid">
+        <div><h3><svg class="ic"><use href="#i-suitcase"/></svg>Buying in the US</h3><table>${lineRows(r.us_lines)}
+          <tr class="total"><td>Total</td><td class="amt">${fmt(r.us_total_usd)}</td></tr></table></div>
+        <div><h3><svg class="ic"><use href="#i-globe"/></svg>Buying in ${escapeHtml(r.country_name)}</h3><table>${lineRows(r.dest_lines)}
+          <tr class="total"><td>Estimated net cost</td><td class="amt">${amount(r.dest_net_low_usd, r.dest_net_high_usd)}</td></tr></table></div>
+      </div>
+      <h3>Assumptions</h3><ul class="compact">${r.assumptions.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+    </div></details>
+    <details class="fold"><summary>Sources (${r.citations.length})</summary><div class="fold-body">
+      <ul class="compact">${r.citations.map(c => `<li><a href="${escapeAttr(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a> (checked ${escapeHtml(c.checked)})</li>`).join("")}</ul>
+    </div></details>`;
+}
 function showResult(kind, r) {
   const el = $("result");
   const today = new Date().toISOString().slice(0, 10);
@@ -1011,7 +1351,7 @@ function showResult(kind, r) {
   } else {
     title = escapeHtml(r.product_name);
     code = passCode(r.product_name, iso3(r.country));
-    body = breakdown(r);
+    body = comparisonBody(r);
   }
   const route = kind === "comparison" ? `USA ✈ ${escapeHtml(iso3(r.country))}` : "USA ✈ WORLD";
   el.innerHTML = `
@@ -1019,15 +1359,199 @@ function showResult(kind, r) {
     <div class="body">
     <span class="stamp big">Planning estimate</span>
     <h2>${title}</h2>
-    <p class="headline"><svg class="ic"><use href="#i-bag"/></svg><span>${escapeHtml(r.headline)}</span></p>
+    ${kind === "comparison" ? verdictHtml(r) : `<p class="headline"><svg class="ic"><use href="#i-bag"/></svg><span>${escapeHtml(r.headline)}</span></p>`}
     ${body}
     <p class="disclaimer">An estimate for planning, not tax, customs, or legal advice. Rules and prices change: check the sources before you buy or travel.</p>
     </div>
     <div class="tear" aria-hidden="true"><div class="barcode"></div><span class="code">${code}</span></div>`;
   el.classList.remove("hidden");
   $("review").classList.add("hidden");
+  $("add-to-cart")?.addEventListener("click", addToCart);
   el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+// ---------- trip cart ----------
+// The cart lives only in this browser tab (sessionStorage: gone when the tab closes; nothing is
+// stored on the server, CLAUDE.md rule 3). Each change is sent to /api/cart, which re-validates
+// the items and does all the math.
+let lastApproved = null;
+let pendingShop = null;  // set by "Another item from <shop>": the next item defaults to that shop
+let cart = JSON.parse(sessionStorage.getItem("rr-cart") || "[]");
+let tripOther = sessionStorage.getItem("rr-cart-other") || "0";
+
+const frAge = () => config.countries?.fr?.min_age;
+
+function addToCartForm() {
+  if (!lastApproved) return "";
+  // Defaults: the item's brand, bought at that brand's own shop, unless the user is shopping
+  // a particular shop ("Another item from <shop>"). Both stay editable.
+  const brand = lastApproved.brand || pendingShop?.brand || "";
+  const store = pendingShop?.store || brand;
+  const shops = [...new Set(cart.map(it => it.store))];
+  return `<div class="add-cart">
+    <h3><svg class="ic"><use href="#i-bag"/></svg>Plan more than one purchase?</h3>
+    <p class="note">Add this to your trip cart. Items from the <b>same shop</b> count together toward the €100 refund minimum (as long as you buy them in one visit), and the $800 duty-free allowance is shared across the whole trip.</p>
+    <div class="grid3">
+      <label class="field">Brand<input id="cart-brand" value="${escapeAttr(brand)}" placeholder="e.g. Zara"></label>
+      <label class="field">Shop in France
+        <input id="cart-store" list="cart-shops" value="${escapeAttr(store)}" placeholder="e.g. Galeries Lafayette">
+        <datalist id="cart-shops">${shops.map(x => `<option value="${escapeAttr(x)}">`).join("")}</datalist></label>
+    </div>
+    <p class="note" style="margin:6px 0 0">Defaults to the brand's own shop. Change it if you'll buy it somewhere else, such as a department store.</p>
+    <div class="row-actions" id="add-cart-actions"><button id="add-to-cart" type="button">Add to trip cart</button><span class="note" id="add-cart-msg"></span></div>
+  </div>`;
+}
+
+function addToCart() {
+  const brand = $("cart-brand").value.trim(), store = $("cart-store").value.trim() || brand;
+  if (!brand || !store) { $("add-cart-msg").textContent = "Enter the brand and the shop first."; return; }
+  cart.push({ proposal: lastApproved.proposal, brand, store });
+  saveCart();
+  $("cart-brand").disabled = $("cart-store").disabled = true;
+  $("add-cart-actions").innerHTML = `<span class="note" style="flex-basis:100%;color:var(--save);font-weight:600">✓ Added to your trip cart (${cart.length} item${cart.length === 1 ? "" : "s"}).</span>
+    <button type="button" id="shop-same">Another item from ${escapeHtml(store)}</button>
+    <button type="button" class="secondary" id="shop-else">Shop for something else</button>
+    <button type="button" class="secondary" id="see-cart">See trip cart</button>`;
+  $("shop-same").addEventListener("click", () => startShopping({ brand, store }));
+  $("shop-else").addEventListener("click", () => startShopping(null));
+  $("see-cart").addEventListener("click", () => $("cart").scrollIntoView({ behavior: "smooth", block: "start" }));
+}
+
+// Start the next item: a fresh conversation (the cart stays), with the box ready to type in.
+async function startShopping(shop) {
+  pendingShop = shop;
+  await resetConversation();
+  // Carry over where the user lives (from the last review card) so they don't have to repeat it.
+  const last = lastApproved?.proposal || {};
+  const home = last.us_tax_mode === "location" && last.us_tax_location ? ` I live in ${last.us_tax_location}.` : "";
+  $("input").value = (shop ? `I'm shopping at ${shop.store} in Paris.` : `I'm going to Paris.`) + home + " ";
+  window.scrollTo({ top: $("ask").getBoundingClientRect().top + window.scrollY - 160, behavior: "smooth" });
+  $("input").focus({ preventScroll: true });
+  const end = $("input").value.length;
+  $("input").setSelectionRange(end, end);
+}
+
+function saveCart() {
+  sessionStorage.setItem("rr-cart", JSON.stringify(cart));
+  sessionStorage.setItem("rr-cart-other", tripOther);
+  $("cart-open").textContent = `Trip cart (${cart.length})`;
+  $("cart-open").classList.toggle("hidden", cart.length === 0);
+  renderCart();
+}
+
+async function renderCart() {
+  const el = $("cart");
+  if (!cart.length) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+  el.classList.remove("hidden");
+  // Trip answers come from the most recent review card (the server requires them).
+  const last = cart[cart.length - 1].proposal;
+  const body = { items: cart, age_at_least: last.age_at_least || {}, stay_days: last.stay_days ?? null, other_purchases_usd: tripOther || "0" };
+  let data;
+  try {
+    const r = await fetch("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    data = await r.json();
+  } catch (e) {
+    data = { status: "invalid", errors: ["Could not reach the server: " + e.message] };
+  }
+  if (data.status !== "ok") {
+    const errs = data.errors || (data.detail ? data.detail.map(d => d.msg) : ["Something went wrong."]);
+    el.innerHTML = `<div class="pass-band"><span>4 · Trip cart</span><span>${cart.length} item(s)</span></div><div class="body">
+      <div class="errors"><p><strong>The cart can't be calculated:</strong></p><ul class="compact">${errs.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul></div>
+      ${cartList(null)}<div class="row-actions"><button class="secondary" type="button" data-clear>Empty the cart</button></div></div>`;
+  } else {
+    el.innerHTML = cartView(data.cart, last);
+  }
+  el.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => { cart.splice(Number(b.dataset.remove), 1); saveCart(); }));
+  el.querySelector("[data-clear]")?.addEventListener("click", () => { if (confirm("Remove every item from the trip cart?")) { cart = []; saveCart(); } });
+  el.querySelector("#trip-other")?.addEventListener("change", (e) => { tripOther = e.target.value || "0"; saveCart(); });
+}
+
+const euro = (x) => "€" + Number(x).toLocaleString("en-US", { minimumFractionDigits: Number(x) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const money0 = (x) => x === null || x === undefined ? "?" : Number(x).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const savingText = (lo, hi) => lo === null && hi === null ? "not calculated" : lo === null ? `up to ${money0(hi)}` : hi === null ? `${money0(lo)}+` : money0(lo) === money0(hi) ? money0(lo) : `${money0(lo)}–${money0(hi)}`;
+
+function cartList(c) {
+  // Fallback list (when the cart can't be calculated): names with remove buttons.
+  return `<div>${cart.map((it, i) => `<div class="cart-item"><b>${escapeHtml(it.proposal.product_name)}</b>
+    <div class="meta">${escapeHtml(it.brand)} · ${escapeHtml(it.store)}</div>
+    <button class="remove" type="button" data-remove="${i}" title="Remove">✕</button></div>`).join("")}</div>`;
+}
+
+function savingBar(lo, hi, max) {
+  const pc = (v) => `${(100 * Math.max(0, Number(v)) / max).toFixed(2)}%`;
+  if (hi === null && lo === null) return "";
+  const l = lo === null ? 0 : Math.max(0, Number(lo)), h = hi === null ? l : Number(hi);
+  return `<div class="sbar">${l > 0 ? `<span class="seg" style="left:0;width:${pc(l)};--c:var(--save)"></span>` : ""}
+    ${h > l ? `<span class="seg range" style="left:${pc(l)};width:${pc(h - l)};--c:var(--save)"></span>` : ""}
+    ${hi === null ? `<span class="seg open" style="left:${pc(l)};width:8%;--c:var(--save)"></span>` : ""}</div>`;
+}
+
+function cartView(c, last) {
+  const rank = (r) => r.savings_low_usd === null ? -1e9 : Number(r.savings_low_usd);
+  const paris = c.items.filter(r => r.buy_in_france).sort((a, b) => rank(b) - rank(a));
+  const home = c.items.filter(r => !r.buy_in_france);
+  const max = Math.max(1, ...paris.flatMap(r => [r.savings_low_usd, r.savings_high_usd].filter(v => v !== null).map(Number)),
+                       ...c.brands.flatMap(b => [b.savings_low_usd, b.savings_high_usd].filter(v => v !== null).map(Number))) * 1.1;
+  const row = (r, n) => `<div class="cart-item ${r.buy_in_france ? "" : "home"}">
+      <span class="amt">${r.buy_in_france ? "save " + savingText(r.savings_low_usd, r.savings_high_usd) : "buy at home"}</span>
+      ${n ? `<span class="rank">${n}</span>` : ""}<b>${escapeHtml(r.product_name)}</b>
+      <div class="meta">${escapeHtml(r.brand)} · ${escapeHtml(r.store)} · ${euro(r.fr_price_eur)} in Paris vs ${fmt(r.us_total_usd)} at home</div>
+      ${r.buy_in_france ? savingBar(r.savings_low_usd, r.savings_high_usd, max) : ""}
+      <div class="why">${escapeHtml(r.reason)}</div>
+      <button class="remove" type="button" data-remove="${r.index}" title="Remove from cart" aria-label="Remove ${escapeAttr(r.product_name)}">✕</button></div>`;
+
+  const shops = c.stores.map(s => {
+    const min = s.minimum_eur === null ? null : Number(s.minimum_eur), total = Number(s.planned_total_eur);
+    const scale = Math.max(min || 0, total) * 1.15 || 1;
+    const meter = min === null ? "" : `<div class="meter"><span class="fill ${s.meets_minimum ? "ok" : ""}" style="width:${(100 * total / scale).toFixed(1)}%"></span>
+      <span class="mark" style="left:${(100 * min / scale).toFixed(1)}%"><span>${euro(min)}</span></span></div>`;
+    const status = s.meets_minimum ? `<div class="status ok">✓ Qualifies: about ${escapeHtml(savingText(s.refund_low_usd, s.refund_high_usd))} back</div>`
+      : s.meets_minimum === false ? `<div class="status short">${escapeHtml(s.note)}</div>` : `<div class="status">${escapeHtml(s.note || "")}</div>`;
+    return `<div class="shop"><div class="name">${escapeHtml(s.store)}</div><div class="day">${euro(total)} planned</div>${meter}${status}</div>`;
+  }).join("");
+
+  const brands = c.brands.map(b => `<div class="brand-row"><div>${escapeHtml(b.brand)} <span class="note">(${b.items})</span></div>
+    <div class="wf-track">${savingBar(b.savings_low_usd, b.savings_high_usd, max)}</div><div class="wf-amt">save ${escapeHtml(savingText(b.savings_low_usd, b.savings_high_usd))}</div></div>`).join("");
+
+  const k = c.customs, value = Number(k.value_usd);
+  let customs = `<p class="note">Duty-free allowance and duty are not verified yet, so customs is not calculated.</p>`;
+  if (k.exemption_usd !== null) {
+    const ex = Number(k.exemption_usd), ceil = Number(k.band_ceiling_usd), scale = Math.max(ceil, value) * 1.1;
+    const duty = k.status === "none_due" ? "no duty" : k.duty_high_usd === null ? `at least ${fmt(k.duty_low_usd)} of duty (part is above the flat-rate band)` : `about ${fmt(k.duty_low_usd)} of duty`;
+    customs = `<div class="meter wide"><span class="fill ${value <= ex ? "ok" : ""}" style="width:${(100 * value / scale).toFixed(1)}%"></span>
+      <span class="mark" style="left:${(100 * ex / scale).toFixed(1)}%"><span>${money0(ex)} duty-free</span></span>
+      <span class="mark" style="left:${(100 * ceil / scale).toFixed(1)}%"><span>${money0(ceil)}</span></span></div>
+      <p class="note">You'd bring home ${fmt(value)} of goods (Paris purchases in the plan${Number(k.other_purchases_usd) ? ` + ${fmt(k.other_purchases_usd)} of other purchases` : ""}): ${duty}.</p>`;
+  }
+
+  const yn = (v) => v ? "yes" : "no";
+  return `<div class="pass-band"><span>4 · Trip cart · USA ✈ FRA</span><span>${c.items.length} item(s)</span></div>
+    <div class="body">
+    <div class="verdict ${c.verdict.tone}"><span class="v-icon" aria-hidden="true">${VERDICT_ICON[c.verdict.tone]}</span>
+      <div><div class="v-text">${escapeHtml(c.verdict.text)}</div><div class="v-detail">${escapeHtml(c.headline)}</div></div></div>
+    ${c.not_included.length ? `<div class="not-included"><strong>Not included:</strong> ${c.not_included.map(escapeHtml).join("; ")}</div>` : ""}
+    <h3><svg class="ic"><use href="#i-ticket"/></svg>Your plan</h3>
+    <div class="plan">
+      <div><h4 class="paris">Buy in Paris · biggest saving first</h4>${paris.map((r, i) => row(r, i + 1)).join("") || `<p class="note">Nothing: every item is better bought at home.</p>`}</div>
+      <div><h4>Buy at home</h4>${home.map(r => row(r, 0)).join("") || `<p class="note">Nothing: every item is worth buying in Paris.</p>`}</div>
+    </div>
+    <h3><svg class="ic"><use href="#i-receipt"/></svg>Shops: the €100 minimum per shop</h3>
+    <div class="shops">${shops}</div>
+    ${c.brands.length ? `<h3><svg class="ic"><use href="#i-bag"/></svg>Savings by brand</h3>${brands}` : ""}
+    <h3><svg class="ic"><use href="#i-passport"/></svg>US customs for the whole trip</h3>
+    ${customs}
+    <label class="field" style="max-width:260px">Other goods you'll bring home (USD)<input id="trip-other" type="number" min="0" step="any" value="${escapeAttr(tripOther)}"></label>
+    <p class="note">Using your answers from the last review card: ${frAge() ? `${frAge()} or older: ${yn(last.age_at_least?.[frAge()])}; ` : ""}stay: ${last.stay_days ?? "not answered"} days. The cart is kept only in this browser tab.</p>
+    <details class="fold"><summary>Assumptions</summary><div class="fold-body"><ul class="compact">${c.assumptions.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div></details>
+    <details class="fold"><summary>Sources (${c.citations.length})</summary><div class="fold-body">
+      <ul class="compact">${c.citations.map(s => `<li><a href="${escapeAttr(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a> (checked ${escapeHtml(s.checked)})</li>`).join("")}</ul></div></details>
+    <div class="row-actions"><button class="secondary" type="button" data-clear>Empty the cart</button></div>
+    <p class="disclaimer">An estimate for planning, not tax, customs, or legal advice.</p>
+    </div>`;
+}
+
+$("cart-open").addEventListener("click", () => $("cart").scrollIntoView({ behavior: "smooth", block: "start" }));
+saveCart();
 
 // Decorative booking-reference code for the boarding-pass stub.
 function passCode(name, to = "ANY") {

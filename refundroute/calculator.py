@@ -11,7 +11,16 @@ from decimal import ROUND_HALF_UP, Decimal
 from refundroute.fx import FxQuote
 from refundroute.fx import fallback as fx_fallback
 from refundroute.policy import CountryPolicy, Policy, Sourced
-from refundroute.schemas import Citation, ComparisonProposal, ComparisonResult, DestinationQuote, LineItem
+from refundroute.schemas import (
+    ChecklistStage,
+    Citation,
+    ComparisonProposal,
+    ComparisonResult,
+    DestinationQuote,
+    EligibilityCheck,
+    LineItem,
+    Verdict,
+)
 
 CENT = Decimal("0.01")
 ZERO = Decimal("0")
@@ -182,12 +191,16 @@ def calculate(p: ComparisonProposal, policy: Policy, fx_quote: FxQuote | None = 
     else:
         headline = _headline(cp.name, tax_word, us_total, net_low, net_high, dest_price_usd + customs_low)
 
+    timeline = _timeline(refund_status, cp, policy)
     return ComparisonResult(
         product_name=p.product_name,
         country=d.country,
         country_name=cp.name,
         currency=cur,
         headline=headline,
+        verdict=_verdict(savings_low, savings_high, where=f"in {cp.name}"),
+        eligibility=_eligibility(p, d, cp, tax_word),
+        timeline=timeline,
         us_total_usd=us_total,
         dest_net_low_usd=net_low,
         dest_net_high_usd=net_high,
@@ -202,7 +215,7 @@ def calculate(p: ComparisonProposal, policy: Policy, fx_quote: FxQuote | None = 
         dest_lines=dest_lines,
         not_included=not_included,
         assumptions=assumptions,
-        checklist=_checklist(refund_status, cp, policy),
+        checklist=[f"{stage.title}: {item}" for stage in timeline for item in stage.items],
         citations=list(citations.values()),
     )
 
@@ -441,27 +454,114 @@ def _headline(name: str, tax_word: str, us_total: Decimal, low: Decimal | None, 
     return f"It could go either way. {name} costs up to {usd(high)} before any {tax_word} refund, vs {us}."
 
 
-def _checklist(refund_status: str, cp: CountryPolicy, policy: Policy) -> list[str]:
+def round_down_nice(amount: Decimal) -> Decimal:
+    """Round down to two significant figures, for a headline people can take in at a glance:
+    906.40 -> 900, 948 -> 940, 1234 -> 1200, 57 -> 57. Never rounds up, so "over $X" stays true."""
+    whole = int(amount)
+    if whole < 100:
+        return Decimal(whole)
+    step = 10 ** (len(str(whole)) - 2)
+    return Decimal(whole // step * step)
+
+
+# Below this, a difference isn't worth a trip's worth of paperwork; the verdict calls it even.
+EVEN_USD = Decimal("10")
+
+
+def _verdict(savings_low: Decimal | None, savings_high: Decimal | None, where: str) -> Verdict:
+    """The guaranteed part of the saving (or extra cost), rounded down. The exact range stays in the headline."""
+
+    def over(amount: Decimal) -> str:
+        nice = round_down_nice(amount)
+        return f"over ${nice:,.0f}" if nice < money(amount) else f"${nice:,.0f}"
+
+    if savings_low is not None and savings_low >= EVEN_USD:
+        return Verdict(tone="save", text=f"Save {over(savings_low)} {where}")
+    if savings_high is not None and savings_high <= -EVEN_USD:
+        return Verdict(tone="more", text=f"Costs {over(-savings_high)} more {where}")
+    if savings_low is not None and savings_high is not None:
+        if savings_low > -EVEN_USD and savings_high < EVEN_USD:
+            return Verdict(tone="even", text=f"About the same price {where}")
+        return Verdict(tone="even", text=f"Could go either way {where}")
+    if savings_high is not None and savings_high >= EVEN_USD:
+        return Verdict(tone="unknown", text=f"Could save up to ${round_down_nice(savings_high):,.0f} {where}")
+    return Verdict(tone="unknown", text="Not enough information to compare yet")
+
+
+def _eligibility(p: ComparisonProposal, d: DestinationQuote, cp: CountryPolicy, tax_word: str) -> list[EligibilityCheck]:
+    """The destination's refund conditions, one per row. Mirrors the checks in _refund (tested to agree)."""
+    available = cp.flag("refund_available")
+    if available is not None and available[0] is False:
+        return [EligibilityCheck(label=f"{cp.name} has a tourist {tax_word} refund", status="fail",
+                                 note=f"{cp.name} has no tourist {tax_word} refund for goods bought in shops.")]
+
+    def yes_no(answer: bool | None) -> str:
+        return "unknown" if answer is None else ("pass" if answer else "fail")
+
+    checks = [EligibilityCheck(label="You live outside the destination (US resident)", status="pass", note="RefundRoute covers US residents only.")]
+    if available is None:
+        checks.append(EligibilityCheck(label=f"{cp.name} has a tourist {tax_word} refund", status="unknown", note="Its refund rules are not verified yet."))
+    min_age = cp.get("min_age")
+    if min_age:
+        checks.append(EligibilityCheck(label=f"You're {min_age.value} or older", status=yes_no(p.age_at_least.get(int(min_age.value)))))
+    else:
+        checks.append(EligibilityCheck(label="You meet the minimum age", status="unknown", note="The minimum age is not verified yet."))
+    max_stay = cp.get("max_stay_months")
+    if max_stay:
+        label = f"Your stay in {cp.name} is under {max_stay.value} months"
+        if p.stay_days is None:
+            checks.append(EligibilityCheck(label=label, status="unknown"))
+        elif p.stay_days > max_stay.value * DAYS_PER_MONTH_MAX:
+            checks.append(EligibilityCheck(label=label, status="fail", note=f"{p.stay_days} days."))
+        elif p.stay_days >= max_stay.value * DAYS_PER_MONTH_MIN:
+            checks.append(EligibilityCheck(label=label, status="unknown", note=f"{p.stay_days} days is close to the limit."))
+        else:
+            checks.append(EligibilityCheck(label=label, status="pass", note=f"{p.stay_days} days."))
+    else:
+        checks.append(EligibilityCheck(label="Your stay is short enough", status="unknown", note="The maximum stay is not verified yet."))
+    minimum = cp.min_purchase()
+    store_total = d.same_store_total_local or d.price_local
+    what = "your total in that shop" if d.same_store_total_local else "this item alone"
+    if minimum:
+        amount, comparison, scope = minimum
+        too_low = store_total <= amount.value if comparison == "over" else store_total < amount.value
+        need = "Over" if comparison == "over" else "At least"
+        checks.append(EligibilityCheck(label=f"{need} {local(amount.value, cp.currency)} spent ({scope})", status="fail" if too_low else "pass",
+                                       note=f"{local(store_total, cp.currency)}: {what}."))
+    else:
+        checks.append(EligibilityCheck(label="Minimum purchase in one shop", status="unknown", note="The minimum is not verified yet."))
+    checks.append(EligibilityCheck(
+        label=f"The shop offers tax-free sales",
+        status={"yes": "pass", "no": "fail"}.get(d.shop_offers_tax_free, "unknown"),
+        note="Assumed. Not every shop takes part, so ask before you buy." if d.shop_offers_tax_free != "no" else "",
+    ))
+    return checks
+
+
+def _timeline(refund_status: str, cp: CountryPolicy, policy: Policy) -> list[ChecklistStage]:
+    """The to-do list in travel order. The destination steps are dropped when the refund doesn't apply."""
     exemption = policy.get("us_returning_resident_exemption_usd")
-    items = []
+    stages = []
     if refund_status not in ("not_eligible", "no_scheme"):
         if cp.code == "fr":
             minimum = cp.min_purchase()
-            items += [
-                "In the shop: ask before buying whether it offers tax-free (détaxe) sales, show your passport, and get the tax-free sales slip (bordereau) with the PABLO barcode, signed by you and the seller.",
+            shop = [
+                "Ask the shop before buying whether it offers tax-free (détaxe) sales, show your passport, and get the tax-free sales slip (bordereau) with the PABLO barcode, signed by you and the seller.",
                 (f"The same-shop, same-day total must be over {eur(minimum[0].value)}. " if minimum else "There is a minimum same-shop, same-day total. ")
                 + "Purchases in different shops can't be combined.",
-                "Leaving France: before checking your bags, scan the slip at the PABLO kiosk near the customs desk, and keep the item with you in case customs asks to see it.",
+            ]
+            leaving = [
+                "Before checking your bags, scan the slip at the PABLO kiosk near the customs desk, and keep the item with you in case customs asks to see it.",
                 "Deadline: validate the slip before the end of the third month after the month you bought the item.",
             ]
         else:
-            items += [
-                f"In the shop: ask before buying whether it offers tax-free shopping for tourists and what you need to show (usually your passport) and keep.",
-                f"Leaving {cp.name}: follow the shop's instructions for validating the tax-free purchase before you check your bags, and keep the item with you in case customs asks to see it.",
-            ]
-    items += [
-        "Arriving in the US: declare everything you bought (Form 6059B or Mobile Passport Control) and keep receipts together in your carry-on.",
+            shop = ["Ask before buying whether the shop offers tax-free shopping for tourists and what you need to show (usually your passport) and keep."]
+            leaving = ["Follow the shop's instructions for validating the tax-free purchase before you check your bags, and keep the item with you in case customs asks to see it."]
+        stages += [ChecklistStage(stage="shop", title="In the shop", items=shop),
+                   ChecklistStage(stage="leaving", title=f"Leaving {cp.name}", items=leaving)]
+    stages.append(ChecklistStage(stage="arriving_us", title="Arriving in the US", items=[
+        "Declare everything you bought (Form 6059B or Mobile Passport Control) and keep receipts together in your carry-on.",
         (f"The {usd(exemption.value)} duty-free exemption" if exemption else "The duty-free exemption")
         + " requires at least 48 hours abroad, items that travel with you, and no exemption used in the past 30 days.",
-    ]
-    return items
+    ]))
+    return stages
