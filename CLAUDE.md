@@ -262,9 +262,9 @@ Pure functions, named intermediate values, reproducible in tests. Unknowns stay 
 
 New-mode cases replay recorded fixtures for all nine markets (`evals/fixtures/prices/<brand>-<market>.json`). Report: pass rate per behavior, overall, mean latency, mean tokens per case (for DESIGN.md Token cost/Metrics). Save to `evals/results/<timestamp>.json` (gitignored except one committed sample run).
 
-**Grader tasks (rehearse on the deployed site):**
-1. "I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?" → live search of the US and France → review card with "found online" listings to tick (or the agent asks for a price if no listing is clearly the same bag) → approve → a cited comparison. No expected figures since the catalog was removed (2026-12-09): prices are live. **Open:** pick a grader task 1 that reliably reaches a review card (§13).
-2. "How much is the [item with size variants] in Paris vs New York?" → agent asks which size; no review card until answered.
+**Grader tasks (rehearse on the deployed site; changed 2026-12-09, see §14):**
+1. "How much is the Louis Vuitton Neverfull in Paris vs New York City?" → agent asks the size (PM/MM/GM), no card → "The MM. It's $2,240 at the NYC store and €1,550 in Paris. I live in NYC." → review card (prices tagged "you", NYC 8.875%) → approve → "Save about $920 in France" ($2,438.80 in NYC vs about $1,502–$1,544 in Paris at 1 EUR = 1.088 USD, 2026-12-09). The prices are the official ones Christina checked on 12/6.
+2. "I live in NYC. Where is the Longchamp Le Pliage Original L handbag cheapest? I have seen it for $185 in New York, €135 in Paris, €130 in Madrid, €140 in Munich, ¥24,200 in Tokyo and ₩210,000 in Seoul." → review card with 5 rows → approve → ranking Spain (save about $75–$78), France, Germany, Japan, South Korea, then the US row ($201.42).
 3. "Can I get the VAT back if I buy two things in different shops in Paris for €60 each?" → cited answer that each shop's same-day total must exceed €100, so no.
 
 If the branch merges, the grader tasks are revisited to show the new modes (e.g. task 1 stays; task 2 becomes a cheapest-places ranking), and README is updated in the same change. Expected results are written only after the numbers they depend on are verified.
@@ -362,9 +362,36 @@ Build order; each step keeps tests green. Stop where time runs out and cut from 
 Carried over from `MANUAL_CHECKS.md` when it was retired (2026-12-09). Remove an item when a person has done it.
 
 - [x] Both authors' IDs in `submission.json` (ch3991, gc3203; 2026-12-09).
-- [ ] Rehearse the three grader tasks and the start-page examples on the deployed URL in a fresh browser; pick a grader task 1 that reliably reaches a review card (prices are live since the catalog was removed).
+- [ ] Rehearse the three grader tasks and the start-page examples on the deployed URL in a fresh browser (tasks changed 2026-12-09, §14).
 - [ ] Thailand: confirm the refund table, the ฿2,000 per-shop minimum and a source for the ฿5,000 per-claim minimum, then set `verified` in `policy.json` (until then Thailand shows "not calculated").
 - [ ] Italy: find an Italian source that states 22% VAT for goods (the Agenzia delle Entrate page cited covers telecom/electronic services).
 - [ ] Proofread the Claude-drafted rule files against their sources: `it-vat-refund-adm.md`, `es-vat-refund-aeat.md`, `nl-vat-export-decree.md`, `de-tax-free-zoll.md`, `jp-tax-free-jta.md`, `kr-tax-refund-visitkorea.md`, `th-vat-refund-rd.md`.
 - [ ] Check the per-destination checklist lines in `calculator.DESTINATION_STEPS` (written by Claude from the rule files).
 - [ ] Optional: confirm with CBP how tariffs in force after 2026-07-24 treat returning travelers' personal purchases; extend the resale seller list with Korean and Japanese resale marketplaces.
+
+---
+
+## 14. Demo prompts: what works (tested 2026-12-09, Christina + Claude)
+
+Every candidate was run against the real agent (Gemini, live PricesAPI search), and each review card was approved the way a user would, so the result checked is what a grader sees.
+
+| Prompt | Result | Reliable? |
+|---|---|---|
+| Rule question: "two things in different shops in Paris for €60 each" | "No", cites `fr-detaxe-pablo.md` | ✅ |
+| "How much is the LV Neverfull in Paris vs NYC?" → "The MM. $2,240 at the NYC store and €1,550 in Paris. I live in NYC." | asks PM/MM/GM, then card; "Save about $920 in France" | ✅ 3/3 identical |
+| Same item and prices in one message (start-page example) | card; "Save about $920 in France" | ✅ 3/3 |
+| Cheapest places with the prices given (Le Pliage, 5 countries) | card; Spain $75–78, France, Germany, Japan, Korea | ✅ 3/3 identical |
+| Japan trip with prices given (Le Pliage, $185 vs ¥24,200) | "Save about $61 in Japan" | ✅ |
+| iPhone in Tokyo | refuses (fashion only), no search | ✅ |
+| Zara blazer: €89.95 given in Paris, "look up the US price" | finds Zara USA official listing $99.90 → card | ⚠️ 2/3 (PricesAPI sometimes returns 0 offers for the same query) |
+| LV Neverfull MM M46975 in Paris, both prices searched (old grader task 1) | both proposals rejected (only the personalisable Mon Monogram / non-matching listings) → asks for the price | ❌ |
+| Hermès Oran in Milan, searched (old start-page example) | asks which leather; never searches | ❌ for a demo |
+| Le Pliage cheapest places, all 9 markets searched (old start-page example) | ~4 minutes (6 searches/min limit plus retries), then asks for every price | ❌ |
+
+**Why live search is the weak spot:** PricesAPI results vary from call to call, and for luxury items they are mostly retailers whose titles name a different version (Nike FR returns only EasyOn/FlyEase; LV returns the personalisable Neverfull; Longchamp FR returns "One" travel bags). The guards reject those as different models, which is correct but makes a poor live demo.
+
+**Decisions (2026-12-09):**
+- Grader tasks 1–2 and the start-page examples use prices the user types: deterministic, and the figures can be written in the README. Live search is still described in the README (Zara example) as a feature whose results vary.
+- Start-page examples: Neverfull trip check with prices; Le Pliage cheapest places with prices; the €60 rule question; the iPhone (out of scope).
+- Suggested presentation order: (1) Neverfull size question → prices → card → result (clarification, human approval, structured output, chart); (2) Le Pliage ranking (cheapest places); (3) rule question (filesystem RAG + citation); (4) iPhone (scope guard); optional (5) Zara live search, run once shortly before presenting so the server's 24 h search cache answers instantly.
+- Guard fixes from this testing (commit `2d192cf`): a listing title that only omits a model word is accepted with a ⚠ warning on the card; letter sizes (S/M/L/XL) are compared when the item names a size; guard errors list the usable offer ids; Germany removed from the unsupported list.
