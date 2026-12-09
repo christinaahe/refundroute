@@ -205,6 +205,18 @@ class Toolbox:
         }
         if unknown:
             out["ignored_markets"] = unknown
+        empty = sorted(m for m, r in results.items() if not r.get("offers"))
+        if empty and self.price_searches < self.MAX_PRICE_SEARCHES_PER_TURN:
+            # A query with words the user didn't use (e.g. 'shoulder bag' for a handbag) can find only resale listings,
+            # which are hidden; one retry in the user's own words often finds the new item. (Dropping the kind of item
+            # altogether is worse: 'Le Pliage Original L black' finds the Le Pliage travel bag.)
+            out["no_offers_in"] = empty
+            out["retry"] = (
+                "These markets returned no usable offers. Search them once more (only those markets) with the user's own words "
+                "for the item (brand, model, size, colour and the kind of item they named, e.g. 'handbag'), translated for "
+                "the market, with no words or product codes they didn't give. If that also finds nothing, tell the user "
+                "which markets had no listing and ask for those prices."
+            )
         return _json(out)
 
     def _tool_list_rules(self) -> str:
@@ -243,20 +255,62 @@ class Toolbox:
         blocked = self._blocked()
         if blocked:
             return blocked
-        id_errors = self._apply_offer_ids(fields)
+        # Cheapest places: a country with no usable price is left out (and named), rather than sinking the whole
+        # comparison. The US price and the shared fields must still pass every check.
+        prune = bool(CHEAPEST_INTENT.search(self.user_text)) and len(fields.get("destinations") or []) > 1
+        left_out: list[tuple[str, str]] = []
+        if prune:
+            kept = []
+            for dest in fields.get("destinations") or []:
+                if isinstance(dest, dict) and dest.get("price_local") in (None, "") and not dest.get("offer_id"):
+                    left_out.append((str(dest.get("country")), "no price found"))
+                else:
+                    kept.append(dest)
+            fields["destinations"] = kept
+        id_errors = self._apply_offer_ids(fields, drop_bad_destinations=prune, left_out=left_out)
         if id_errors:
             return self._reject(id_errors)
         try:
             proposal = ComparisonProposal.model_validate(fields)
         except ValidationError as e:
-            return self._reject([f"{'.'.join(str(x) for x in err['loc']) or 'proposal'}: {err['msg']}" for err in e.errors()])
+            return self._reject([f"{'.'.join(str(x) for x in err['loc']) or 'proposal'}: {err['msg']}" for err in e.errors()]
+                                + [f"Left out (no usable price): {c}, {why}" for c, why in left_out])
+        if prune:
+            kept = []
+            for d in proposal.destinations:
+                errs = self._destination_errors(proposal, d)
+                if errs:
+                    left_out.append((d.country, "its listing looks like a different model" if "different model" in errs[0] else errs[0]))
+                else:
+                    kept.append(d)
+            if not kept:
+                return self._reject([f"{c}: {why}" for c, why in left_out]
+                                    + ["No destination has a usable price. Show the user the candidates and ask, or ask for prices."])
+            proposal.destinations = kept
 
         errors = (self._scope_errors(proposal) + self._tax_errors(proposal)
                   + self._price_search_errors(proposal) + self._user_price_errors(proposal))
         if errors:
             return self._reject(errors)
         self.proposal, self.proposal_kind = proposal, "comparison"
-        return _json({"status": "pending_user_approval", "note": "The user now sees a review card. Tell them briefly to check it and approve; do not compute anything."})
+        note = "The user now sees a review card. Tell them briefly to check it and approve; do not compute anything."
+        if left_out:
+            names = "; ".join(f"{self.policy.country(c).name if c in self.policy.countries else c} ({why})" for c, why in left_out)
+            note += f" Left out: {names}. Tell the user in one sentence which countries were left out and why."
+        return _json({"status": "pending_user_approval", "note": note, "left_out": [c for c, _ in left_out]})
+
+    def _destination_errors(self, p: ComparisonProposal, d) -> list[str]:
+        """The checks that concern one destination's price only (used to leave out a bad row in cheapest places)."""
+        if d.price_basis == "price_search":
+            errs, listing = self._check_listing(d.country, d.price_url, d.price_local, p.product_name, d.country)
+            if not errs:
+                d.price_listing = listing
+            return errs
+        if d.price_provenance == "price_search":
+            return [f"{d.country}: price_provenance is 'price_search' but price_basis is not 'price_search'."]
+        if d.price_local not in numbers_in(self.user_text):
+            return [f"{d.country}: price_local {d.price_local} is not a price the user gave."]
+        return []
 
     def _scope_errors(self, p) -> list[str]:
         """Refuse unsupported destinations; in a trip check, compare only the destination the user named."""
@@ -278,9 +332,11 @@ class Toolbox:
                 return [f"The user asked about {names} only; remove {extra} from destinations, or ask whether they want to compare more countries."]
         return []
 
-    def _apply_offer_ids(self, fields: dict) -> list[str]:
-        """Replace offer ids with the listing's own price, link and labels (so nothing is retyped)."""
+    def _apply_offer_ids(self, fields: dict, drop_bad_destinations: bool = False, left_out: list | None = None) -> list[str]:
+        """Replace offer ids with the listing's own price, link and labels (so nothing is retyped).
+        With drop_bad_destinations, a destination whose offer id isn't real is removed (and noted in left_out)."""
         errors = []
+        bad: list[dict] = []
         offer_id = fields.pop("us_offer_id", None)
         if offer_id:
             offer = self._offer(offer_id, "us")
@@ -301,12 +357,19 @@ class Toolbox:
             country = dest.get("country")
             offer = self._offer(offer_id, country)
             if offer is None:
-                errors.append(f"offer_id '{offer_id}' is not a {country} offer from search_prices.")
+                if drop_bad_destinations:
+                    bad.append(dest)
+                    if left_out is not None:
+                        left_out.append((str(country), f"offer_id '{offer_id}' is not a {country} offer from search_prices"))
+                else:
+                    errors.append(f"offer_id '{offer_id}' is not a {country} offer from search_prices.")
                 continue
             dest["price_local"] = offer["price"]
             dest["price_basis"] = "price_search"
             dest["price_url"] = offer["url"]
             dest["price_provenance"] = "price_search"
+        if bad:
+            fields["destinations"] = [d for d in fields["destinations"] if not any(d is b for b in bad)]
         return errors
 
     def _offer(self, offer_id: str, market: str | None) -> dict | None:

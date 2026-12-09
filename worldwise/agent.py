@@ -65,13 +65,16 @@ specific item and ask which item they have in mind.
    a. A price the user gives (including a sales associate's quote).
    b. Otherwise call search_prices once with the brand and a query per market you need: trip check = 'us' plus
       that destination; cheapest places = all nine markets: us, fr, it, es, nl, de, jp, kr, th. Write each query in that market's language and
-      include model, colour and size words that identify the exact item. It is slow (about a minute for many
+      include model, colour and size words that identify the exact item (use the user's words for the kind of item, e.g.
+      'handbag', not 'shoulder bag' or 'tote'; only product codes the user gave). It is slow (about a minute for many
       markets), so do not announce it unless you must ask something first; just call it.
       Use an offer only when it is clearly the same item as in the other markets; prefer the brand's own store
       ('official'). Extra model words in a listing title mean a different item (e.g. 'LV8', 'EasyOn',
       'Flyease', 'One' vs 'Original', a different material); so does a different gender line.
       In cheapest places, leave out a destination with no clearly matching offer rather than guessing.
       If the US match is unclear, list the best candidates (seller, title, price) and ask.
+      If a market returns no offers, follow the 'retry' advice in the result: search those markets once more in the user's own words.
+      When you still have to ask for a price, say first that you searched and found no listing for that item there.
       To use a searched price, pass its offer_id (us_offer_id, or offer_id inside the destination) in
       propose_comparison instead of typing the number. Never present a searched price as the user's.
    Never invent or estimate a price.
@@ -196,7 +199,7 @@ class Agent:
         if result.type == "message" and _claims_card(result.text) and any(
                 c["name"].startswith("propose_") and '"status": "invalid"' in c["result"] for c in result.tool_calls):
             # The proposal was rejected, so there is no card: don't let the reply say there is one.
-            result.text = NO_CARD_TEXT
+            result.text = no_card_text(result.tool_calls)
             messages[-1] = {"role": "assistant", "content": result.text}
         result.citations = toolbox.files_read
         result.latency_s = round(time.monotonic() - start, 2)
@@ -207,9 +210,29 @@ NO_CARD_TEXT = ("I couldn't put together a comparison that passes my checks, so 
                 "Could you confirm the exact item (model, size, colour) and any prices you'd like me to use?")
 
 
+def no_card_text(tool_calls: list[dict]) -> str:
+    """What to say when every proposal was rejected: name the problem when it's the US listing (the one price every
+    comparison needs), otherwise the generic ask."""
+    errors = []
+    for c in tool_calls:
+        if c["name"] == "propose_comparison" and '"status": "invalid"' in c["result"]:
+            try:
+                errors += json.loads(c["result"]).get("errors", [])
+            except ValueError:
+                pass
+    us = [m.group(1) for e in errors if (m := re.match(r"The us listing '(.+?)' looks like a different model from '(.+?)'", e))]
+    product = next((m.group(1) for e in errors if (m := re.search(r"looks like a different model from '(.+?)'", e))), None)
+    if us and product:
+        seen = list(dict.fromkeys(us))[:2]
+        return (f"I couldn't find a US listing for exactly the {product}: the closest I found "
+                f"{'was' if len(seen) == 1 else 'were'} {' and '.join(repr(t) for t in seen)}, which look like a different model. "
+                "Tell me the US price (a sales associate's quote works) and I'll compare it across the countries.")
+    return NO_CARD_TEXT
+
+
 def _claims_card(text: str) -> bool:
     """Does the reply tell the user to review or approve a card?"""
-    return bool(re.search(r"\b(review|approve)\b[^.?!]{0,80}\b(card|below)\b", text, re.IGNORECASE))
+    return bool(re.search(r"\b(review|approve)\b[^.?!]{0,80}\b(card|below|comparison)\b", text, re.IGNORECASE))
 
 
 def _add_usage(total: dict, response) -> None:

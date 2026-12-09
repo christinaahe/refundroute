@@ -29,7 +29,7 @@
   .hidden { display: none !important; }
 
   /* Header: wordmark + trip boarding pass */
-  header { max-width: 860px; margin: 0 auto; padding: 26px 20px 0; }
+  header { max-width: 860px; margin: 0 auto; padding: 14px 20px 0; }
   .brand { display: flex; align-items: center; gap: 14px; padding-left: 7px; }
   .logo { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--ticket); display: grid; place-items: center;
           box-shadow: 0 0 0 2px var(--sky), 0 0 0 3.5px var(--leather), 0 0 0 5.5px var(--sky), 0 0 0 6.5px var(--leather); }
@@ -39,19 +39,19 @@
   header h1 { margin: 0 0 0 4px; font: 600 25px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; }
   header p { margin: 10px 0 0; color: var(--muted); max-width: 64ch; }
 
-  .pass { display: flex; margin-top: 18px; background: var(--ticket); border-radius: var(--radius); box-shadow: 0 10px 28px -18px rgba(22, 24, 29, .45); }
+  .pass { display: flex; margin-top: 12px; background: var(--ticket); border-radius: var(--radius); box-shadow: 0 10px 28px -18px rgba(22, 24, 29, .45); }
   .pass-main { flex: 1; min-width: 0; }
   .pass-band { display: flex; justify-content: space-between; padding: 9px 20px; margin-bottom: 8px; background: var(--ink); color: var(--sun-soft); border-top-left-radius: var(--radius); box-shadow: 0 3px 0 var(--leather), 0 6px 0 var(--accent);
                font: 600 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
-  .route { display: flex; align-items: center; gap: 16px; padding: 14px 20px 6px; }
-  .route .city { font: 600 42px/1 var(--display); letter-spacing: .06em; }
+  .route { display: flex; align-items: center; gap: 16px; padding: 8px 20px 4px; }
+  .route .city { font: 600 34px/1 var(--display); letter-spacing: .06em; }
   .route .city small { display: block; margin-top: 4px; font: 500 12px var(--sans); letter-spacing: 0; color: var(--muted); }
   .route.open .path::after { display: none; }
-  .route .big-plane { display: block; width: 54px; height: 54px; margin: -6px -6px -6px auto; transform: rotate(90deg); fill: var(--ink); }
+  .route .big-plane { display: block; width: 44px; height: 44px; margin: -5px -5px -5px auto; transform: rotate(90deg); fill: var(--ink); }
   .route .path { flex: 1; position: relative; height: 2px; border-top: 2px dotted var(--rule); }
   .route .path::after { content: "✈"; position: absolute; left: 50%; top: -14px; transform: translateX(-50%); padding: 0 8px; background: var(--ticket); color: var(--sun); font-size: 18px; }
   /* Columns sized to their content and spread evenly; the last one ends flush right, under the destination code */
-  .pass-fields { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 16px; padding: 8px 20px 16px; }
+  .pass-fields { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 16px; padding: 4px 20px 12px; }
   .pass-fields > div:last-child, .route .city:last-child { text-align: right; }
   .pass span.k, .stub span.k { display: block; font: 500 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .pass-fields div, .stub div { font: 500 17px/1.25 var(--display); letter-spacing: .01em; }
@@ -84,7 +84,7 @@
   .map-key .plane { flex: none; width: 18px; height: 18px; transform: rotate(90deg); fill: var(--accent); }
 
   /* Itinerary: where you are in the three steps */
-  .itinerary { display: flex; align-items: center; margin: 26px 0 0; padding: 0; list-style: none; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .itinerary { display: flex; align-items: center; margin: 14px 0 0; padding: 0; list-style: none; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .itinerary li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .itinerary li + li { flex: 1; }
   .itinerary li + li::before { content: ""; flex: 1; min-width: 16px; margin: 0 12px; border-top: 2px dashed var(--leather); opacity: .55; }
@@ -99,7 +99,7 @@
 
   /* Tickets */
   main { max-width: 860px; margin: 0 auto; padding: 0 20px 48px; }
-  .card { position: relative; background: var(--ticket); border-radius: var(--radius); padding: 18px 22px 20px; margin: 20px 0; box-shadow: 0 10px 28px -20px rgba(22, 24, 29, .45); }
+  .card { position: relative; background: var(--ticket); border-radius: var(--radius); padding: 18px 22px 20px; margin: 14px 0; box-shadow: 0 10px 28px -20px rgba(22, 24, 29, .45); }
   .step { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .step b { color: var(--accent-ink); font-weight: 600; }
   .step .num { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%; background: var(--sun); color: var(--ticket); letter-spacing: 0; }
@@ -107,37 +107,19 @@
   h3 { display: flex; align-items: center; gap: 8px; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   h3 .ic { width: 16px; height: 16px; color: var(--accent); }
 
-  /* Step 1: a suitcase. Handle on top, a strapped lid holding the luggage tag, rivets at the base. */
-  .suitcase { margin-top: 48px; padding: 0 0 22px; border-radius: 20px; border-bottom: 10px solid var(--leather);
-              background: radial-gradient(circle at 16px calc(100% - 14px), var(--leather) 3px, transparent 3.5px),
-                          radial-gradient(circle at calc(100% - 16px) calc(100% - 14px), var(--leather) 3px, transparent 3.5px), var(--ticket); }
-  .suitcase::before { content: ""; position: absolute; top: -30px; left: 50%; width: 116px; height: 36px; transform: translateX(-50%);
-                      border: 7px solid var(--leather); border-bottom: 0; border-radius: 18px 18px 0 0; }
-  .lid { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-radius: 20px 20px 0 0;
-         background: var(--ink); border-bottom: 3px solid var(--leather); }
-  /* Leather corner caps, as on a steamer trunk */
-  .lid::before, .lid::after { content: ""; position: absolute; top: 0; width: 30px; height: 30px; border: 0 solid var(--leather); border-top-width: 7px; }
-  .lid::before { left: 0; border-left-width: 7px; border-top-left-radius: 20px; }
-  .lid::after { right: 0; border-right-width: 7px; border-top-right-radius: 20px; }
-  .tag { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px 7px 26px; color: var(--ink);
-         font: 700 12px var(--mono); letter-spacing: .14em; text-transform: uppercase;
-         background: radial-gradient(circle at 13px 50%, var(--leather) 3.5px, transparent 4px), var(--ticket);
-         clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); }
+  /* Step 1: a card with a navy header strip holding the step label. */
+  .suitcase { padding: 0 0 16px; overflow: clip; }
+  .lid { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px; background: var(--ink); }
+  .tag { position: relative; display: inline-flex; align-items: center; gap: 8px; color: var(--sun-soft);
+         font: 700 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
   .tag .num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sun); color: var(--ticket); letter-spacing: 0; }
-  .tag small { font: 400 11px var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
-  .suitcase .inner { padding: 22px 22px 0; }
+  .tag small { font: 400 12px var(--sans); letter-spacing: 0; text-transform: none; color: var(--sun-soft); opacity: .75; }
+  .suitcase .inner { padding: 14px 22px 0; }
 
-  /* Step 2: a passport page. Navy cover band with the emblem, guilloche paper, machine-readable strip. */
-  .passport { padding: 0; overflow: clip; border-left: 10px solid var(--leather);
-              background: repeating-radial-gradient(circle at 105% -5%, transparent 0 13px, rgba(100, 26, 51, .05) 13px 14px), var(--ticket); }
-  .passport-head { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: var(--ink); color: var(--sun-soft); }
-  .passport-head .emblem { width: 40px; height: 40px; stroke-width: 1.2; }
-  .passport-head .t1 { font: 600 17px/1.1 var(--display); letter-spacing: .22em; text-transform: uppercase; }
-  .passport-head .t2 { font: 400 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
-  .passport-head .page { margin-left: auto; text-align: right; font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
-  .passport-head .page .num { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--sun); color: var(--ticket); letter-spacing: 0; }
+  /* Step 2: a card with a navy header strip. */
+  .passport { padding: 0; overflow: clip; }
+  .passport-head { display: flex; align-items: center; gap: 14px; padding: 12px 22px; background: var(--ink); color: var(--sun-soft); }
   .passport .inner { padding: 18px 22px 20px; }
-  .mrz { padding: 10px 22px; background: var(--tint); border-top: 1px solid var(--line); font: 400 13px var(--mono); letter-spacing: .2em; color: var(--muted); white-space: nowrap; overflow: hidden; }
   .note { color: var(--muted); font-size: 13px; }
   .errors { color: var(--bad); font-size: 14px; }
   .errors:not(:empty) { margin-top: 18px; padding: 10px 14px; background: var(--sun-soft); border-left: 4px solid var(--bad); border-radius: 8px; color: var(--ink); }
@@ -154,20 +136,21 @@
   details.trace { margin-top: 6px; font: 12px var(--mono); color: var(--muted); white-space: normal; }
   details.trace summary { cursor: pointer; }
   details.trace pre { white-space: pre-wrap; word-break: break-word; background: var(--ticket); border: 1px solid var(--line); padding: 6px 8px; border-radius: 8px; max-height: 220px; overflow: auto; }
-  form.ask { display: flex; gap: 8px; margin-top: 14px; }
-  form.ask textarea { flex: 1; resize: vertical; min-height: 48px; padding: 11px 14px; font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--line); border-radius: 12px; }
+  form.ask { display: flex; gap: 8px; margin-top: 0; }
+  #log:not(:empty) { margin-bottom: 16px; }  /* space between the conversation and the text box, once there is one */
+  form.ask textarea { flex: 1; resize: none; min-height: 46px; max-height: 190px; padding: 11px 14px; line-height: 1.5; font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--line); border-radius: 12px; }
   textarea:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible, .examples a:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
   .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .row-actions.centered { justify-content: center; }
-  .examples { margin-top: 18px; }
+  .row-actions.centered { justify-content: center; margin-top: 8px; }
+  .examples { margin-top: 10px; }
   .examples-head { font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .examples-head span { margin-left: 6px; font: 400 12px var(--sans); letter-spacing: 0; text-transform: none; }
-  .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-  .ex-grid a { display: flex; gap: 12px; padding: 12px 14px; color: var(--ink); text-decoration: none; cursor: pointer;
+  .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .ex-grid a { display: flex; gap: 10px; padding: 8px 12px; color: var(--ink); text-decoration: none; cursor: pointer;
                background: var(--tint); border: 1px solid var(--line); border-radius: 10px; }
   .ex-grid a:hover { border-color: var(--sun); background: var(--sun-soft); }
   .ex-grid a > span { display: flex; flex-direction: column; gap: 3px; }
-  .ex-grid .ic { width: 36px; height: 36px; padding: 7px; border-radius: 50%; background: var(--leather-soft); border: 1.5px solid var(--leather-soft); color: var(--leather-ink); }
+  .ex-grid .ic { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--leather-soft); border: 1.5px solid var(--leather-soft); color: var(--leather-ink); }
   .ex-grid a:hover .ic { border-color: var(--sun); color: var(--sun); }
   .ex-grid b { font: 600 14px var(--sans); }
   .ex-grid q { font: italic 13.5px/1.4 var(--sans); color: var(--ink); }
@@ -179,7 +162,7 @@
   button.secondary { background: transparent; color: var(--ink); border-color: var(--rule); }
   button.secondary:hover:not(:disabled) { background: var(--tint); border-color: var(--ink); color: var(--ink); }
   button:disabled { opacity: .5; cursor: default; }
-  form.ask button { border-radius: 12px; padding: 0 22px; }
+  form.ask button { align-self: flex-end; height: 46px; border-radius: 12px; padding: 0 22px; }
 
   /* Review card: passenger details */
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
@@ -260,11 +243,6 @@
   ul.compact li { margin: 4px 0; }
   ul.compact li::marker { color: var(--sun); }
   .disclaimer { margin-top: 18px; font-size: 12px; color: var(--muted); }
-  .tear { position: relative; display: flex; align-items: center; gap: 18px; margin-top: 16px; padding: 16px 22px 18px; border-top: 2px dashed var(--rule); }
-  .tear::before, .tear::after { content: ""; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--sky); }
-  .tear::before { left: -10px; } .tear::after { right: -10px; }
-  .tear .barcode { flex: 1; margin: 0; height: 40px; }
-  .tear .code { font: 600 12px var(--mono); letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
 
   /* Colors for where a number came from (charts and legends) */
   :root { --k-sourced: #4f5d7a; --k-calculated: #1f2740; --k-user: #7a4a32; --k-assumption: #b0703a; --k-found: #c99a52; --k-total: #641a33;
@@ -414,14 +392,13 @@
     .pass-band { border-top-right-radius: var(--radius); }
     .route .city { font-size: 32px; }
     form.ask { flex-direction: column; }
-    .tear .code { display: none; }
     .step > span:nth-child(2) { display: none; }
     .motto { display: none; }
     .hero { flex-direction: column; align-items: stretch; gap: 10px; } .hero-map { flex-basis: auto; }
     .map-key { white-space: normal; }
     .itinerary li:not(.active) span { display: none; }
-    .tag small, .passport-head .t2 { display: none; }
-    form.ask button { padding: 11px 22px; }
+    .tag small { display: none; }
+    form.ask button { align-self: stretch; height: auto; padding: 11px 22px; }
   }
   /* Review card, simplified: no boxes around listings, ticks or countries; quiet tags; missing fields get a thin outline only. */
   #review .badge { margin-left: 6px; padding: 0; border: 0; font: 400 10.5px var(--mono); letter-spacing: .04em; text-transform: lowercase; color: var(--muted); }
@@ -534,7 +511,7 @@
     <div class="inner">
     <div id="log" aria-live="polite"></div>
     <form class="ask" id="ask" novalidate>
-      <textarea id="input" placeholder="e.g. I live in NYC and I'm going to Tokyo. Is the LV Neverfull MM cheaper there? Or ask where it's cheapest to buy." required></textarea>
+      <textarea id="input" rows="1" placeholder="e.g. I live in NYC and I'm going to Tokyo. Is the LV Neverfull MM cheaper there?" required></textarea>
       <button id="send">Send</button>
     </form>
     <div class="row-actions centered">
@@ -546,17 +523,13 @@
       <div class="examples-head">Try an example <span>click one to put it in the box, then edit or send</span></div>
       <div class="ex-grid">
         <a tabindex="0" data-ex="I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?">
-          <svg class="ic"><use href="#i-bag"/></svg><span><b>Check one trip</b><q>Is the Louis Vuitton Neverfull MM cheaper in Paris? I live in NYC.</q>
-          <small>You get a review card to check, then the real cost there vs. at home.</small></span></a>
+          <svg class="ic"><use href="#i-bag"/></svg><span><b>Check one trip</b><q>Is the Louis Vuitton Neverfull MM cheaper in Paris? I live in NYC.</q></span></a>
         <a tabindex="0" data-ex="I live in NYC and I'm going to Milan. Are Hermès Oran sandals cheaper there?">
-          <svg class="ic"><use href="#i-suitcase"/></svg><span><b>Look up a price abroad</b><q>Are Hermès Oran sandals cheaper in Milan? I live in NYC.</q>
-          <small>Uses the checked US price and searches live listings in Italy; you confirm the listing is the same item.</small></span></a>
+          <svg class="ic"><use href="#i-suitcase"/></svg><span><b>Look up a price abroad</b><q>Are Hermès Oran sandals cheaper in Milan? I live in NYC.</q></span></a>
         <a tabindex="0" data-ex="Can I get the VAT back if I buy two things in different shops in Paris for €60 each?">
-          <svg class="ic"><use href="#i-receipt"/></svg><span><b>Check a VAT refund rule</b><q>Can I get the VAT back on two €60 items from different shops in Paris?</q>
-          <small>Answered from France's official rules, with sources linked.</small></span></a>
-        <a tabindex="0" data-ex="I live in NYC. Where in the world is the Longchamp Le Pliage Original large tote cheapest to buy? Give me the top places.">
-          <svg class="ic"><use href="#i-globe"/></svg><span><b>Find the cheapest places</b><q>Where in the world is the Longchamp Le Pliage Original large tote cheapest to buy?</q>
-          <small>Checks all eight countries and ranks them by what you'd save. Live price searches can take a minute or two.</small></span></a>
+          <svg class="ic"><use href="#i-receipt"/></svg><span><b>Check a VAT refund rule</b><q>Can I get the VAT back on two €60 items from different shops in Paris?</q></span></a>
+        <a tabindex="0" data-ex="I live in NYC. Where in the world is the Longchamp Le Pliage Original L handbag in black cheapest to buy? Give me the top places.">
+          <svg class="ic"><use href="#i-globe"/></svg><span><b>Find the cheapest places</b><q>Where in the world is the Longchamp Le Pliage Original L handbag cheapest to buy?</q></span></a>
       </div>
     </div>
     </div>
@@ -564,9 +537,7 @@
 
   <section class="card passport hidden" id="review">
     <div class="passport-head">
-      <svg class="ic emblem"><use href="#i-globe"/></svg>
-      <div><div class="t1">Trip papers</div><div class="t2">Purchase details · no ID or passport needed</div></div>
-      <div class="page"><span class="num">2</span>Passport control</div>
+      <div class="tag"><span class="num">2</span>Passport control <small>check the details</small></div>
     </div>
     <div class="inner">
     <h2>Review before calculating</h2>
@@ -598,7 +569,6 @@
       <span class="note approve-hint" id="approve-hint"></span>
     </div>
     </div>
-    <div class="mrz" aria-hidden="true">WW&lt;PLANNING&lt;AID&lt;&lt;NO&lt;PERSONAL&lt;DATA&lt;STORED&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
   </section>
 
   <section class="card hidden" id="result"></section>
@@ -744,13 +714,21 @@ $("ask").addEventListener("submit", (e) => {
   const text = $("input").value.trim();
   if (!text) { showFieldError($("input"), "Please type a question first."); return; }
   $("input").value = "";
+  fitInput();
   send(text);
 });
+// The text box starts one line tall and grows with what's typed (up to about seven lines, then it scrolls).
+function fitInput() {
+  const el = $("input");
+  el.style.height = "auto";
+  el.style.height = `${Math.min(el.scrollHeight + 2, 190)}px`;
+}
+$("input").addEventListener("input", fitInput);
 $("input").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ask").requestSubmit(); }
 });
 document.querySelectorAll("[data-ex]").forEach(a => {
-  const use = () => { $("input").value = a.dataset.ex; $("input").focus(); };
+  const use = () => { $("input").value = a.dataset.ex; fitInput(); $("input").focus(); };
   a.addEventListener("click", use);
   a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); use(); } });
 });
@@ -1319,10 +1297,9 @@ function comparisonBody(r) {
 function showResult(kind, r) {
   const el = $("result");
   const today = new Date().toISOString().slice(0, 10);
-  let title, body, code;
+  let title, body;
   if (kind === "ranking") {
     title = escapeHtml(r.product_name);
-    code = passCode(r.product_name, "TOP");
     const usTotal = () => r.us_total_usd;
     const head = `<thead><tr><th>#</th><th>Where</th><th class="amt">You pay</th><th class="amt">You save</th></tr></thead>`;
     // The US sits where it falls in the order: above it, places cheaper than home (by the midpoint); below, places that cost more.
@@ -1337,7 +1314,6 @@ function showResult(kind, r) {
       </ul></div></details>` : ""}`;
   } else {
     title = escapeHtml(r.product_name);
-    code = passCode(r.product_name, iso3(r.country));
     body = comparisonBody(r);
   }
   const route = kind === "comparison" ? `USA ✈ ${escapeHtml(iso3(r.country))}` : "USA ✈ WORLD";
@@ -1348,8 +1324,7 @@ function showResult(kind, r) {
     ${verdictHtml(r.verdict, kind === "ranking" ? r.headline : "")}
     ${body}
     <p class="disclaimer">An estimate for planning, not tax, customs, or legal advice. Rules and prices change: check the sources before you buy or travel.</p>
-    </div>
-    <div class="tear" aria-hidden="true"><div class="barcode"></div><span class="code">${code}</span></div>`;
+    </div>`;
   el.classList.remove("hidden");
   $("review").classList.add("hidden");
   $("add-to-cart")?.addEventListener("click", addToCart);
@@ -1411,6 +1386,7 @@ async function startShopping(shop) {
   const home = last.us_tax_mode === "location" && last.us_tax_location ? ` I live in ${last.us_tax_location}.` : "";
   $("input").value = (shop ? `I'm shopping at ${shop.store} in Paris.` : `I'm going to Paris.`) + home + " ";
   window.scrollTo({ top: $("ask").getBoundingClientRect().top + window.scrollY - 160, behavior: "smooth" });
+  fitInput();
   $("input").focus({ preventScroll: true });
   const end = $("input").value.length;
   $("input").setSelectionRange(end, end);
@@ -1542,10 +1518,6 @@ $("cart-open").addEventListener("click", () => $("cart").scrollIntoView({ behavi
 saveCart();
 
 // Decorative booking-reference code for the boarding-pass stub.
-function passCode(name, to = "ANY") {
-  const letters = String(name || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3).padEnd(3, "X");
-  return `${letters}-${new Date().toISOString().slice(5, 10).replace("-", "")} · USA ✈ ${to}`;
-}
 
 function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function escapeAttr(s) { return escapeHtml(s); }
