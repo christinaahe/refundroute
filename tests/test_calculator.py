@@ -61,8 +61,6 @@ def test_quoted_refund_overrides_estimate(policy):
     "overrides, reason",
     [
         ({"fr_price_eur": "100.00", "us_price_usd": "120"}, "must be over €100.00"),
-        ({"age_16_or_over": False}, "16 or older"),
-        ({"stay_under_6_months": False}, "under 6 months"),
         ({"shop_offers_tax_free": "no"}, "does not offer tax-free"),
     ],
 )
@@ -261,8 +259,6 @@ def test_verdict_cases(low, high, tone, text):
 
 @pytest.mark.parametrize("overrides", [
     {"fr_price_eur": "100.00", "us_price_usd": "120"},
-    {"age_16_or_over": False},
-    {"stay_under_6_months": False},
     {"shop_offers_tax_free": "no"},
 ])
 def test_eligibility_rows_agree_with_refund(policy, overrides):
@@ -283,8 +279,17 @@ def test_timeline_stages_in_travel_order(policy):
     r = calc(policy)
     assert [s.stage for s in r.timeline] == ["shop", "leaving", "arriving_us"]
     assert r.checklist[0].startswith("In the shop: Ask the shop")
-    ineligible = calc(policy, age_16_or_over=False)
+    assert any("16 or older, staying under 6 months" in item for item in r.timeline[0].items)  # traveler-rules caveat
+    ineligible = calc(policy, shop_offers_tax_free="no")
     assert [s.stage for s in ineligible.timeline] == ["arriving_us"]
+
+
+def test_age_and_stay_are_not_checked_only_noted(policy):
+    # Decided 2026-12-08: no age/stay questions or gates; the result tells the traveler to check them.
+    r = calc(policy)
+    assert r.refund_status == "estimated" and line(r.dest_lines, "VAT refund").high < 0  # low end not zeroed
+    assert not any("older" in c.label or "stay" in c.label.lower() for c in r.eligibility)
+    assert any("doesn't check the traveler rules" in a and "16 or older" in a for a in r.assumptions)
 
 
 def test_shop_assumed_to_offer_tax_free_sales(policy):
@@ -297,8 +302,8 @@ def test_shop_assumed_to_offer_tax_free_sales(policy):
 
 
 def test_eligibility_rows_for_other_countries(policy):
-    uk = calc(policy, country="gb", fr_price_eur="1000", usd_per_eur="1.3")
-    assert [c.status for c in uk.eligibility] == ["fail"] and uk.verdict.text.endswith("in United Kingdom")
+    no_refund = calc(policy, country="th", fr_price_eur="30000", usd_per_eur="0.03")
+    assert [c.status for c in no_refund.eligibility] == ["fail"] and no_refund.verdict.text.endswith("in Thailand")
     spain = calc(policy, country="es", fr_price_eur="1000")
     assert any(c.status == "unknown" and "not verified" in c.note for c in spain.eligibility)
     assert [s.title for s in spain.timeline][1] == "Leaving Spain"

@@ -15,10 +15,9 @@ from refundroute.ranking import rank_items, rank_places, skipped_row
 from refundroute.schemas import ComparisonProposal, DestinationQuote, SuggestionProposal
 
 # Questions only the traveler can answer. The review card cannot be approved with these blank.
-# Plus one "Are you N or older?" per minimum age N of the countries compared (see age_thresholds).
-REQUIRED_ANSWERS = {
-    "stay_days": "How many days will you stay abroad?",
-}
+# Age and length of stay used to be asked here; since 2026-12-08 they aren't checked (the result tells the
+# traveler to check the destination's rules), so nothing is required.
+REQUIRED_ANSWERS: dict[str, str] = {}
 
 # How each review-card field is named to the user. The schema's own messages are written for
 # the model (field names, enum values); people see these instead.
@@ -36,13 +35,12 @@ FIELD_PROMPTS = {
     "us_tax_mode": "how to handle US sales tax",
     "item_category": "the item type",
     "shop_offers_tax_free": "whether the shop in {country} offers tax-free sales",
-    "stay_days": "how many days you'll stay abroad",
     "destinations": "at least one country to compare",
     "product_ids": "at least one item",
     "category": "the category",
 }
 NUMBER_FIELDS = {"us_price_usd", "price_local", "us_tax_rate_percent", "usd_per_unit", "other_purchases_usd", "duty_rate_percent",
-                 "same_store_total_local", "quoted_refund_local", "stay_days"}
+                 "same_store_total_local", "quoted_refund_local"}
 
 # Cross-field rules in the schemas' model validators, keyed by a phrase of their message.
 CONSISTENCY_MESSAGES = {
@@ -95,36 +93,9 @@ def _technical(errors: list[dict]) -> list[str]:
     return [f"{'.'.join(str(x) for x in err['loc']) or 'proposal'}: {err['msg']}" for err in errors]
 
 
-def age_question(age: int) -> str:
-    return f"Are you {age} or older?"
-
-
-def age_thresholds(policy: Policy, codes) -> list[int]:
-    """The distinct verified minimum ages among these countries: the card asks one yes/no question per age."""
-    ages = set()
-    for code in codes:
-        if code in policy.countries and (m := policy.country(code).get("min_age")):
-            ages.add(int(m.value))
-    return sorted(ages)
-
-
-def _countries_in(payload: dict, catalog: Catalog) -> list[str]:
-    """Countries this (possibly invalid) payload would be calculated for."""
-    if "product_ids" in payload or "category" in payload:
-        products = [catalog.get(i) for i in payload.get("product_ids") or [] if isinstance(i, str)]
-        return sorted({c for p in products if p for c in verified_destinations(p)})
-    dests = payload.get("destinations")
-    return [d.get("country") for d in dests if isinstance(d, dict)] if isinstance(dests, list) else []
-
-
 def _required(payload: dict, policy: Policy, catalog: Catalog) -> tuple[list[str], list[str]]:
     friendly = [f"Please answer at the top of the card: {q}" for f, q in REQUIRED_ANSWERS.items() if payload.get(f) is None]
     technical = [f"{f}: required answer is missing" for f in REQUIRED_ANSWERS if payload.get(f) is None]
-    answers = payload.get("age_at_least") if isinstance(payload.get("age_at_least"), dict) else {}
-    for age in age_thresholds(policy, _countries_in(payload, catalog)):
-        if not isinstance(answers.get(str(age), answers.get(age)), bool):
-            friendly.append(f"Please answer at the top of the card: {age_question(age)}")
-            technical.append(f"age_at_least.{age}: required answer is missing")
     return friendly, technical
 
 

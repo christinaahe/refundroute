@@ -70,15 +70,6 @@
     "verified": false,
     "note": "Fetched from the ECB data via Frankfurter on 2026-12-07 as a fallback for API outages. A person must confirm it against the ECB page and set checked/verified."
   },
-  "fx_usd_per_gbp": {
-    "value": "1.2986",
-    "as_of": "2026-12-07",
-    "source": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-    "source_title": "ECB euro foreign exchange reference rates (cross rate to USD, via Frankfurter)",
-    "checked": null,
-    "verified": false,
-    "note": "Fetched from the ECB data via Frankfurter on 2026-12-07 as a fallback for API outages. A person must confirm it against the ECB page and set checked/verified."
-  },
   "fx_usd_per_krw": {
     "value": "0.00076201",
     "as_of": "2026-12-07",
@@ -88,14 +79,14 @@
     "verified": false,
     "note": "Fetched from the ECB data via Frankfurter on 2026-12-07 as a fallback for API outages. A person must confirm it against the ECB page and set checked/verified."
   },
-  "fx_usd_per_chf": {
-    "value": "1.1735",
-    "as_of": "2026-12-07",
+  "fx_usd_per_thb": {
+    "value": "0.029533",
+    "as_of": "2026-12-08",
     "source": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
     "source_title": "ECB euro foreign exchange reference rates (cross rate to USD, via Frankfurter)",
     "checked": null,
     "verified": false,
-    "note": "Fetched from the ECB data via Frankfurter on 2026-12-07 as a fallback for API outages. A person must confirm it against the ECB page and set checked/verified."
+    "note": "Fetched from the ECB data via Frankfurter on 2026-12-08 as a fallback for API outages. A person must confirm it against the ECB page and set checked/verified."
   },
   "countries": {
     "fr": {
@@ -189,40 +180,45 @@
         "venice",
         "naples"
       ],
-      "refund_rule_url": null,
+      "refund_rule_url": "https://www.adm.gov.it/portale/en/rimborso-iva",
       "vat_rate": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+        "value": "0.22",
+        "source": "https://www.agenziaentrate.gov.it/portale/web/english/nse/services/vat-mini-one-stop-shop/faq/vat-rates",
+        "source_title": "Italian Revenue Agency (Agenzia delle Entrate): VAT rates FAQ",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2).",
+        "verified_by": "Christina"
       },
       "refund_available": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+        "value": true,
+        "source": "https://www.adm.gov.it/portale/en/rimborso-iva",
+        "source_title": "Italian Customs and Monopolies Agency (ADM): VAT refund for non-EU travellers",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists.",
+        "verified_by": "Christina"
       },
       "refund_mechanism": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+        "value": "refund_after_export",
+        "source": "https://www.adm.gov.it/portale/en/rimborso-iva",
+        "source_title": "Italian Customs and Monopolies Agency (ADM): VAT refund for non-EU travellers",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store",
+        "verified_by": "Christina"
       },
       "min_purchase_local": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
+        "value": "70",
+        "source": "https://www.adm.gov.it/portale/en/rimborso-iva",
+        "source_title": "Italian Customs and Monopolies Agency (ADM): VAT refund for non-EU travellers",
+        "checked": "2026-12-08",
+        "verified": true,
         "rule": "Minimum purchase to qualify, in local currency, tax included.",
-        "comparison": null,
-        "scope": null
+        "comparison": "over",
+        "scope": "per invoice",
+        "note": "ADM: 'per ogni fattura, sia superiore ai 70 euro'. Whether this includes VAT isn't stated; treated as the price paid (VAT included).",
+        "verified_by": "Christina"
       },
       "min_age": {
         "value": null,
@@ -239,15 +235,16 @@
         "verified": false
       },
       "fee_share": {
-        "low": null,
-        "high": null,
-        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
-        "basis": null,
-        "rationale": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false
+        "low": "0.25",
+        "high": "0.40",
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0). The traveler receives tax x (1 - share).",
+        "basis": "assumption",
+        "rationale": "Refund operators do not publish their fees. Team decision (Christina, 2026-12-08): use the same 25-40% range as France for every destination except Thailand, which publishes an official refund table. GoodVAT's guide for this country estimates about 30%. Shown as an assumption in every result.",
+        "source": "https://goodvat.com/guides/eu-vat/vat-refund-italy/",
+        "source_title": "Team assumption (25–40% fee), same as France; GoodVAT's Italy guide estimates about 30%",
+        "checked": "2026-12-08",
+        "verified": true,
+        "verified_by": "Christina (team decision 2026-12-08)"
       }
     },
     "es": {
@@ -263,40 +260,45 @@
         "valencia",
         "malaga"
       ],
-      "refund_rule_url": null,
+      "refund_rule_url": "https://sede.agenciatributaria.gob.es/Sede/viajeros-trabajadores-desplazados-fronterizos/devoluciones-iva-compras-viajeros/informacion-general-sobre-devolucion-iva-viajeros.html",
       "vat_rate": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+        "value": "0.21",
+        "source": "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/IVA/IVA_reperc/Tipos_IVA_2026.pdf",
+        "source_title": "Spanish Tax Agency (AEAT): VAT rates 2026 (PDF)",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2).",
+        "verified_by": "Christina"
       },
       "refund_available": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+        "value": true,
+        "source": "https://sede.agenciatributaria.gob.es/Sede/viajeros-trabajadores-desplazados-fronterizos/devoluciones-iva-compras-viajeros/informacion-general-sobre-devolucion-iva-viajeros.html",
+        "source_title": "Spanish Tax Agency (AEAT): VAT refunds for travellers (updated 24/11/2026)",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists.",
+        "verified_by": "Christina"
       },
       "refund_mechanism": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+        "value": "refund_after_export",
+        "source": "https://sede.agenciatributaria.gob.es/Sede/viajeros-trabajadores-desplazados-fronterizos/devoluciones-iva-compras-viajeros/informacion-general-sobre-devolucion-iva-viajeros.html",
+        "source_title": "Spanish Tax Agency (AEAT): VAT refunds for travellers (updated 24/11/2026)",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store",
+        "verified_by": "Christina"
       },
       "min_purchase_local": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
+        "value": "0",
+        "source": "https://sede.agenciatributaria.gob.es/Sede/viajeros-trabajadores-desplazados-fronterizos/devoluciones-iva-compras-viajeros/informacion-general-sobre-devolucion-iva-viajeros.html",
+        "source_title": "Spanish Tax Agency (AEAT): VAT refunds for travellers (updated 24/11/2026)",
+        "checked": "2026-12-08",
+        "verified": true,
         "rule": "Minimum purchase to qualify, in local currency, tax included.",
-        "comparison": null,
-        "scope": null
+        "comparison": "at_least",
+        "scope": "no minimum",
+        "note": "No minimum since 2018 (BOE 2018 amendment); stored as 0 so every purchase qualifies.",
+        "verified_by": "Christina"
       },
       "min_age": {
         "value": null,
@@ -313,15 +315,16 @@
         "verified": false
       },
       "fee_share": {
-        "low": null,
-        "high": null,
-        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
-        "basis": null,
-        "rationale": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false
+        "low": "0.25",
+        "high": "0.40",
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0). The traveler receives tax x (1 - share).",
+        "basis": "assumption",
+        "rationale": "Refund operators do not publish their fees. Team decision (Christina, 2026-12-08): use the same 25-40% range as France for every destination except Thailand, which publishes an official refund table. GoodVAT's guide for this country estimates about 30%. Shown as an assumption in every result.",
+        "source": "https://goodvat.com/guides/eu-vat/vat-refund-spain/",
+        "source_title": "Team assumption (25–40% fee), same as France; GoodVAT's Spain guide estimates about 30%",
+        "checked": "2026-12-08",
+        "verified": true,
+        "verified_by": "Christina (team decision 2026-12-08)"
       }
     },
     "nl": {
@@ -336,40 +339,45 @@
         "rotterdam",
         "the hague"
       ],
-      "refund_rule_url": null,
+      "refund_rule_url": "https://www.schiphol.nl/en/at-schiphol/services/tax-refund/",
       "vat_rate": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+        "value": "0.21",
+        "source": "https://www.government.nl/themes/taxes-benefits-and-allowances/vat/vat-rates-and-exemptions",
+        "source_title": "Government of the Netherlands: VAT rates and exemptions",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2).",
+        "verified_by": "Christina"
       },
       "refund_available": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+        "value": true,
+        "source": "https://www.schiphol.nl/en/at-schiphol/services/tax-refund/",
+        "source_title": "Schiphol Airport: Tax refund (airport operator, not a government page)",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists.",
+        "verified_by": "Christina"
       },
       "refund_mechanism": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+        "value": "refund_after_export",
+        "source": "https://www.schiphol.nl/en/at-schiphol/services/tax-refund/",
+        "source_title": "Schiphol Airport: Tax refund (airport operator, not a government page)",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store",
+        "verified_by": "Christina"
       },
       "min_purchase_local": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
+        "value": "50",
+        "source": "https://www.schiphol.nl/en/at-schiphol/services/tax-refund/",
+        "source_title": "Schiphol Airport: Tax refund (airport operator, not a government page)",
+        "checked": "2026-12-08",
+        "verified": true,
         "rule": "Minimum purchase to qualify, in local currency, tax included.",
-        "comparison": null,
-        "scope": null
+        "comparison": "at_least",
+        "scope": "same shop, same day",
+        "note": "Christina read the Schiphol page on 2026-12-08: €50 per shop on the same day. Schiphol is the airport operator, not a government source; the official decree (Staatscourant 2025-42286) reportedly says at least €50 incl. VAT per invoice. A person confirms and sets verified.",
+        "verified_by": "Christina"
       },
       "min_age": {
         "value": null,
@@ -386,15 +394,100 @@
         "verified": false
       },
       "fee_share": {
-        "low": null,
-        "high": null,
-        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
-        "basis": null,
-        "rationale": null,
+        "low": "0.25",
+        "high": "0.40",
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0). The traveler receives tax x (1 - share).",
+        "basis": "assumption",
+        "rationale": "Refund operators do not publish their fees. Team decision (Christina, 2026-12-08): use the same 25-40% range as France for every destination except Thailand, which publishes an official refund table. GoodVAT's guide for this country estimates about 30%. Shown as an assumption in every result.",
+        "source": "https://goodvat.com/guides/eu-vat/vat-refund-netherlands/",
+        "source_title": "Team assumption (25–40% fee), same as France; GoodVAT's Netherlands guide estimates about 30%",
+        "checked": "2026-12-08",
+        "verified": true,
+        "verified_by": "Christina (team decision 2026-12-08)"
+      }
+    },
+    "de": {
+      "name": "Germany",
+      "currency": "EUR",
+      "market": "de",
+      "places": [
+        "germany",
+        "german",
+        "berlin",
+        "munich",
+        "frankfurt",
+        "hamburg",
+        "düsseldorf",
+        "dusseldorf",
+        "cologne"
+      ],
+      "refund_rule_url": "https://zoll.de/EN/Private-individuals/Travel/Leaving-Germany/Tax-free-shopping/tax-free-shopping.html",
+      "vat_rate": {
+        "value": "0.19",
+        "source": "https://www.germany.info/us-en/service/09-taxes/vat-refund-906296",
+        "source_title": "German Missions in the United States: VAT refund",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2).",
+        "verified_by": "Christina"
+      },
+      "refund_available": {
+        "value": true,
+        "source": "https://zoll.de/EN/Private-individuals/Travel/Leaving-Germany/Tax-free-shopping/tax-free-shopping.html",
+        "source_title": "German Customs (Zoll): Tax-free shopping",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists.",
+        "verified_by": "Christina"
+      },
+      "refund_mechanism": {
+        "value": "refund_after_export",
+        "source": "https://zoll.de/EN/Private-individuals/Travel/Leaving-Germany/Tax-free-shopping/tax-free-shopping.html",
+        "source_title": "German Customs (Zoll): Tax-free shopping",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "Pay the full price; customs at the EU exit stamps the export certificate; the retailer (or its refund service, minus a fee) repays the VAT.",
+        "verified_by": "Christina"
+      },
+      "min_purchase_local": {
+        "value": "50",
+        "source": "https://zoll.de/EN/Private-individuals/Travel/Leaving-Germany/Tax-free-shopping/tax-free-shopping.html",
+        "source_title": "German Customs (Zoll): Tax-free shopping",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "Total value of the delivery including VAT must exceed this amount.",
+        "comparison": "over",
+        "scope": "same delivery (one purchase)",
+        "note": "The page does not say per invoice, per shop or per day; 'same delivery' is our reading.",
+        "verified_by": "Christina"
+      },
+      "min_age": {
+        "value": null,
         "source": null,
         "source_title": null,
         "checked": null,
-        "verified": false
+        "verified": false,
+        "note": "Not stated on the Zoll page (checked 2026-12-08)."
+      },
+      "max_stay_months": {
+        "value": null,
+        "source": null,
+        "source_title": null,
+        "checked": null,
+        "verified": false,
+        "note": "Zoll states no maximum stay; it requires no German residence permit for more than 3 months and export within 3 months of purchase, which the calculator doesn't model."
+      },
+      "fee_share": {
+        "low": "0.25",
+        "high": "0.40",
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0). The traveler receives tax x (1 - share).",
+        "basis": "assumption",
+        "rationale": "Refund operators do not publish their fees. Team decision (Christina, 2026-12-08): use the same 25-40% range as France for every destination except Thailand, which publishes an official refund table. GoodVAT's guide for this country estimates about 30%. Shown as an assumption in every result.",
+        "source": "https://goodvat.com/guides/eu-vat/vat-refund-germany/",
+        "source_title": "Team assumption (25–40% fee), same as France; GoodVAT's Germany guide estimates about 30%",
+        "checked": "2026-12-08",
+        "verified": true,
+        "verified_by": "Christina (team decision 2026-12-08)"
       }
     },
     "jp": {
@@ -408,40 +501,46 @@
         "osaka",
         "kyoto"
       ],
-      "refund_rule_url": null,
+      "refund_rule_url": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html",
       "vat_rate": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+        "value": "0.10",
+        "source": "https://www.nta.go.jp/english/taxes/consumption_tax/01.htm",
+        "source_title": "Japan National Tax Agency: Consumption tax",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2).",
+        "verified_by": "Christina"
       },
       "refund_available": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+        "value": true,
+        "source": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html",
+        "source_title": "Japan Tourism Agency: tax-free shopping, refund method",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists.",
+        "verified_by": "Christina"
       },
       "refund_mechanism": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+        "value": "refund_after_export",
+        "source": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html",
+        "source_title": "Japan Tourism Agency: tax-free shopping, refund method",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store",
+        "verified_by": "Christina"
       },
       "min_purchase_local": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
+        "value": "5000",
+        "source": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html",
+        "source_title": "Japan Tourism Agency: tax-free shopping, refund method",
+        "checked": "2026-12-08",
+        "verified": true,
         "rule": "Minimum purchase to qualify, in local currency, tax included.",
-        "comparison": null,
-        "scope": null
+        "comparison": "at_least",
+        "scope": "same shop, same day",
+        "note": "¥5,000 or more EXCLUDING tax, per day at the same store. measured=excl_tax: the calculator compares the price minus the 10% tax in it.",
+        "measured": "excl_tax",
+        "verified_by": "Christina"
       },
       "min_age": {
         "value": null,
@@ -458,90 +557,16 @@
         "verified": false
       },
       "fee_share": {
-        "low": null,
-        "high": null,
-        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
-        "basis": null,
-        "rationale": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false
-      }
-    },
-    "gb": {
-      "name": "United Kingdom",
-      "currency": "GBP",
-      "market": "gb",
-      "places": [
-        "united kingdom",
-        "uk",
-        "england",
-        "britain",
-        "great britain",
-        "london",
-        "edinburgh",
-        "manchester"
-      ],
-      "refund_rule_url": null,
-      "vat_rate": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
-      },
-      "refund_available": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
-      },
-      "refund_mechanism": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
-      },
-      "min_purchase_local": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "Minimum purchase to qualify, in local currency, tax included.",
-        "comparison": null,
-        "scope": null
-      },
-      "min_age": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false
-      },
-      "max_stay_months": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false
-      },
-      "fee_share": {
-        "low": null,
-        "high": null,
-        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
-        "basis": null,
-        "rationale": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false
+        "low": "0.25",
+        "high": "0.40",
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0). The traveler receives tax x (1 - share).",
+        "basis": "assumption",
+        "rationale": "Refund operators do not publish their fees. Team decision (Christina, 2026-12-08): use the same 25-40% range as France for every destination except Thailand, which publishes an official refund table. GoodVAT's guide for this country estimates about 30%. Shown as an assumption in every result.",
+        "source": "https://goodvat.com/guides/vat-refund/japan-tax-refund/",
+        "source_title": "Team assumption (25–40% fee), same as France; GoodVAT's Japan guide estimates about 30%",
+        "checked": "2026-12-08",
+        "verified": true,
+        "verified_by": "Christina (team decision 2026-12-08)"
       }
     },
     "kr": {
@@ -555,22 +580,24 @@
         "seoul",
         "busan"
       ],
-      "refund_rule_url": null,
+      "refund_rule_url": "https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140736",
       "vat_rate": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+        "value": "0.10",
+        "source": "https://www.nts.go.kr/english/na/ntt/selectNttInfo.do?nttSn=78077&mi=10788",
+        "source_title": "Korea National Tax Service: Tax News (2015.08)",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2).",
+        "verified_by": "Christina"
       },
       "refund_available": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+        "value": true,
+        "source": "https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140736",
+        "source_title": "Korea Tourism Organization (VisitKorea): tax refund (updated 19 Oct 2026)",
+        "checked": "2026-12-08",
+        "verified": true,
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists.",
+        "verified_by": "Christina"
       },
       "refund_mechanism": {
         "value": null,
@@ -581,14 +608,16 @@
         "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
       },
       "min_purchase_local": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
+        "value": "15000",
+        "source": "https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140736",
+        "source_title": "Korea Tourism Organization (VisitKorea): tax refund (updated 19 Oct 2026)",
+        "checked": "2026-12-08",
+        "verified": true,
         "rule": "Minimum purchase to qualify, in local currency, tax included.",
-        "comparison": null,
-        "scope": null
+        "comparison": "at_least",
+        "scope": "per receipt",
+        "note": "Korea Tourism Organization, a government agency but not the tax service.",
+        "verified_by": "Christina"
       },
       "min_age": {
         "value": null,
@@ -605,77 +634,92 @@
         "verified": false
       },
       "fee_share": {
-        "low": null,
-        "high": null,
-        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0).",
-        "basis": null,
-        "rationale": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false
+        "low": "0.25",
+        "high": "0.40",
+        "meaning": "Share of the tax kept by the shop or refund operator (0.0 to 1.0). The traveler receives tax x (1 - share).",
+        "basis": "assumption",
+        "rationale": "Refund operators do not publish their fees. Team decision (Christina, 2026-12-08): use the same 25-40% range as France for every destination except Thailand, which publishes an official refund table. GoodVAT's guide for this country estimates about 30%. Shown as an assumption in every result.",
+        "source": "https://goodvat.com/guides/vat-refund/south-korea-tax-refund/",
+        "source_title": "Team assumption (25–40% fee), same as France; GoodVAT's South Korea guide estimates about 30%",
+        "checked": "2026-12-08",
+        "verified": true,
+        "verified_by": "Christina (team decision 2026-12-08)"
       }
     },
-    "ch": {
-      "name": "Switzerland",
-      "currency": "CHF",
-      "market": "ch",
+    "th": {
+      "name": "Thailand",
+      "currency": "THB",
+      "market": "th",
       "places": [
-        "switzerland",
-        "swiss",
-        "zurich",
-        "geneva",
-        "lucerne",
-        "basel"
+        "thailand",
+        "thai",
+        "bangkok",
+        "phuket",
+        "chiang mai"
       ],
-      "refund_rule_url": null,
+      "refund_rule_url": "https://vrtmap.rd.go.th/gps/en/Conditions.aspx",
       "vat_rate": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
+        "value": "0.07",
+        "source": "https://www.rd.go.th/english/6043.html",
+        "source_title": "Thai Revenue Department: Value Added Tax (updated 23.11.2020)",
+        "checked": "2026-12-08",
         "verified": false,
-        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2)."
+        "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2).",
+        "note": "Filled by Claude on 2026-12-08 from the official page (see docs/expansion/VAT_SOURCES.md). A person must open the source and set verified (rule 7)."
       },
       "refund_available": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
+        "value": true,
+        "source": "https://vrtmap.rd.go.th/gps/en/HowToClaimVRT.aspx",
+        "source_title": "Thai Revenue Department: How to claim VAT Refund for Tourists",
+        "checked": "2026-12-08",
         "verified": false,
-        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists."
+        "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists.",
+        "note": "Filled by Claude on 2026-12-08 from the official page (see docs/expansion/VAT_SOURCES.md). A person must open the source and set verified (rule 7). Applies to non-Thai nationals leaving from an international airport, buying at shops with the 'VAT REFUND FOR TOURISTS' sign."
       },
       "refund_mechanism": {
-        "value": null,
-        "source": null,
-        "source_title": null,
-        "checked": null,
+        "value": "refund_after_export",
+        "source": "https://vrtmap.rd.go.th/gps/en/Conditions.aspx",
+        "source_title": "Thai Revenue Department: VAT Refund for Tourists, conditions",
+        "checked": "2026-12-08",
         "verified": false,
-        "rule": "refund_after_export | tax_free_at_purchase | immediate_refund_in_store"
+        "rule": "The shop fills in form P.P.10 on the purchase day; customs inspects the goods before check-in; the refund is claimed at the airport VAT refund office.",
+        "note": "Filled by Claude on 2026-12-08 from the official page (see docs/expansion/VAT_SOURCES.md). A person must open the source and set verified (rule 7)."
       },
       "min_purchase_local": {
-        "value": null,
+        "value": "2000",
+        "source": "https://vrtmap.rd.go.th/gps/en/Conditions.aspx",
+        "source_title": "Thai Revenue Department: VAT Refund for Tourists, conditions",
+        "checked": "2026-12-08",
+        "verified": false,
+        "rule": "At least this amount including VAT, from each supplier, per day.",
+        "comparison": "at_least",
+        "scope": "same shop, same day",
+        "note": "Filled by Claude on 2026-12-08 from the official page (see docs/expansion/VAT_SOURCES.md). A person must open the source and set verified (rule 7)."
+      },
+      "min_claim_total_local": {
+        "value": "5000",
+        "rule": "Minimum total for one refund claim, counting every shop (each shop's receipts must also meet min_purchase_local).",
         "source": null,
         "source_title": null,
         "checked": null,
         "verified": false,
-        "rule": "Minimum purchase to qualify, in local currency, tax included.",
-        "comparison": null,
-        "scope": null
+        "note": "From Christina, 2026-12-08: 'a minimum 5,000 baht spend to claim anything at all'. Needs an official link. The Revenue Department's Reasons page (https://vrtmap.rd.go.th/gps/en/Reasons.aspx) lists 'Total value of the goods claimed for refund is less than 2,000 baht' as a rejection reason, so check which applies."
       },
       "min_age": {
         "value": null,
         "source": null,
         "source_title": null,
         "checked": null,
-        "verified": false
+        "verified": false,
+        "note": "Not stated on the Revenue Department pages (checked 2026-12-08)."
       },
       "max_stay_months": {
         "value": null,
         "source": null,
         "source_title": null,
         "checked": null,
-        "verified": false
+        "verified": false,
+        "note": "Not stated. The pages require taking the goods out within 60 days of purchase, which the calculator doesn't model."
       },
       "fee_share": {
         "low": null,
@@ -686,7 +730,336 @@
         "source": null,
         "source_title": null,
         "checked": null,
-        "verified": false
+        "verified": false,
+        "note": "Not needed when refund_schedule is verified: Thailand publishes the refund amount for each purchase band, so the fee is built into the table."
+      },
+      "refund_schedule": {
+        "rule": "Refund in baht for a purchase value (incl. VAT) from 'from' up to the next tier's 'from'. At or above 'above_from' the refund is above_share_of_price × the purchase value. Applied to the whole receipt (one shop's purchases, assumed on one receipt); each item gets its share in proportion to its price.",
+        "tiers": [
+          {
+            "from": "2000",
+            "refund": "80"
+          },
+          {
+            "from": "2500",
+            "refund": "100"
+          },
+          {
+            "from": "3000",
+            "refund": "120"
+          },
+          {
+            "from": "3500",
+            "refund": "150"
+          },
+          {
+            "from": "4000",
+            "refund": "180"
+          },
+          {
+            "from": "4500",
+            "refund": "220"
+          },
+          {
+            "from": "5000",
+            "refund": "250"
+          },
+          {
+            "from": "6000",
+            "refund": "300"
+          },
+          {
+            "from": "7000",
+            "refund": "350"
+          },
+          {
+            "from": "8000",
+            "refund": "400"
+          },
+          {
+            "from": "9000",
+            "refund": "450"
+          },
+          {
+            "from": "10000",
+            "refund": "500"
+          },
+          {
+            "from": "11000",
+            "refund": "550"
+          },
+          {
+            "from": "12000",
+            "refund": "600"
+          },
+          {
+            "from": "13000",
+            "refund": "650"
+          },
+          {
+            "from": "14000",
+            "refund": "700"
+          },
+          {
+            "from": "15000",
+            "refund": "750"
+          },
+          {
+            "from": "16000",
+            "refund": "800"
+          },
+          {
+            "from": "17000",
+            "refund": "850"
+          },
+          {
+            "from": "18000",
+            "refund": "900"
+          },
+          {
+            "from": "19000",
+            "refund": "950"
+          },
+          {
+            "from": "20000",
+            "refund": "1060"
+          },
+          {
+            "from": "22000",
+            "refund": "1170"
+          },
+          {
+            "from": "24000",
+            "refund": "1280"
+          },
+          {
+            "from": "26000",
+            "refund": "1390"
+          },
+          {
+            "from": "28000",
+            "refund": "1500"
+          },
+          {
+            "from": "30000",
+            "refund": "1610"
+          },
+          {
+            "from": "32000",
+            "refund": "1720"
+          },
+          {
+            "from": "34000",
+            "refund": "1830"
+          },
+          {
+            "from": "36000",
+            "refund": "1940"
+          },
+          {
+            "from": "38000",
+            "refund": "2050"
+          },
+          {
+            "from": "40000",
+            "refund": "2160"
+          },
+          {
+            "from": "42000",
+            "refund": "2270"
+          },
+          {
+            "from": "44000",
+            "refund": "2380"
+          },
+          {
+            "from": "46000",
+            "refund": "2490"
+          },
+          {
+            "from": "48000",
+            "refund": "2600"
+          },
+          {
+            "from": "50000",
+            "refund": "2710"
+          },
+          {
+            "from": "52000",
+            "refund": "2820"
+          },
+          {
+            "from": "54000",
+            "refund": "2940"
+          },
+          {
+            "from": "56000",
+            "refund": "3060"
+          },
+          {
+            "from": "58000",
+            "refund": "3180"
+          },
+          {
+            "from": "60000",
+            "refund": "3370"
+          },
+          {
+            "from": "63000",
+            "refund": "3560"
+          },
+          {
+            "from": "66000",
+            "refund": "3750"
+          },
+          {
+            "from": "69000",
+            "refund": "3940"
+          },
+          {
+            "from": "72000",
+            "refund": "4130"
+          },
+          {
+            "from": "75000",
+            "refund": "4320"
+          },
+          {
+            "from": "78000",
+            "refund": "4510"
+          },
+          {
+            "from": "81000",
+            "refund": "4700"
+          },
+          {
+            "from": "84000",
+            "refund": "4890"
+          },
+          {
+            "from": "87000",
+            "refund": "5080"
+          },
+          {
+            "from": "90000",
+            "refund": "5270"
+          },
+          {
+            "from": "93000",
+            "refund": "5460"
+          },
+          {
+            "from": "96000",
+            "refund": "5720"
+          },
+          {
+            "from": "100000",
+            "refund": "5980"
+          },
+          {
+            "from": "104000",
+            "refund": "6240"
+          },
+          {
+            "from": "108000",
+            "refund": "6500"
+          },
+          {
+            "from": "112000",
+            "refund": "6760"
+          },
+          {
+            "from": "116000",
+            "refund": "7020"
+          },
+          {
+            "from": "120000",
+            "refund": "7280"
+          },
+          {
+            "from": "124000",
+            "refund": "7540"
+          },
+          {
+            "from": "128000",
+            "refund": "7800"
+          },
+          {
+            "from": "132000",
+            "refund": "8060"
+          },
+          {
+            "from": "136000",
+            "refund": "8320"
+          },
+          {
+            "from": "140000",
+            "refund": "8580"
+          },
+          {
+            "from": "144000",
+            "refund": "8840"
+          },
+          {
+            "from": "148000",
+            "refund": "9100"
+          },
+          {
+            "from": "152000",
+            "refund": "9360"
+          },
+          {
+            "from": "156000",
+            "refund": "9620"
+          },
+          {
+            "from": "160000",
+            "refund": "9860"
+          },
+          {
+            "from": "164000",
+            "refund": "10100"
+          },
+          {
+            "from": "168000",
+            "refund": "10340"
+          },
+          {
+            "from": "172000",
+            "refund": "10580"
+          },
+          {
+            "from": "176000",
+            "refund": "10820"
+          },
+          {
+            "from": "180000",
+            "refund": "11060"
+          },
+          {
+            "from": "184000",
+            "refund": "11300"
+          },
+          {
+            "from": "188000",
+            "refund": "11540"
+          },
+          {
+            "from": "192000",
+            "refund": "11780"
+          },
+          {
+            "from": "196000",
+            "refund": "12000"
+          }
+        ],
+        "above_from": "200000",
+        "above_share_of_price": "0.061",
+        "source": "https://vrtmap.rd.go.th/gps/en/NewFee.aspx",
+        "source_title": "Thai Revenue Department: VAT Refund Table (Thailand), effective September 2013",
+        "checked": "2026-12-08",
+        "verified": false,
+        "note": "Transcribed by Claude on 2026-12-08 from the Revenue Department's 'VAT REFUND TABLE (THAILAND)' image that Christina supplied (the official PDFs linked from the fee page are scans). A person must compare each tier with the table and set verified. Used instead of fee_share when verified."
       }
     }
   }

@@ -34,7 +34,7 @@ TIMEOUT_SECONDS = 90  # live searches take 15-40 s; a cold one can take longer
 CACHE_SECONDS = 24 * 3600
 DAILY_CAP = int(os.environ.get("PRICESAPI_DAILY_CAP", "40"))
 MAX_OFFERS = 8
-MARKETS = {"us": "USD", "fr": "EUR", "it": "EUR", "es": "EUR", "nl": "EUR", "jp": "JPY", "gb": "GBP", "kr": "KRW", "ch": "CHF"}
+MARKETS = {"us": "USD", "fr": "EUR", "it": "EUR", "es": "EUR", "nl": "EUR", "de": "EUR", "jp": "JPY", "kr": "KRW", "th": "THB"}
 RATE_LIMIT = int(os.environ.get("PRICESAPI_PER_MINUTE", "6"))
 RATE_WINDOW_SECONDS = 61  # a second of margin over the plan's one-minute window
 

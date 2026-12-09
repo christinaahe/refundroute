@@ -131,9 +131,9 @@ def test_catalog_brand_fills_the_proposal(catalog, policy):
 # --- approval gate ---
 
 
-def test_approval_requires_eligibility_answers(catalog, policy):
-    result, errors, _ = approve(make_proposal(age_16_or_over=None), policy, catalog)
-    assert result is None and any("Are you 16 or older?" in e for e in errors)
+def test_approval_needs_no_trip_answers(catalog, policy):
+    result, errors, _ = approve(make_proposal(), policy, catalog)  # age and stay aren't asked since 2026-12-08
+    assert result is not None and errors == []
 
 
 def test_approval_revalidates_edits(catalog, policy):
@@ -313,17 +313,15 @@ def test_multiple_location_suffixes(policy):
 
 
 def test_approval_errors_are_plain_language(catalog, policy):
-    # Several problems at once: missing tax location, bad price, unanswered question.
-    result, errors, details = approve(make_proposal(us_tax_mode="location", us_tax_location="", fr_price_eur="abc", age_16_or_over=None), policy, catalog)
+    # Several problems at once: missing tax location, bad price.
+    result, errors, details = approve(make_proposal(us_tax_mode="location", us_tax_location="", fr_price_eur="abc"), policy, catalog)
     assert result is None
     text = " ".join(errors)
     assert "Where in the US would you buy it?" in text
     assert "price in France" in text and "plain number" in text
-    assert "Are you 16 or older?" in text
     assert "us_tax_mode" not in text and "price_local" not in text and "Value error" not in text
     # The raw schema messages are kept alongside, for the card's "Technical details" dropdown.
     assert any(d.startswith("destinations.0.price_local:") for d in details)
-    assert any(d.startswith("age_at_least.16:") for d in details)
 
 
 def test_tax_rate_must_be_typed_by_user(catalog, policy):
@@ -360,7 +358,7 @@ def test_amounts_in_currency():
     text = "It's €89.95 in Paris, 1 550 EUR elsewhere, $99.90 here and 12,000 yen in Tokyo."
     assert amounts_in_currency(text, "EUR") == {Decimal("89.95"), Decimal("1550")}
     assert amounts_in_currency(text, "JPY") == {Decimal("12000")}
-    assert amounts_in_currency(text, "GBP") == set()
+    assert amounts_in_currency(text, "THB") == set()
 
 
 def test_claims_card_detection():

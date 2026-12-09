@@ -30,9 +30,8 @@ def _fn(name: str, description: str, properties: dict, required: list[str]) -> d
 
 _S = {"type": "string"}
 _N = {"type": "number"}
-_I = {"type": "integer"}
 
-MARKET_LANGUAGES = "us English, fr French, it Italian, es Spanish, nl Dutch, jp Japanese, gb English, kr Korean, ch German or French"
+MARKET_LANGUAGES = "us English, fr French, it Italian, es Spanish, nl Dutch, de German, jp Japanese, kr Korean, th English (Thai stores list brands in English)"
 
 _TRIP_FIELDS = {
     "item_category": {"type": "string", "enum": ["clothing_footwear", "other"], "description": "clothing_footwear for clothes and shoes; other for bags, accessories, jewelry, watches. Use the catalog's item_category when available."},
@@ -40,7 +39,6 @@ _TRIP_FIELDS = {
     "us_tax_location": {**_S, "description": "US purchase location when us_tax_mode is 'location'."},
     "us_tax_rate_percent": {**_N, "description": "Rate in percent when us_tax_mode is 'rate'."},
     "other_purchases_usd": {**_N, "description": "Value of other goods the user will bring home, if they said so."},
-    "stay_days": {**_I, "description": "Length of the stay abroad in days, only if the user said it."},
     "provenance": {
         "type": "object",
         "description": "For each shared field you set, where it came from: 'catalog', 'user', 'inferred', or 'default'.",
@@ -72,7 +70,7 @@ TOOLS = [
         "search_prices",
         "Search live online prices for one item in several markets at once (slow: 15-40 seconds; more than 6 markets takes about a minute). "
         "Use when no checked or user-given price exists. Include only the markets you need: a trip check needs 'us' plus that destination; "
-        "cheapest places needs 'us' plus all eight destinations. Write each query the way that country's stores name the item "
+        "cheapest places needs all nine markets: us, fr, it, es, nl, de, jp, kr, th. Write each query the way that country's stores name the item "
         f"({MARKET_LANGUAGES}). Returns offers per market, the brand's own store first; resale listings are removed.",
         {
             "brand": {**_S, "description": "Brand name, e.g. 'Zara', 'Nike', 'Longchamp'."},
@@ -557,8 +555,8 @@ def numbers_in(text: str) -> set[Decimal]:
     return found
 
 
-CURRENCY_MARKS = {"EUR": r"€|eur(?:os?)?\b", "GBP": r"£|gbp\b|pounds?\b", "JPY": r"¥|jpy\b|yen\b",
-                  "KRW": r"₩|krw\b|won\b", "CHF": r"chf\b|francs?\b", "USD": r"\$|usd\b|dollars?\b"}
+CURRENCY_MARKS = {"EUR": r"€|eur(?:os?)?\b", "JPY": r"¥|jpy\b|yen\b", "KRW": r"₩|krw\b|won\b",
+                  "THB": r"฿|thb\b|baht\b", "USD": r"\$|usd\b|dollars?\b"}
 
 
 def amounts_in_currency(text: str, currency: str) -> set[Decimal]:

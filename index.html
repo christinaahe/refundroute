@@ -185,15 +185,8 @@
   label.field input:hover, label.field select:hover { border-color: var(--rule); }
   .question { padding: 10px 12px; font: 14px var(--sans) !important; letter-spacing: normal !important; text-transform: none !important; color: var(--ink) !important;
               background: var(--sun-soft); border: 1px solid var(--line); border-radius: 10px; }
-  .needs-you { margin: 16px 0 6px; padding: 14px 16px 16px; background: var(--sun-soft); border: 2px dashed var(--sun); border-radius: 12px; }
-  .needs-you.done { background: var(--accent-soft); border-color: var(--accent); border-style: solid; }
-  .needs-you > .note { margin: 6px 0 12px; color: var(--ink); }
   .needs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .stamp { display: inline-block; padding: 3px 10px; font: 700 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--sun); border: 2px solid currentColor; border-radius: 4px; transform: rotate(-1.5deg); }
-  .needs-you.done .stamp { color: var(--accent); }
-  .needs-count { font: 700 12px var(--mono); letter-spacing: .08em; color: var(--muted); }
-  .needs-you .question { background: var(--ticket); border-color: var(--line); }
-  .needs-you .question.unanswered { border-color: var(--sun); }
   .approve-hint { align-self: center; }
   .req { margin-left: 2px; color: var(--bad); font-weight: 700; }
   /* "Please fill this out" bubble, used by the chat box and the review card instead of the browser's own. */
@@ -550,11 +543,6 @@
       </div>
       <button id="approve-top" type="button">Approve</button>
     </div>
-    <div class="needs-you" id="needs-you">
-      <div class="needs-head"><span class="stamp">Your answers needed</span><span class="needs-count" id="needs-count"></span></div>
-      <p class="note">RefundRoute can't know these about you, so the agent never fills them in. Answer them yourself before calculating: each country's age and length-of-stay rules decide whether you qualify for its tax refund. Nothing is stored after this session.</p>
-      <div class="grid" id="fields-questions"></div>
-    </div>
     <div id="uncertainties"></div>
     <div class="comparison-only">
       <h3><svg class="ic"><use href="#i-bag"/></svg>Item and US price</h3>
@@ -627,7 +615,7 @@ fetch("/api/config").then(r => r.json()).then(c => { config = c; });
 // Display only: three-letter codes and a shopping city per supported country.
 const DESTS = {
   fr: ["FRA", "Paris", "France"], it: ["ITA", "Milan", "Italy"], es: ["ESP", "Madrid", "Spain"], nl: ["NLD", "Amsterdam", "Netherlands"],
-  jp: ["JPN", "Tokyo", "Japan"], gb: ["GBR", "London", "United Kingdom"], kr: ["KOR", "Seoul", "South Korea"], ch: ["CHE", "Zurich", "Switzerland"],
+  de: ["DEU", "Munich", "Germany"], jp: ["JPN", "Tokyo", "Japan"], kr: ["KOR", "Seoul", "South Korea"], th: ["THA", "Bangkok", "Thailand"],
 };
 const iso3 = (code) => DESTS[code]?.[0] || String(code).toUpperCase();
 let destTimer = null, destIndex = 0;
@@ -782,9 +770,7 @@ const FIELDS = {
     ["us_tax_location", "US purchase location", "text"],
     ["us_tax_rate_percent", "Sales tax rate (%)", "number"],
   ],
-  questions: [
-    ["stay_days", "How many days will you stay abroad?", "number"],
-  ],
+  questions: [],
   optional: [
     ["other_purchases_usd", "Other goods you'll bring home (USD)", "number"],
     ["duty_rate_percent", "US duty rate for this item (%), if you know it", "number"],
@@ -813,7 +799,6 @@ function showReview(p, kind = "comparison") {
   const isSuggest = proposalKind === "suggestions";
   document.querySelectorAll(".comparison-only").forEach(el => el.classList.toggle("hidden", isSuggest));
   document.querySelectorAll(".suggest-only").forEach(el => el.classList.toggle("hidden", !isSuggest));
-  proposal.age_at_least = { ...(p.age_at_least || {}) };
   for (const [group, fields] of Object.entries(FIELDS)) {
     const box = $(`fields-${group}`);
     box.innerHTML = "";
@@ -916,7 +901,7 @@ function renderSuggestItems() {
 // Fields the server needs before it will calculate (schemas.py). The tax location and rate are each
 // required only in their own US sales tax mode, and only that one is shown.
 const labelHtml = (label) => typeof label === "object" ? `${escapeHtml(label.text)}<span class="req">*</span>` : escapeHtml(label);
-const REQUIRED_FIELDS = new Set(["product_name", "us_price_usd", "us_tax_location", "us_tax_rate_percent", "price_local", "stay_days"]);
+const REQUIRED_FIELDS = new Set(["product_name", "us_price_usd", "us_tax_location", "us_tax_rate_percent", "price_local"]);
 function renderField(target, scope, name, label, type, options) {
   const value = target[name];
   if (REQUIRED_FIELDS.has(name)) label = { text: label, required: true };
@@ -930,44 +915,15 @@ function renderField(target, scope, name, label, type, options) {
     wrap.querySelector("select").addEventListener("change", (e) => { setField(target, scope, name, e.target.value); syncTaxFields(); updateNeedsYou(); });
     return wrap;
   }
-  const extra = type === "number" ? (["stay_days"].includes(name) ? 'step="1" min="0"' : 'step="any" min="0"') : "";
+  const extra = type === "number" ? 'step="any" min="0"' : "";
   wrap.innerHTML = `${labelHtml(label)} ${badge}<input type="${type}" ${extra} ${typeof label === "object" ? "required" : ""} value="${escapeAttr(value ?? "")}">`;
   wrap.querySelector("input").addEventListener("input", (e) => { setField(target, scope, name, e.target.value); updateNeedsYou(); });
   return wrap;
 }
 
-// Age: one yes/no question per minimum age of the countries on the card ("Are you 16 or older?"),
-// so it follows the destination(s). Suggestions can land in any country, so they ask for all known ages.
-function ageThresholds() {
-  const codes = proposalKind === "suggestions" ? Object.keys(config.countries || {}) : (proposal.destinations || []).map(d => d.country);
-  return [...new Set(codes.map(c => config.countries?.[c]?.min_age).filter(a => a != null))].sort((a, b) => a - b);
-}
-function renderQuestions() {
-  const box = $("fields-questions");
-  box.innerHTML = "";
-  for (const age of ageThresholds()) {
-    const key = String(age);
-    const value = proposal.age_at_least[key];
-    const wrap = document.createElement("label");
-    wrap.className = "field question";
-    wrap.dataset.field = `age_${key}`;
-    wrap.innerHTML = `${escapeHtml(`Are you ${age} or older?`)}<span class="req">*</span> <span class="opts">
-      <label><input type="radio" name="age_${key}" value="true" required ${value === true ? "checked" : ""}> Yes</label>
-      <label><input type="radio" name="age_${key}" value="false" ${value === false ? "checked" : ""}> No</label></span>`;
-    wrap.querySelectorAll("input").forEach(i => i.addEventListener("change", () => { proposal.age_at_least[key] = i.value === "true"; updateNeedsYou(); }));
-    box.appendChild(wrap);
-  }
-  FIELDS.questions.forEach(f => box.appendChild(renderField(proposal, "", ...f)));
-  updateNeedsYou();
-}
-
-// The eligibility questions must be answered by the user before Approve is enabled
-// (the server re-checks them in approval.py).
-function answered(k) {
-  if (!proposal) return false;
-  if (k.startsWith("age_")) return typeof proposal.age_at_least?.[k.slice(4)] === "boolean";
-  return proposal[k] !== null && proposal[k] !== undefined && String(proposal[k]).trim() !== "";
-}
+// Age and length of stay used to be asked here; since 2026-12-08 they aren't checked (the result tells the
+// traveler to check the destination's rules), so the card has no questions only the traveler can answer.
+function renderQuestions() { updateNeedsYou(); }
 const isBlank = (v) => v === null || v === undefined || String(v).trim() === "";
 // Required fields outside the questions box that are still empty: [data-field selector key, what to call it].
 function missingFields() {
@@ -989,12 +945,6 @@ function missingFields() {
 }
 function updateNeedsYou() {
   if (!proposal) return;
-  const keys = [...ageThresholds().map(a => `age_${a}`), ...FIELDS.questions.map(f => f[0])];
-  const count = keys.filter(answered).length;
-  const questionsDone = count === keys.length;
-  keys.forEach(k => document.querySelector(`[data-field="${k}"]`)?.classList.toggle("unanswered", !answered(k)));
-  $("needs-count").textContent = `${count} of ${keys.length} answered`;
-  $("needs-you").classList.toggle("done", questionsDone);
   const missing = missingFields();
   document.querySelectorAll("#review .missing").forEach(el => el.classList.remove("missing"));
   for (const [key] of missing) {
@@ -1002,13 +952,12 @@ function updateNeedsYou() {
     const el = key.endsWith("-confirm") ? document.getElementById(key)?.closest(".question") : document.querySelector(`[data-field="${key}"]`);
     el?.classList.add("missing");
   }
-  const todo = [...(questionsDone ? [] : ["the questions at the top"]), ...missing.map(m => m[1])];
+  const todo = missing.map(m => m[1]);
   $("approve").disabled = false;
   $("approve-hint").textContent = todo.length ? `Still needed: ${todo.join("; ")}.` : "";
   // Readiness bar: each unanswered question and each missing field is one step.
-  const steps = [...keys.map(k => [k, k.startsWith("age_") ? `Age ${k.slice(4)}+ question` : "Stay length", answered(k)]),
-                 ...missing.map(([key, what]) => [key, what, false])];
-  const total = keys.length + missingFieldsTotal(), left = steps.filter(x => !x[2]);
+  const steps = missing.map(([key, what]) => [key, what, false]);
+  const total = missingFieldsTotal(), left = steps.filter(x => !x[2]);
   const done = left.length === 0;
   $("ready-count").textContent = `${total - left.length} of ${total}`;
   $("ready-bar").style.width = `${Math.round(100 * (total - left.length) / Math.max(total, 1))}%`;
@@ -1106,10 +1055,9 @@ function syncDutyField(isSuggest) {
 const blankToNull = (v) => (v === "" || v === undefined ? null : v);
 function payload() {
   const out = { ...proposal };
-  for (const k of ["us_tax_rate_percent", "us_tax_location", "product_id", "brand", "us_price_basis", "us_price_url", "stay_days", "duty_rate_percent"]) out[k] = blankToNull(out[k]);
+  for (const k of ["us_tax_rate_percent", "us_tax_location", "product_id", "brand", "us_price_basis", "us_price_url", "duty_rate_percent"]) out[k] = blankToNull(out[k]);
   if (proposalKind === "suggestions") out.duty_rate_percent = null;
-  const ages = new Set(ageThresholds().map(String));
-  out.age_at_least = Object.fromEntries(Object.entries(proposal.age_at_least || {}).filter(([a]) => ages.has(a)));
+  delete out.age_at_least; delete out.stay_days;
   if (out.other_purchases_usd === "" || out.other_purchases_usd == null) out.other_purchases_usd = "0";
   if (out.us_tax_mode !== "location") out.us_tax_location = null;
   if (out.us_tax_mode !== "rate") out.us_tax_rate_percent = null;
@@ -1379,7 +1327,6 @@ let pendingShop = null;  // set by "Another item from <shop>": the next item def
 let cart = JSON.parse(sessionStorage.getItem("rr-cart") || "[]");
 let tripOther = sessionStorage.getItem("rr-cart-other") || "0";
 
-const frAge = () => config.countries?.fr?.min_age;
 
 function addToCartForm() {
   if (!lastApproved) return "";
@@ -1443,9 +1390,7 @@ async function renderCart() {
   const el = $("cart");
   if (!cart.length) { el.classList.add("hidden"); el.innerHTML = ""; return; }
   el.classList.remove("hidden");
-  // Trip answers come from the most recent review card (the server requires them).
-  const last = cart[cart.length - 1].proposal;
-  const body = { items: cart, age_at_least: last.age_at_least || {}, stay_days: last.stay_days ?? null, other_purchases_usd: tripOther || "0" };
+  const body = { items: cart, other_purchases_usd: tripOther || "0" };
   let data;
   try {
     const r = await fetch("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -1524,7 +1469,6 @@ function cartView(c, last) {
       <p class="note">You'd bring home ${fmt(value)} of goods (Paris purchases in the plan${Number(k.other_purchases_usd) ? ` + ${fmt(k.other_purchases_usd)} of other purchases` : ""}): ${duty}.</p>`;
   }
 
-  const yn = (v) => v ? "yes" : "no";
   return `<div class="pass-band"><span>4 · Trip cart · USA ✈ FRA</span><span>${c.items.length} item(s)</span></div>
     <div class="body">
     <div class="verdict ${c.verdict.tone}"><span class="v-icon" aria-hidden="true">${VERDICT_ICON[c.verdict.tone]}</span>
@@ -1541,7 +1485,7 @@ function cartView(c, last) {
     <h3><svg class="ic"><use href="#i-passport"/></svg>US customs for the whole trip</h3>
     ${customs}
     <label class="field" style="max-width:260px">Other goods you'll bring home (USD)<input id="trip-other" type="number" min="0" step="any" value="${escapeAttr(tripOther)}"></label>
-    <p class="note">Using your answers from the last review card: ${frAge() ? `${frAge()} or older: ${yn(last.age_at_least?.[frAge()])}; ` : ""}stay: ${last.stay_days ?? "not answered"} days. The cart is kept only in this browser tab.</p>
+    <p class="note">RefundRoute doesn't check France's traveler rules (16 or older, staying under 6 months): check them before you shop. The cart is kept only in this browser tab.</p>
     <details class="fold"><summary>Assumptions</summary><div class="fold-body"><ul class="compact">${c.assumptions.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div></details>
     <details class="fold"><summary>Sources (${c.citations.length})</summary><div class="fold-body">
       <ul class="compact">${c.citations.map(s => `<li><a href="${escapeAttr(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a> (checked ${escapeHtml(s.checked)})</li>`).join("")}</ul></div></details>

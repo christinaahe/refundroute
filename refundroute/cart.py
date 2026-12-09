@@ -94,11 +94,6 @@ def validate(request: CartRequest, policy: Policy, catalog: Catalog) -> tuple[li
     """Re-validate every item the browser sends back, as /api/approve does for one item.
     Returns each proposal cut down to its France destination."""
     errors = []
-    min_age = policy.country(COUNTRY).get("min_age")
-    if min_age and not isinstance(request.age_at_least.get(int(min_age.value)), bool):
-        errors.append(f"Please answer: Are you {min_age.value} or older?")
-    if request.stay_days is None:
-        errors.append("Please answer: How many days will you stay in France?")
     proposals = []
     for item in request.items:
         name = str(item.proposal.get("product_name") or "an item")
@@ -122,7 +117,7 @@ def validate(request: CartRequest, policy: Policy, catalog: Catalog) -> tuple[li
 
 def build(request: CartRequest, proposals: list[ComparisonProposal], policy: Policy, fx_quote: FxQuote | None) -> CartResult:
     """The cart analysis. `proposals` are the validated items, in request order."""
-    trip = {"age_at_least": request.age_at_least, "stay_days": request.stay_days, "other_purchases_usd": ZERO}
+    trip = {"other_purchases_usd": ZERO}
     proposals = [p.model_copy(update=trip) for p in proposals]
     fx_quote = fx_quote if fx_quote is not None else fx_fallback(policy, "EUR")
     citations: dict[str, Citation] = {}

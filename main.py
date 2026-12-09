@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from refundroute.agent import Agent
-from refundroute.approval import REQUIRED_ANSWERS, age_thresholds, approve
+from refundroute.approval import REQUIRED_ANSWERS, approve
 from refundroute.calculator import span
 from refundroute.cart import analyze as analyze_cart
 from refundroute.fx import current_rate
@@ -54,7 +54,7 @@ def config() -> dict:
     return {
         "required_answers": REQUIRED_ANSWERS,
         "fx": rates,
-        "countries": {code: {"name": c.name, "currency": c.currency, "min_age": (age[0] if (age := age_thresholds(agent.policy, [code])) else None)}
+        "countries": {code: {"name": c.name, "currency": c.currency}
                       for code, c in agent.policy.countries.items()},
         "tax_locations": agent.policy.known_tax_locations(),
     }

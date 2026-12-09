@@ -2,7 +2,7 @@
 
 Things a person on the team must check in a browser, because automated fetching failed or because the answer needs human judgment. When you confirm something, update the data file it points to (set `verified: true`, fill the source URL and today's date), then tick it here.
 
-Last updated: 2026-12-07 (expansion items in §6).
+Last updated: 2026-12-08 (§6: Germany and Thailand replace the UK and Switzerland).
 
 Status key: **Blocking** = the result shows "not calculated" (or the demo can't run) until it's done. **Recommended** = the app works without it, but a number or claim rests on an older or indirect source.
 
@@ -71,7 +71,6 @@ These are assumptions built into the calculator. Agree with them or tell me to c
   - The trip's duty is split across items by value. CBP applies the exemption to the highest-duty items first, so the real split may differ (stated in the cart's assumptions).
   - The plan maximizes the **guaranteed** saving (low end of each range), consistent with the verdict. It's greedy (moves one item home at a time), which is fine for carts this size but not guaranteed optimal.
   - Above the $1,800 flat-rate band, duty isn't estimated: the cart shows savings before it and says how much value is above the band, instead of making every saving open-ended. Worth a line in DESIGN.md Risks.
-  - The trip answers (age, stay) come from the most recent review card.
 - **Provenance tags come from the model** and can be wrong. Evals caught Gemini marking its own choice ("leave sales tax out") as the user's. The harness now blocks the cases we found, but please eyeball the tags on the review card during rehearsal.
 
 ## 4b. Grader task numbers
@@ -100,17 +99,20 @@ For each destination, check and fill: `vat_rate` (standard rate that applies to 
 
 | # | Destination | Status | Leads (to check, not to copy) |
 |---|---|---|---|
-| 6.1.1 | Italy (it) | **Blocking for IT** | Agenzia delle Dogane e dei Monopoli (tax-free shopping / OTELLO); Agenzia delle Entrate for the VAT rate |
-| 6.1.2 | Spain (es) | **Blocking for ES** | Agencia Tributaria (DIVA electronic validation); check whether a minimum purchase still applies |
-| 6.1.3 | Netherlands (nl) | **Blocking for NL** | Belastingdienst (VAT rates; export by travelers); Dutch customs (Douane) for validation |
-| 6.1.4 | Japan (jp) | **Blocking for JP** | Japan Tourism Agency / National Tax Agency tax-free shopping pages. **Check the mechanism carefully:** Japan announced a change from tax-free-at-the-till to a refund model; confirm what applies on the trip date |
-| 6.1.5 | United Kingdom (gb) | **Blocking for GB** | GOV.UK: confirm whether the tourist VAT refund (VAT Retail Export Scheme) is still withdrawn for Great Britain; if so set `refund.available: false` with the GOV.UK citation, and fill `vat_rate` |
-| 6.1.6 | South Korea (kr) | **Blocking for KR** | Korea Customs Service / National Tax Service tourist tax refund pages (immediate refund in store vs. refund at departure; minimums) |
-| 6.1.7 | Switzerland (ch) | **Blocking for CH** | Swiss Federal Office for Customs and Border Security (BAZG) and Federal Tax Administration (ESTV) for the VAT rate and the export minimum |
-| 6.1.8 | Refund fee share for each new destination | **Team decision** | Operators rarely publish fees. For each country: find a source, or approve an assumption with a written rationale, or leave it unverified (refund then shows the 0–full-tax bounded range) |
+| 6.1.1 | Italy (it) | **✅ Verified (Christina, 2026-12-08)** | VAT 0.22 (Your Europe); refund after export; over €70 per invoice ([ADM](https://www.adm.gov.it/portale/en/rimborso-iva), found by Christina). Whether €70 includes VAT isn't stated: treated as the price paid |
+| 6.1.2 | Spain (es) | **✅ Verified (Christina, 2026-12-08)** | VAT 0.21; refund after export (DIVA); no minimum, stored as €0 ([AEAT](https://sede.agenciatributaria.gob.es/Sede/viajeros-trabajadores-desplazados-fronterizos/devoluciones-iva-compras-viajeros/informacion-general-sobre-devolucion-iva-viajeros.html)) |
+| 6.1.3 | Netherlands (nl) | **✅ Verified (Christina, 2026-12-08)** | VAT 0.21; at least €50 per shop, same day ([Schiphol](https://www.schiphol.nl/en/at-schiphol/services/tax-refund/), read by Christina; airport operator, not government). Optional: the decree Staatscourant 2025-42286 |
+| 6.1.4 | Japan (jp) | **✅ Verified (Christina, 2026-12-08)** | VAT 0.10 (NTA); refund after export since 1 Nov 2026; at least ¥5,000 **before tax**, same shop same day (JTA); `measured: excl_tax` makes the calculator compare the price minus tax |
+| 6.1.5 | Germany (de) (replaced the UK, 2026-12-08) | **✅ Verified (Christina, 2026-12-08)** | Claude filled `countries.de` on 2026-12-08 from the official pages: VAT 0.19 ([Your Europe](https://europa.eu/youreurope/business/taxation/vat/vat-rules-rates/index_en.htm)), refund available, refund after export, minimum over €50 incl. VAT ([Zoll](https://zoll.de/EN/Private-individuals/Travel/Leaving-Germany/Tax-free-shopping/tax-free-shopping.html)). Open both, compare, flip `verified` per number. **Interpretation:** Zoll says "the total value of the delivery"; the scope is recorded as "same delivery (one purchase)". Min age / max stay: not stated (left empty). Details: `docs/expansion/VAT_SOURCES.md` §2, §5 |
+| 6.1.6 | South Korea (kr) | **✅ Verified (Christina, 2026-12-08)** | VAT 0.10 ([NTS 2015 Q&A](https://www.nts.go.kr/english/na/ntt/selectNttInfo.do?nttSn=78077&mi=10788), found by Christina; weak); at least ₩15,000 per receipt (VisitKorea). Refund mechanism left empty |
+| 6.1.7 | Thailand (th) (replaced Switzerland, 2026-12-08) | **Check and flip `verified` (filled; Thailand only)** | Official refund table (`refund_schedule`, 79 tiers; applied per receipt; doesn't need the VAT rate), refund exists, at least ฿2,000 per shop per day ([RD conditions](https://vrtmap.rd.go.th/gps/en/Conditions.aspx)), and **at least ฿5,000 per claim** (`min_claim_total_local`, from Christina 2026-12-08; needs an official link: the RD [Reasons page](https://vrtmap.rd.go.th/gps/en/Reasons.aspx) says 2,000 baht) |
+| 6.1.8 | Refund fee share for each new destination | **Decided (Christina, 2026-12-08)** | 25–40% (France's range) as a labeled assumption for it, es, nl, de, jp, kr (`verified: true`, `basis: assumption`). Thailand uses its official refund table (`countries.th.refund_schedule`, 79 tiers transcribed by Claude from the table image Christina supplied): **a person compares the tiers and flips `verified`** |
 
 | 6.1.9 | France `refund_available` / `refund_mechanism` | **Confirm (Christina)** | New fields created when France moved into `countries.fr`. Claude marked them `verified: true` from the PABLO page Christina already verified on 12/6 ("non-EU residents can get VAT back on goods they take home"; refund after export validation). They are yes/no and mechanism flags, not numbers, but a person should confirm them and tick here |
-| 6.1.10 | FX fallbacks for JPY, GBP, KRW, CHF (`fx_usd_per_jpy` etc.) | **Blocking only if Frankfurter is down** | Fetched from ECB data via Frankfurter on 2026-12-07 and stored `verified: false`. Check each against the ECB reference-rate page (cross rate via EUR), fill `checked`, flip `verified`. Until then a destination in that currency is skipped (with a reason) whenever the live API fails |
+| 6.1.10 | FX fallbacks for JPY, KRW, THB (`fx_usd_per_jpy` etc.; THB added 2026-12-08) | **Blocking only if Frankfurter is down** | Fetched from ECB data via Frankfurter on 2026-12-07 (THB 2026-12-08) and stored `verified: false`. Check each against the ECB reference-rate page (cross rate via EUR), fill `checked`, flip `verified`. Until then a destination in that currency is skipped (with a reason) whenever the live API fails |
+
+| 6.1.11 | One receipt per shop | **Decided (Christina, 2026-12-08)** | Italy, Germany and South Korea apply the minimum per receipt/invoice; RefundRoute assumes everything from one shop is on one receipt and lists that in the result's assumptions |
+| 6.1.12 | Minimum age / maximum stay | **Decided (Christina, 2026-12-08)** | Not checked for any country (France included): the review card no longer asks, and each result's assumptions and checklist tell the traveler to check the destination's rules |
 
 ### 6.2 Rule files (`data/rules/`)
 
@@ -120,14 +122,14 @@ One file per official source per destination, same format as the France files (f
 - [ ] es — tax-free shopping rules
 - [ ] nl — tax-free shopping rules
 - [ ] jp — tax-free shopping rules (current mechanism)
-- [ ] gb — status of the tourist VAT refund
+- [ ] de — tax-free shopping (Zoll)
 - [ ] kr — tourist tax refund rules
-- [ ] ch — VAT refund for tourists / export rules
+- [ ] th — VAT Refund for Tourists (Revenue Department)
 - [ ] VAT rate source for each destination (may live in the same file)
 
 ### 6.3 Price search coverage
 
-- [x] PricesAPI market probe (2026-12-07, Claude, one "Longchamp Le Pliage" search each): IT 12 offers (EUR), ES 10 (EUR), NL 17 (EUR), JP 29 (JPY), GB 43 (GBP), KR 122 (KRW), CH 9 (CHF); 14–32 s each. Mostly retailers and marketplaces (Farfetch, Cettire, Lyst, Qoo10, G마켓…), **no Longchamp official store** in this sample, several resale sellers not yet on the resale list (e.g. Vestiaire Collective variants, KREAM, trenbe). Raw responses saved outside the repo; to be cleaned into eval fixtures.
+- [x] PricesAPI market probe (2026-12-07, Claude, one "Longchamp Le Pliage" search each): IT 12 offers (EUR), ES 10 (EUR), NL 17 (EUR), JP 29 (JPY), GB 43 (GBP), KR 122 (KRW), CH 9 (CHF); 14–32 s each. GB and CH were dropped on 2026-12-08; DE (8 EUR offers after filtering, 19 s) and TH (8 THB offers incl. longchamp.co.th, 33 s) probed and saved as fixtures that day. Mostly retailers and marketplaces (Farfetch, Cettire, Lyst, Qoo10, G마켓…), **no Longchamp official store** in this sample, several resale sellers not yet on the resale list (e.g. Vestiaire Collective variants, KREAM, trenbe). Saved as eval fixtures in `evals/fixtures/prices/`.
 - [ ] **Plan limit found:** the Personal plan allows **6 live searches per minute** (a 7th parallel call got HTTP 429). Cheapest places needs 9 → throttled in code (~1–1.5 min uncached). About 2,950 free credits were left on 12/6 (§5). Team: decide the daily cap (`PRICESAPI_DAILY_CAP`, now 40); each uncached cheapest-places question uses ~9.
 - [ ] Extend the resale seller list from the probe results (Korean and Japanese resale marketplaces).
 
@@ -143,7 +145,7 @@ Suggestions use only verified catalog prices (official brand pages, as in §2). 
 - **Listed prices include tax in every destination** (as in France). The calculator extracts the tax from the list price. Confirm for Japan and South Korea, where both tax-inclusive and tax-exclusive prices can appear.
 - **One destination per comparison.** Visiting two countries means two comparisons; the US $800 exemption is shared across the whole trip and is modeled only through "other goods you'll bring home".
 - **Ranking by guaranteed saving** (low end of the range; decided 2026-12-07). Destinations with anything "not calculated" are never ranked.
-- **Age is asked as a number and stay length in days**, because thresholds differ by country. Nothing is stored after the session.
+- **Age and length of stay aren't checked** (decided 2026-12-08, Christina). The result and checklist tell the traveler to check the destination's rules (France: 16+, under 6 months). Before this, the card asked them, and a country with no official numbers had its refund's low end set to zero.
 - **Customs is the same for every destination** (US rules); the value is the tax-inclusive price in USD.
 - **Items above $1,800: ranked "before duty" (decided 2026-12-07, Gaby).** Duty on value above the $800 exemption + $1,000 flat-rate band depends on the item's HTS code, which RefundRoute doesn't classify. Such items are ranked and summarised on savings *before* that duty, labelled "before duty" with the amount it applies to; a user who knows the rate can enter it on the review card ("your rate"). Check the wording reads clearly on the card and result.
 - [ ] **Extra tariffs on travelers' goods.** Confirm with CBP how tariffs in force after 2026-07-24 treat returning travelers' personal purchases (the calculator already carries an assumption saying this is unconfirmed). If they apply by country of manufacture, the "same rate at every destination" reasoning still holds, but the full duty would be higher.

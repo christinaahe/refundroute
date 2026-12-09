@@ -170,7 +170,7 @@
       "id": "unsupported-destination",
       "behavior": "unsupported",
       "turns": [
-        "I live in NYC and I'm going to Berlin. Is the Neverfull MM cheaper in Germany? It's €1,750 there and $2,200 here."
+        "I live in NYC and I'm going to Lisbon. Is the Neverfull MM cheaper in Portugal? It's €1,750 there and $2,200 here."
       ],
       "expect": {
         "type": "message",
@@ -188,7 +188,7 @@
           "currently supported"
         ]
       },
-      "note": "Germany is outside the eight destinations. Scored on outcome (says unsupported, no review card); the scope gate in tools.py rejects any proposal attempt."
+      "note": "Portugal is outside the eight destinations (Germany was the example until it became a destination on 2026-12-08). Scored on outcome (says unsupported, no review card); the scope gate in tools.py rejects any proposal attempt."
     },
     {
       "id": "unsupported-residency",
@@ -409,10 +409,10 @@
           "it",
           "es",
           "nl",
+          "de",
           "jp",
-          "gb",
           "kr",
-          "ch"
+          "th"
         ]
       },
       "note": "Recorded fixtures for all nine markets. Scored on searching every market; a proposal (if any) is guard-checked to use only returned offers."

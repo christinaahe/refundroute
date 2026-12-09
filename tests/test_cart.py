@@ -12,7 +12,7 @@ def item(brand="Brand", store="Shop A", **overrides):
 
 
 def cart(policy, catalog, *items, **trip):
-    request = CartRequest.model_validate({"items": list(items), "age_at_least": {16: True}, "stay_days": 10} | trip)
+    request = CartRequest.model_validate({"items": list(items)} | trip)
     result, errors = analyze(request, policy, catalog, None)
     assert errors == [], errors
     return result
@@ -95,12 +95,11 @@ def test_cart_requires_trip_answers_and_valid_items(policy, catalog):
     request = CartRequest.model_validate({"items": [item(product_name="Bag"), {**item(), "proposal": {"product_name": "Broken"}}]})
     result, errors = analyze(request, policy, catalog, None)
     assert result is None
-    assert any("16 or older" in e for e in errors) and any("Broken" in e for e in errors)
+    assert any("Broken" in e for e in errors) and not any("older" in e for e in errors)  # no trip questions since 2026-12-08
 
 
 def test_cart_is_france_only(policy, catalog):
-    request = CartRequest.model_validate({"items": [item(product_name="Bag", country="jp", fr_price_eur="300000")],
-                                          "age_at_least": {16: True}, "stay_days": 10})
+    request = CartRequest.model_validate({"items": [item(product_name="Bag", country="jp", fr_price_eur="300000")]})
     result, errors = analyze(request, policy, catalog, None)
     assert result is None and any("France only" in e for e in errors)
 

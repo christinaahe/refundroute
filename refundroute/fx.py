@@ -28,10 +28,9 @@ MAX_AGE_DAYS = 7  # ECB skips weekends and holidays; older than this is suspicio
 # Sanity bounds only (reject garbage like a rate quoted the wrong way round); never used in a calculation.
 PLAUSIBLE = {
     "EUR": (Decimal("0.5"), Decimal("2.0")),
-    "GBP": (Decimal("0.5"), Decimal("2.5")),
-    "CHF": (Decimal("0.5"), Decimal("2.5")),
     "JPY": (Decimal("0.002"), Decimal("0.02")),
     "KRW": (Decimal("0.0002"), Decimal("0.003")),
+    "THB": (Decimal("0.01"), Decimal("0.06")),
 }
 CURRENCIES = tuple(PLAUSIBLE)
 

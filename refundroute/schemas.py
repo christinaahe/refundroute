@@ -8,8 +8,8 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 Provenance = Literal["catalog", "user", "inferred", "default", "price_search"]
 PRICE_BASES = ["catalog", "price_search", "brand_website", "sales_associate_quote", "other"]
 PriceBasis = Literal["catalog", "price_search", "brand_website", "sales_associate_quote", "other"]
-CountryCode = Literal["fr", "it", "es", "nl", "jp", "gb", "kr", "ch"]
-COUNTRY_CODES = ["fr", "it", "es", "nl", "jp", "gb", "kr", "ch"]
+CountryCode = Literal["fr", "it", "es", "nl", "de", "jp", "kr", "th"]
+COUNTRY_CODES = ["fr", "it", "es", "nl", "de", "jp", "kr", "th"]
 SuggestCategory = Literal["handbags", "shoes", "small_leather_goods", "clothing"]
 SUGGEST_CATEGORIES = ["handbags", "shoes", "small_leather_goods", "clothing"]
 
@@ -54,7 +54,6 @@ PROPOSAL_FIELDS = [
     "us_tax_location",
     "us_tax_rate_percent",
     "other_purchases_usd",
-    "stay_days",
 ]
 
 
@@ -114,10 +113,6 @@ class TripAnswers(BaseModel):
         description="Only if the user stated it: the US duty rate (percent) for this item's tariff code, applied to value above the "
                     "flat-rate band. Never fill this yourself; leave null.",
     )
-    # Set only by the user on the review card: "Are you N or older?", one answer per minimum age (N) of the
-    # destinations being compared. Keyed by N; a missing key means not answered.
-    age_at_least: dict[int, bool] = Field(default_factory=dict)
-    stay_days: int | None = Field(None, ge=0, le=3650, description="Length of stay abroad in days, only if the user said so; otherwise null.")
     provenance: dict[str, Provenance] = Field(
         default_factory=dict,
         description="For each field you set: catalog (from find_products), user (the user said it), inferred (you deduced it), or default.",
@@ -311,8 +306,6 @@ class CartItemIn(BaseModel):
 
 class CartRequest(BaseModel):
     items: list[CartItemIn] = Field(min_length=1, max_length=25)
-    age_at_least: dict[int, bool] = Field(default_factory=dict)  # "Are you N or older?" keyed by France's minimum age
-    stay_days: int | None = Field(None, ge=0, le=3650)
     other_purchases_usd: Decimal = Field(Decimal("0"), ge=0, le=1_000_000)
 
 

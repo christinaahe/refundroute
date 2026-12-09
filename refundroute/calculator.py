@@ -24,11 +24,10 @@ from refundroute.schemas import (
 
 CENT = Decimal("0.01")
 ZERO = Decimal("0")
-DAYS_PER_MONTH_MIN, DAYS_PER_MONTH_MAX = 28, 31  # a stay in days is compared with a limit in months conservatively
 
 CBP_RETURN_URL = "https://www.cbp.gov/travel/us-citizens/know-before-you-go/what-expect-when-you-return"
 HTS_URL = "https://hts.usitc.gov/"  # the official Harmonized Tariff Schedule (item-specific duty rates)
-SYMBOLS = {"EUR": "€", "GBP": "£", "JPY": "¥", "KRW": "₩", "CHF": "CHF "}
+SYMBOLS = {"EUR": "€", "JPY": "¥", "KRW": "₩", "THB": "฿"}
 NO_DECIMALS = {"JPY", "KRW"}
 
 
@@ -143,7 +142,7 @@ def calculate(p: ComparisonProposal, policy: Policy, fx_quote: FxQuote | None = 
     us_total = money(p.us_price_usd) + us_tax
 
     # --- Destination: price ---
-    tax_word = "VAT" if d.country in ("fr", "it", "es", "nl", "gb", "ch", "kr") else "consumption tax"
+    tax_word = "VAT" if d.country in ("fr", "it", "es", "nl", "de", "kr", "th") else "consumption tax"
     dest_price_usd = money(d.price_local * fx)
     dest_lines = [
         LineItem(
@@ -249,14 +248,55 @@ def _dest_kind(d: DestinationQuote) -> str:
     return "sourced" if d.price_provenance == "catalog" or d.price_basis == "catalog" else "user"
 
 
+def _minimum_check(cp: CountryPolicy, store_total: Decimal):
+    """(meets the minimum?, the total as the rule measures it, label text) or None if the minimum can't be applied.
+
+    Listed prices include tax. A minimum measured before tax (Japan) is compared with the price minus the tax in it,
+    which needs the verified tax rate.
+    """
+    minimum = cp.min_purchase()
+    if minimum is None:
+        return None
+    amount, comparison, scope = minimum
+    total, basis = store_total, ""
+    if cp.min_purchase_before_tax():
+        rate = cp.get("vat_rate")
+        if rate is None:
+            return None
+        total, basis = store_total / (1 + rate.value), " before tax"
+    meets = total > amount.value if comparison == "over" else total >= amount.value
+    need = "over" if comparison == "over" else "at least"
+    return meets, total, f"{need} {local(amount.value, cp.currency)}{basis}", amount, scope
+
+
+def traveler_caveat(cp: CountryPolicy) -> str:
+    """Age and length-of-stay rules aren't checked (decided 2026-12-08): the result tells the traveler to check them.
+
+    France's verified numbers are quoted; other countries' official pages don't state them."""
+    age, stay = cp.get("min_age"), cp.get("max_stay_months")
+    known = [f"{age.value} or older" if age else "", f"staying under {stay.value} months" if stay else ""]
+    known = " and ".join(k for k in known if k)
+    return (f"RefundRoute doesn't check the traveler rules: you must be a visitor who doesn't live in {cp.name}"
+            + (f" ({known})" if known else "") + ", and countries can also set a minimum age, a maximum length of stay and a deadline "
+            "for taking the goods out. Check them on the official page before you shop.")
+
+
+def _receipt_assumption(cp: CountryPolicy, assumptions: list[str]) -> None:
+    """Most countries apply the minimum per receipt; RefundRoute treats one shop's purchases as one receipt."""
+    minimum = cp.min_purchase()
+    if minimum and any(w in minimum[2] for w in ("receipt", "invoice", "delivery")):
+        assumptions.append(
+            f"In {cp.name} the minimum purchase applies {minimum[2]}. RefundRoute assumes everything you buy in one shop goes on a single receipt; "
+            "ask the shop to put all your items on one tax-free form, because separate receipts don't add up."
+        )
+
+
 def _refund(p: ComparisonProposal, d: DestinationQuote, cp: CountryPolicy, fx, cite, assumptions, tax_word):
     """Returns (low_usd, high_usd or None, status, line). low is always known (a refund is never negative)."""
     cur = cp.currency
     label = "VAT refund (détaxe)" if cp.code == "fr" else f"{tax_word} refund"
     available = cp.flag("refund_available")
-    minimum = cp.min_purchase()
-    min_age = cp.get("min_age")
-    max_stay = cp.get("max_stay_months")
+    minimum = _minimum_check(cp, d.same_store_total_local or d.price_local)
     rule_url = cp.refund_rule_url
 
     if available is not None and available[0] is False:
@@ -264,24 +304,18 @@ def _refund(p: ComparisonProposal, d: DestinationQuote, cp: CountryPolicy, fx, c
                         note=f"{cp.name} has no tourist {tax_word} refund for goods bought in shops, so the price you pay is final.")
         return ZERO, ZERO, "no_scheme", line
 
-    age_ok = p.age_at_least.get(int(min_age.value)) if min_age else None
+    assumptions.append(traveler_caveat(cp))
+    _receipt_assumption(cp, assumptions)
     reasons = []
-    if min_age and age_ok is False:
-        cite(min_age)
-        reasons.append(f"travelers must be {min_age.value} or older")
-    if max_stay and p.stay_days is not None and p.stay_days > max_stay.value * DAYS_PER_MONTH_MAX:
-        cite(max_stay)
-        reasons.append(f"the stay in {cp.name} must be under {max_stay.value} months")
     if d.shop_offers_tax_free == "no":
         reasons.append("the shop does not offer tax-free sales")
     store_total = d.same_store_total_local or d.price_local
     if minimum:
-        amount, comparison, scope = minimum
-        too_low = store_total <= amount.value if comparison == "over" else store_total < amount.value
-        if too_low:
+        meets, measured, need, amount, scope = minimum
+        if not meets:
             cite(amount)
-            need = "over" if comparison == "over" else "at least"
-            reasons.append(f"the {scope} total ({local(store_total, cur)}) must be {need} {local(amount.value, cur)}")
+            shown = local(store_total, cur) if measured == store_total else f"{local(measured, cur)} before tax"
+            reasons.append(f"the {scope} total ({shown}) must be {need}")
     if reasons:
         line = LineItem(label=label, low=ZERO, high=ZERO, kind="sourced", note="Not eligible: " + "; ".join(reasons) + ".", source_url=rule_url)
         return ZERO, ZERO, "not_eligible", line
@@ -292,20 +326,15 @@ def _refund(p: ComparisonProposal, d: DestinationQuote, cp: CountryPolicy, fx, c
         return ZERO, None, "not_calculated", line
 
     unconfirmed = []
-    if min_age and age_ok is None:
-        unconfirmed.append(f"age {min_age.value} or over")
-    elif not min_age:
-        unconfirmed.append("the minimum age rule")
-    if max_stay and p.stay_days is None:
-        unconfirmed.append(f"stay under {max_stay.value} months")
-    elif max_stay and p.stay_days is not None and p.stay_days >= max_stay.value * DAYS_PER_MONTH_MIN:
-        unconfirmed.append(f"stay under {max_stay.value} months (your stay is close to the limit)")
-    elif not max_stay:
-        unconfirmed.append("the maximum stay rule")
     if d.shop_offers_tax_free == "unknown":
         unconfirmed.append("the shop offers tax-free sales")
     if minimum is None:
         unconfirmed.append("the minimum purchase rule")
+    claim = cp.min_claim_total()
+    if claim and (d.same_store_total_local or d.price_local) < claim.value:
+        cite(claim)
+        unconfirmed.append(f"your purchases in {cp.name} total at least {local(claim.value, cur)} (the minimum for a refund claim, counting every shop; "
+                           f"this shop's total is {local(d.same_store_total_local or d.price_local, cur)})")
     uncertain = bool(unconfirmed)
     if uncertain:
         assumptions.append(f"Not confirmed for {cp.name}: " + ", ".join(unconfirmed) + ". The low end of the refund assumes you get nothing back.")
@@ -315,6 +344,20 @@ def _refund(p: ComparisonProposal, d: DestinationQuote, cp: CountryPolicy, fx, c
         low = ZERO if uncertain else amount
         note = f"Refund the shop quoted: {local(d.quoted_refund_local, cur)}."
         return low, amount, "user_quoted", LineItem(label=label, low=-amount, high=-low, kind="user", note=note)
+
+    # An official refund table (Thailand) gives the refund directly, fee included, so it doesn't need the tax rate.
+    # It is read for the whole receipt (one shop's purchases, assumed on one receipt), and this item gets its share.
+    receipt = d.same_store_total_local or d.price_local
+    scheduled = cp.refund_for(receipt)
+    if scheduled is not None:
+        cite(scheduled)
+        item_local = scheduled.value * d.price_local / receipt
+        amount = money(item_local * fx)
+        low = ZERO if uncertain else amount
+        on = (f"on a {local(receipt, cur)} receipt, of which this item's share is {local(item_local, cur)}"
+              if receipt != d.price_local else f"on a {local(d.price_local, cur)} purchase")
+        note = f"{cp.name}'s official refund table gives {local(scheduled.value, cur)} back {on} (the operator's fee is built in)."
+        return low, amount, "estimated", LineItem(label=label, low=-amount, high=-low, kind="sourced", note=note, source_url=scheduled.source)
 
     rate = cp.get("vat_rate")
     if rate is None:
@@ -495,39 +538,17 @@ def _eligibility(p: ComparisonProposal, d: DestinationQuote, cp: CountryPolicy, 
         return [EligibilityCheck(label=f"{cp.name} has a tourist {tax_word} refund", status="fail",
                                  note=f"{cp.name} has no tourist {tax_word} refund for goods bought in shops.")]
 
-    def yes_no(answer: bool | None) -> str:
-        return "unknown" if answer is None else ("pass" if answer else "fail")
-
     checks = [EligibilityCheck(label="You live outside the destination (US resident)", status="pass", note="RefundRoute covers US residents only.")]
     if available is None:
         checks.append(EligibilityCheck(label=f"{cp.name} has a tourist {tax_word} refund", status="unknown", note="Its refund rules are not verified yet."))
-    min_age = cp.get("min_age")
-    if min_age:
-        checks.append(EligibilityCheck(label=f"You're {min_age.value} or older", status=yes_no(p.age_at_least.get(int(min_age.value)))))
-    else:
-        checks.append(EligibilityCheck(label="You meet the minimum age", status="unknown", note="The minimum age is not verified yet."))
-    max_stay = cp.get("max_stay_months")
-    if max_stay:
-        label = f"Your stay in {cp.name} is under {max_stay.value} months"
-        if p.stay_days is None:
-            checks.append(EligibilityCheck(label=label, status="unknown"))
-        elif p.stay_days > max_stay.value * DAYS_PER_MONTH_MAX:
-            checks.append(EligibilityCheck(label=label, status="fail", note=f"{p.stay_days} days."))
-        elif p.stay_days >= max_stay.value * DAYS_PER_MONTH_MIN:
-            checks.append(EligibilityCheck(label=label, status="unknown", note=f"{p.stay_days} days is close to the limit."))
-        else:
-            checks.append(EligibilityCheck(label=label, status="pass", note=f"{p.stay_days} days."))
-    else:
-        checks.append(EligibilityCheck(label="Your stay is short enough", status="unknown", note="The maximum stay is not verified yet."))
-    minimum = cp.min_purchase()
     store_total = d.same_store_total_local or d.price_local
+    minimum = _minimum_check(cp, store_total)
     what = "your total in that shop" if d.same_store_total_local else "this item alone"
     if minimum:
-        amount, comparison, scope = minimum
-        too_low = store_total <= amount.value if comparison == "over" else store_total < amount.value
-        need = "Over" if comparison == "over" else "At least"
-        checks.append(EligibilityCheck(label=f"{need} {local(amount.value, cp.currency)} spent ({scope})", status="fail" if too_low else "pass",
-                                       note=f"{local(store_total, cp.currency)}: {what}."))
+        meets, measured, need, amount, scope = minimum
+        shown = local(store_total, cp.currency) if measured == store_total else f"{local(measured, cp.currency)} before tax"
+        checks.append(EligibilityCheck(label=f"{need[0].upper() + need[1:]} spent ({scope})", status="pass" if meets else "fail",
+                                       note=f"{shown}: {what}."))
     else:
         checks.append(EligibilityCheck(label="Minimum purchase in one shop", status="unknown", note="The minimum is not verified yet."))
     checks.append(EligibilityCheck(
@@ -557,6 +578,9 @@ def _timeline(refund_status: str, cp: CountryPolicy, policy: Policy) -> list[Che
         else:
             shop = ["Ask before buying whether the shop offers tax-free shopping for tourists and what you need to show (usually your passport) and keep."]
             leaving = ["Follow the shop's instructions for validating the tax-free purchase before you check your bags, and keep the item with you in case customs asks to see it."]
+        age, stay = cp.get("min_age"), cp.get("max_stay_months")
+        rules = f" (France: {age.value} or older, staying under {stay.value} months)" if cp.code == "fr" and age and stay else ""
+        shop.append(f"Before you shop, check {cp.name}'s traveler rules{rules}: RefundRoute doesn't check minimum age or length of stay.")
         stages += [ChecklistStage(stage="shop", title="In the shop", items=shop),
                    ChecklistStage(stage="leaving", title=f"Leaving {cp.name}", items=leaving)]
     stages.append(ChecklistStage(stage="arriving_us", title="Arriving in the US", items=[

@@ -20,7 +20,7 @@ class Sourced:
     basis: str = "sourced"  # "assumption" = a team-approved estimate, labeled as such wherever it is used
 
 
-COUNTRY_CODES = ("fr", "it", "es", "nl", "jp", "gb", "kr", "ch")
+COUNTRY_CODES = ("fr", "it", "es", "nl", "de", "jp", "kr", "th")
 
 
 class CountryPolicy:
@@ -52,6 +52,28 @@ class CountryPolicy:
         if sourced is None or entry.get("comparison") not in ("over", "at_least"):
             return None
         return sourced, entry["comparison"], entry.get("scope") or "same shop"
+
+    def min_purchase_before_tax(self) -> bool:
+        """True if the minimum is measured excluding tax (Japan); listed prices include tax, so the calculator converts."""
+        return (self.raw.get("min_purchase_local") or {}).get("measured") == "excl_tax"
+
+    def min_claim_total(self) -> Sourced | None:
+        """A minimum for the whole refund claim, counting every shop (Thailand), or None."""
+        return _sourced(self.raw.get("min_claim_total_local"))
+
+    def refund_for(self, purchase_local: Decimal) -> Sourced | None:
+        """The refund from an official refund table (Thailand), in local currency, or None if there is no verified table."""
+        entry = self.raw.get("refund_schedule") or {}
+        if not entry.get("verified") or not entry.get("tiers"):
+            return None
+        tiers = sorted((Decimal(t["from"]), Decimal(t["refund"])) for t in entry["tiers"])
+        if purchase_local < tiers[0][0]:
+            amount = Decimal(0)
+        elif entry.get("above_from") and purchase_local >= Decimal(entry["above_from"]):
+            amount = purchase_local * Decimal(entry["above_share_of_price"])
+        else:
+            amount = next(refund for start, refund in reversed(tiers) if purchase_local >= start)
+        return Sourced(amount, entry["source"], entry.get("source_title", ""), entry["checked"])
 
     def fee_share(self) -> tuple[Sourced, Sourced] | None:
         entry = self.raw.get("fee_share") or {}

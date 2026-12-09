@@ -30,7 +30,7 @@ def _country(name, currency, places, vat=None, minimum=None, comparison="over", 
 FULL_POLICY = {
     "fx_usd_per_eur": _entry("1.08", as_of="2026-12-04"),
     "fx_usd_per_jpy": _entry("0.0065", as_of="2026-12-04"),
-    "fx_usd_per_gbp": _entry("1.30", as_of="2026-12-04"),
+    "fx_usd_per_thb": _entry("0.03", as_of="2026-12-04"),
     "us_returning_resident_exemption_usd": _entry("800"),
     "us_flat_duty_rate": _entry("0.03"),
     "us_flat_duty_band_usd": _entry("1000"),
@@ -42,7 +42,7 @@ FULL_POLICY = {
         # Test-only numbers for a second euro country and a non-euro one; NOT real policy values.
         "it": _country("Italy", "EUR", ["italy", "milan", "rome"], vat="0.10", minimum="50", comparison="at_least", min_age="18", max_stay="3"),
         "jp": _country("Japan", "JPY", ["japan", "tokyo"], vat="0.10", minimum="5000", comparison="at_least", fees=("0.10", "0.10")),
-        "gb": _country("United Kingdom", "GBP", ["uk", "london", "united kingdom"], available=False),
+        "th": _country("Thailand", "THB", ["thailand", "bangkok"], available=False),  # test-only: a country with no refund
         "es": _country("Spain", "EUR", ["spain", "madrid"], available=None),  # nothing verified yet
     },
 }
@@ -103,8 +103,6 @@ def make_proposal(**overrides) -> dict:
         "fr_price_eur": "2500.00",
         "us_tax_mode": "location",
         "us_tax_location": "New York City",
-        "age_16_or_over": True,
-        "stay_under_6_months": True,
         "shop_offers_tax_free": "yes",
         "provenance": {"us_price_usd": "user", "fr_price_eur": "user"},
     } | overrides
@@ -123,12 +121,5 @@ def to_new(values: dict) -> dict:
     if "fr_price_eur" in prov:
         dest["price_provenance"] = prov.pop("fr_price_eur")
     values["provenance"] = prov
-    age = values.pop("age_16_or_over", "unset")
-    if age != "unset" and "age_at_least" not in values:
-        # Yes/no answers to "Are you N or older?" for the minimum ages used in tests (FR 16; test-only IT 18).
-        values["age_at_least"] = {True: {16: True, 18: True}, False: {16: False, 18: False}, None: {}}[age]
-    stay = values.pop("stay_under_6_months", "unset")
-    if stay != "unset":
-        values["stay_days"] = {True: 10, False: 200, None: None}[stay]
     values["destinations"] = [dest]
     return values

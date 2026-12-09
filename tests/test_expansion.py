@@ -28,7 +28,7 @@ def multi(*dests, **overrides):
 FR = {"country": "fr", "price_local": "1200", "price_provenance": "user", "shop_offers_tax_free": "yes"}
 IT = {"country": "it", "price_local": "1100", "price_provenance": "user", "shop_offers_tax_free": "yes"}
 JP = {"country": "jp", "price_local": "180000", "price_provenance": "user", "shop_offers_tax_free": "yes"}
-GB = {"country": "gb", "price_local": "1000", "price_provenance": "user"}
+TH = {"country": "th", "price_local": "30000", "price_provenance": "user"}
 ES = {"country": "es", "price_local": "1150", "price_provenance": "user"}
 
 
@@ -54,31 +54,15 @@ def test_non_euro_destination_uses_its_currency(policy):
     assert r.refund_status == "estimated"
 
 
-def test_country_minimum_and_age_rules(policy):
-    # Italy (test numbers): at least €50, age 18+.
-    assert result_for(policy, IT, age_16_or_over=False).refund_status == "not_eligible"  # age 15 < 18
+def test_country_minimum(policy):
+    # Italy (test numbers): at least €50.
     small = {**IT, "price_local": "40"}
     r = result_for(policy, small, us_price_usd="60")
     assert r.refund_status == "not_eligible" and "at least €50.00" in r.dest_lines[1].note
 
 
-def test_age_question_follows_the_destinations(catalog, policy):
-    # "Are you N or older?" is asked per minimum age of the countries on the card (FR 16, test-only IT 18).
-    def missing(p):
-        _, errors, _ = approve(p, policy, catalog)
-        return [e for e in errors if "or older?" in e]
-
-    assert missing(multi(FR, age_16_or_over=None)) == ["Please answer at the top of the card: Are you 16 or older?"]
-    both = missing(multi(FR, IT, age_16_or_over=None))
-    assert len(both) == 2 and "16 or older" in both[0] and "18 or older" in both[1]
-    assert missing(multi(ES, age_16_or_over=None)) == []  # no verified minimum age: nothing to ask
-    # Old for Italy but not France's question: only the answered ones count.
-    r = result_for(policy, IT, age_at_least={16: True, 18: False})
-    assert r.refund_status == "not_eligible" and "18 or older" in r.dest_lines[1].note
-
-
 def test_no_refund_scheme_is_zero_with_citation(policy):
-    r = result_for(policy, GB)
+    r = result_for(policy, TH)
     assert r.refund_status == "no_scheme" and r.dest_lines[1].low == 0 and r.dest_lines[1].source_url
 
 
@@ -89,19 +73,66 @@ def test_unverified_country_refund_not_calculated(policy_raw):
     assert any("Spain" in n for n in r.not_included)
 
 
-def test_stay_in_days_compared_conservatively(policy):
-    assert result_for(policy, FR, stay_under_6_months=False).refund_status == "not_eligible"  # 200 days > 6 × 31
-    near = ComparisonProposal.model_validate(multi(FR) | {"stay_days": 175})  # between 6 × 28 and 6 × 31
-    r = calculate(near, policy)
-    assert r.refund_status == "estimated" and r.dest_lines[1].high == 0  # low end of refund (shown as high) is 0
-    assert any("close to the limit" in a for a in r.assumptions)
+def test_refund_table_gives_the_tier_amount(policy_raw):
+    from tests.conftest import _country
+    policy_raw["countries"]["th"] = _country("Thailand", "THB", ["thailand"], vat="0.07", minimum="2000", comparison="at_least")
+    policy_raw["countries"]["th"]["refund_schedule"] = {
+        "tiers": [{"from": "2000", "refund": "80"}, {"from": "100000", "refund": "5980"}, {"from": "104000", "refund": "6240"}],
+        "above_from": "200000", "above_share_of_price": "0.061",
+        "source": "https://example.test/table", "checked": "2026-12-08", "verified": True,
+    }
+    policy = Policy(policy_raw)
+    cp = policy.country("th")
+    assert cp.refund_for(Decimal("1999")).value == 0
+    assert cp.refund_for(Decimal("103999.99")).value == Decimal("5980")
+    assert cp.refund_for(Decimal("104000")).value == Decimal("6240")
+    assert cp.refund_for(Decimal("250000")).value == Decimal("15250.000")  # 6.1% of the price
+    r = result_for(policy, {"country": "th", "price_local": "100000", "price_provenance": "user"})
+    refund = r.dest_lines[1]
+    assert r.refund_status == "estimated" and refund.kind == "sourced"
+    assert refund.low == refund.high == Decimal("-179.40")  # ฿5,980 × 0.03
+    policy_raw["countries"]["th"]["refund_schedule"]["verified"] = False  # unverified table: falls back to the bounded range
+    assert result_for(Policy(policy_raw), {"country": "th", "price_local": "100000", "price_provenance": "user"}).refund_status == "bounded"
+
+
+def test_minimum_measured_before_tax(policy_raw):
+    policy_raw["countries"]["jp"]["min_purchase_local"]["measured"] = "excl_tax"  # ¥5,000 before the 10% tax
+    policy = Policy(policy_raw)
+    jp = lambda price: {"country": "jp", "price_local": price, "price_provenance": "user"}
+    below = result_for(policy, jp("5400"))  # ¥4,909 before tax
+    assert below.refund_status == "not_eligible" and "before tax" in below.dest_lines[1].note
+    assert result_for(policy, jp("5500")).refund_status != "not_eligible"  # exactly ¥5,000 before tax
+
+
+def test_per_receipt_minimum_lists_the_one_receipt_assumption(policy_raw):
+    policy_raw["countries"]["it"]["min_purchase_local"]["scope"] = "per invoice"
+    r = result_for(Policy(policy_raw), IT)
+    assert any("single receipt" in a for a in r.assumptions)
+    assert not any("single receipt" in a for a in result_for(Policy(policy_raw), FR).assumptions)  # France: per shop, per day
+
+
+def test_refund_table_per_receipt_and_claim_minimum(policy_raw):
+    from tests.conftest import _country
+    th = _country("Thailand", "THB", ["thailand"], minimum="2000", comparison="at_least")  # no verified VAT rate: the table doesn't need it
+    th["refund_schedule"] = {"tiers": [{"from": "2000", "refund": "80"}, {"from": "10000", "refund": "500"}],
+                             "source": "https://example.test/table", "checked": "2026-12-08", "verified": True}
+    th["min_claim_total_local"] = {"value": "5000", "source": "https://example.test/claim", "checked": "2026-12-08", "verified": True}
+    policy_raw["countries"]["th"] = th
+    policy = Policy(policy_raw)
+    # ฿4,000 item on a ฿10,000 receipt: the receipt's ฿500 refund, 40% of it for this item.
+    r = result_for(policy, {"country": "th", "price_local": "4000", "same_store_total_local": "10000", "price_provenance": "user"})
+    assert r.refund_status == "estimated" and r.dest_lines[1].low == r.dest_lines[1].high == Decimal("-6.00")  # ฿200 × 0.03
+    # A ฿3,000 shop total is under the ฿5,000 claim minimum: other shops may make it up, so the low end is 0.
+    small = result_for(policy, {"country": "th", "price_local": "3000", "price_provenance": "user"})
+    assert small.dest_lines[1].high == 0 and small.dest_lines[1].low < 0
+    assert any("5,000" in a for a in small.assumptions)
 
 
 # --- ranking ---
 
 
 def test_ranking_by_guaranteed_saving(policy):
-    results = [result_for(policy, d) for d in (FR, IT, JP, GB, ES)]
+    results = [result_for(policy, d) for d in (FR, IT, JP, TH, ES)]
     ranking = rank_places(results)
     order = [row.country for row in ranking.ranked]
     lows = [row.savings_low_usd for row in ranking.ranked]
@@ -193,7 +224,7 @@ def test_propose_suggestions_only_with_suggested_ids(catalog, policy):
 def test_suggestions_approval_ranks_items_by_best_destination(catalog, policy):
     _set(catalog.get("lv-neverfull-mm"), "it", 1400, "https://example.test/lv-it")  # cheaper than its FR price
     payload = {"category": "handbags", "product_ids": ["chanel-classic-flap-medium", "lv-neverfull-mm", "chanel-classic-flap-large"],
-               "us_tax_mode": "location", "us_tax_location": "New York City", "age_at_least": {"16": True, "18": True}, "stay_days": 10, "provenance": {}}
+               "us_tax_mode": "location", "us_tax_location": "New York City", "provenance": {}}
     outcome, errors, _ = approve(payload, policy, catalog)
     assert errors == [] and outcome["kind"] == "suggestions"
     result = outcome["result"]
@@ -218,14 +249,20 @@ def test_fx_fallback_per_currency(policy):
 
 
 def test_real_policy_new_fx_fallbacks_unverified(real_policy):
-    for cur in ("JPY", "GBP", "KRW", "CHF"):
+    for cur in ("JPY", "KRW", "THB"):
         assert real_policy.get(f"fx_usd_per_{cur.lower()}") is None  # stored but not yet verified by a person
 
 
-def test_real_policy_new_countries_have_no_verified_numbers(real_policy):
-    for code in ("it", "es", "nl", "jp", "gb", "kr", "ch"):
+def test_real_policy_verification_state(real_policy):
+    # Christina verified these on 2026-12-08; Thailand is still waiting for her check.
+    for code in ("it", "es", "nl", "de", "jp", "kr"):
         c = real_policy.country(code)
-        assert c.get("vat_rate") is None and c.flag("refund_available") is None and c.fee_share() is None
+        assert c.get("vat_rate") and c.flag("refund_available") and c.min_purchase()
+        fees = c.fee_share()  # team decision 2026-12-08: France's 25-40% everywhere else, labeled as an assumption
+        assert fees[0].basis == "assumption" and (fees[0].value, fees[1].value) == (Decimal("0.25"), Decimal("0.40"))
+    th = real_policy.country("th")
+    assert th.fee_share() is None  # Thailand uses its official refund table instead
+    assert th.refund_for(Decimal("100000")) is None and th.min_claim_total() is None  # not yet verified
 
 
 # --- price search: many markets, throttle ---
