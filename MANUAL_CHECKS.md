@@ -75,7 +75,7 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 
 ## 4b. Grader task numbers
 
-- Grader task 1 in `README.md` quotes the result at the stored rate (1 EUR = 1.0801 USD): $2,438.80 in NYC, about $1,491–$1,533 in Paris, $26.22 duty, France cheaper by about $906–$948, verdict "Save over $900 in Paris". The deployed app uses the live ECB rate, so on the day the figures move a little (on 2026-12-07 the verdict read "Save over $890"). The README says so; recheck the wording after any change to `policy.json` or the catalog.
+- Grader task 1 in `README.md` quotes the result at the stored rate (1 EUR = 1.0801 USD): $2,438.80 in NYC, about $1,491–$1,533 in Paris, $26.22 duty, France cheaper by about $906–$948, verdict "Save over $900 in France" (since the 12/8 merge; was "in Paris"). The deployed app uses the live ECB rate, so on the day the figures move a little (on 2026-12-07 the verdict read "Save over $890"). The README says so; recheck the wording after any change to `policy.json` or the catalog.
 - Grader task 2 changed on 2026-12-07 from the Chanel Classic Flap to the LV Neverfull (asks MM or GM; answering MM gives the task 1 review card). Checked against the model twice.
 
 ## 5. Deployment and submission
@@ -86,6 +86,7 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 - [ ] Both authors' IDs for `submission.json`.
 - [ ] Redeploy: the live site still runs the 2026-12-06 version (without Gaby's review-card messages, the search filters, the new examples or the visual results page).
 - [ ] Rehearse the three grader tasks on the deployed URL in a fresh browser, after the redeploy (task 2 changed on 2026-12-07).
+- [ ] Try the two live-search examples on the start page (changed 2026-12-09) on the deployed URL: *Hermès Oran sandals in Milan* (does the Italy search find the same sandal, or does the agent ask for the price?) and *Longchamp Le Pliage cheapest places* (does it ask which model first; does it finish in about 2 minutes; is Thailand listed as not calculated?). README → "Example prompts on the start page" describes what they should do without figures, because their prices are live. Correct the README if what you see differs.
 
 ---
 

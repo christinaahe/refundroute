@@ -210,6 +210,12 @@
   .dest-name small { font: 400 11px var(--mono); letter-spacing: .12em; color: var(--muted); }
   button.small { padding: 4px 12px; font-size: 12px; }
   #dest-add select { padding: 8px 10px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--tint); color: var(--ink); }
+  .rank-table { width: 100%; }
+  .rank-table th.amt { text-align: right; }
+  .rank-table tr.home td { background: var(--tint); font-weight: 600; }
+  .rank-table tr.home td.rank { font-size: 16px; }
+  .rank-table td.amt .more { color: var(--accent); }
+  .rank-table td.amt .sub { display: block; font: 400 11px var(--mono); color: var(--muted); }
   .rank-table th { text-align: left; font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 6px 4px; }
   .rank-table td.rank { width: 34px; font: 600 20px var(--display); color: var(--accent); }
   .rank-table tr.detail-row td { border-top: 0; padding-top: 0; }
@@ -265,7 +271,12 @@
   .wf-group { margin: 10px 0 4px; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
   .wf-group small { font: 400 11.5px var(--sans); letter-spacing: 0; text-transform: none; }
   .wf-row { display: grid; grid-template-columns: minmax(140px, 36%) 1fr 128px; gap: 12px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
-  .wf-row.total { font-weight: 700; border-top: 2px solid var(--ink); }
+  /* Totals: a tinted band instead of a heavy rule, with a larger amount. The negative margin keeps the
+     content box (and so the bar scale and the dashed US line) aligned with the rows above. */
+  .wf-row.total { margin: 6px -12px 2px; padding: 9px 12px; border-top: 0; border-radius: 10px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--line); }
+  .wf-row.total + .wf-group { margin-top: 18px; }
+  .wf-row.total .wf-label { font: 600 15px var(--display); }
+  .wf-row.total .wf-amt { font: 700 16px var(--mono); color: var(--ink); }
   .wf-label { line-height: 1.3; }
   .wf-label .badge { margin-left: 4px; }
   .wf-amt { text-align: right; font: 13px var(--mono); font-variant-numeric: tabular-nums; }
@@ -500,27 +511,15 @@
         <a tabindex="0" data-ex="I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?">
           <svg class="ic"><use href="#i-bag"/></svg><span><b>Check one trip</b><q>Is the Louis Vuitton Neverfull MM cheaper in Paris? I live in NYC.</q>
           <small>You get a review card to check, then the real cost there vs. at home.</small></span></a>
-        <a tabindex="0" data-ex="I live in NYC. Where are the top 5 places to buy the Louis Vuitton Neverfull MM?">
-          <svg class="ic"><use href="#i-globe"/></svg><span><b>Find the cheapest places</b><q>Where are the top 5 places to buy the Louis Vuitton Neverfull MM?</q>
-          <small>Checks all eight countries and ranks them by what you'd save. Live price searches can take a minute or two.</small></span></a>
-        <a tabindex="0" data-ex="I live in NYC and I'm going shopping abroad. Which handbags have the biggest savings?">
-          <svg class="ic"><use href="#i-plus"/></svg><span><b>Get suggestions</b><q>I'm going shopping abroad. Which handbags have the biggest savings?</q>
-          <small>The top 3 items from checked prices, each with its best country.</small></span></a>
-        <a tabindex="0" data-ex="How much is the Louis Vuitton Neverfull in Paris vs New York City?">
-          <svg class="ic"><use href="#i-suitcase"/></svg><span><b>An item that comes in sizes</b><q>How much is the Louis Vuitton Neverfull in Paris vs New York?</q>
-          <small>The agent asks which size (MM or GM) before it compares anything.</small></span></a>
-        <a tabindex="0" data-ex="I live in NYC and I'm going to Paris. Are the Hermès Oran sandals cheaper there?">
-          <svg class="ic"><use href="#i-shoe"/></svg><span><b>Compare a pair of shoes</b><q>Are the Hermès Oran sandals cheaper in Paris? I live in NYC.</q>
-          <small>Uses prices checked on Hermès's own US and French sites.</small></span></a>
-        <a tabindex="0" data-ex="I live in NYC. The Zara straight-fit blazer with shoulder pads in mid-green is €89.95 at Zara in Paris. Is it cheaper there? Look up the US price.">
-          <svg class="ic"><use href="#i-hanger"/></svg><span><b>Look up a price online</b><q>A Zara blazer is €89.95 in Paris. Is that cheaper than in NYC?</q>
-          <small>The agent searches Zara's US store and shows the listing for you to check.</small></span></a>
+        <a tabindex="0" data-ex="I live in NYC and I'm going to Milan. Are Hermès Oran sandals cheaper there?">
+          <svg class="ic"><use href="#i-suitcase"/></svg><span><b>Look up a price abroad</b><q>Are Hermès Oran sandals cheaper in Milan? I live in NYC.</q>
+          <small>Uses the checked US price and searches live listings in Italy; you confirm the listing is the same item.</small></span></a>
         <a tabindex="0" data-ex="Can I get the VAT back if I buy two things in different shops for €60 each?">
           <svg class="ic"><use href="#i-receipt"/></svg><span><b>Check a VAT refund rule</b><q>Can I get the VAT back on two €60 items from different shops?</q>
           <small>Answered from France's official rules, with sources linked.</small></span></a>
-        <a tabindex="0" data-ex="How much duty will I pay bringing a $1,500 bag back from Japan?">
-          <svg class="ic"><use href="#i-stamp"/></svg><span><b>Estimate US customs</b><q>How much duty on a $1,500 bag brought back from Japan?</q>
-          <small>Explains the duty-free allowance and duty, citing US customs rules.</small></span></a>
+        <a tabindex="0" data-ex="I live in NYC. Where in the world is the Longchamp Le Pliage cheapest to buy? Give me the top places.">
+          <svg class="ic"><use href="#i-globe"/></svg><span><b>Find the cheapest places</b><q>Where in the world is the Longchamp Le Pliage cheapest to buy?</q>
+          <small>Checks all eight countries and ranks them by what you'd save. Live price searches can take a minute or two.</small></span></a>
       </div>
     </div>
     </div>
@@ -770,7 +769,6 @@ const FIELDS = {
     ["us_tax_location", "US purchase location", "text"],
     ["us_tax_rate_percent", "Sales tax rate (%)", "number"],
   ],
-  questions: [],
   optional: [
     ["other_purchases_usd", "Other goods you'll bring home (USD)", "number"],
     ["duty_rate_percent", "US duty rate for this item (%), if you know it", "number"],
@@ -801,9 +799,9 @@ function showReview(p, kind = "comparison") {
   document.querySelectorAll(".suggest-only").forEach(el => el.classList.toggle("hidden", !isSuggest));
   for (const [group, fields] of Object.entries(FIELDS)) {
     const box = $(`fields-${group}`);
+    if (!box) continue;
     box.innerHTML = "";
     if (group === "item" && isSuggest) continue;
-    if (group === "questions") continue;
     fields.forEach(f => box.appendChild(renderField(proposal, "", ...f)));
   }
   if (isSuggest) renderSuggestItems(); else { renderUsListing(); renderDestinations(); }
@@ -1122,7 +1120,6 @@ function amount(low, high) {
   if (high === null) return `${fmt(low)} or more`;
   return Number(low) === Number(high) ? fmt(low) : `${fmt(low)} to ${fmt(high)}`;
 }
-const pctText = (lo, hi) => lo === null || lo === undefined ? "" : (hi !== null && hi !== undefined && Number(hi) !== Number(lo) ? `${lo}%–${hi}%` : `${lo}%`);
 const KIND = { calculated: "calculated", sourced: "sourced", user: "you", assumption: "assumption", not_calculated: "not calculated", found_online: "found online" };
 const list = (title, items) => items.length ? `<h3>${title}</h3><ul class="compact">${items.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : "";
 
@@ -1146,15 +1143,46 @@ function breakdown(r) {
     <h3>Sources</h3><ul class="compact">${r.citations.map(c => `<li><a href="${escapeAttr(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a> (checked ${escapeHtml(c.checked)})</li>`).join("")}</ul>`;
 }
 
-function rankRows(rows, nameOf) {
+// Total cost at a destination after refund and customs: the server's net cost, or, for a row ranked
+// before the above-band duty, the US total minus that saving (so the two columns always agree).
+function costRange(best, usTotal) {
+  const r = best.result;
+  if (r && !best.before_duty && r.dest_net_low_usd !== null && r.dest_net_high_usd !== null) return [Number(r.dest_net_low_usd), Number(r.dest_net_high_usd)];
+  if (usTotal === null || usTotal === undefined || best.savings_low_usd === null || best.savings_high_usd === null) return null;
+  const t = Number(usTotal);
+  return [t - Number(best.savings_high_usd), t - Number(best.savings_low_usd)];
+}
+function costThere(best, usTotal) {
+  const c = costRange(best, usTotal);
+  return c ? amount(c[0].toFixed(2), c[1].toFixed(2)) : "–";
+}
+// Under a price in the cheapest-places table: "cheapest", or how much more it costs than the cheapest option
+// (the US included). Compared on the high end of each cost, the same end the ranking uses (the saving you can count on).
+function vsCheapestText(high, cheapest) {
+  if (high === null || cheapest === null) return "";
+  const diff = high - cheapest;
+  return `<span class="sub">${diff < 0.005 ? "cheapest" : `${fmt(diff.toFixed(2))} more than the cheapest`}</span>`;
+}
+
+// "You save $31.37 to $32.77", or "$22.48 to $27.00 more" when the destination costs more than the US.
+function rankSavingText(lo, hi) {
+  if (lo === null && hi === null) return "–";
+  if (lo !== null && hi !== null && Number(hi) < 0) return `<span class="more">${amount((-Number(hi)).toFixed(2), (-Number(lo)).toFixed(2))} more</span>`;
+  if (lo !== null && Number(lo) < 0) return `${amount(lo, hi)}<span class="sub">may cost more</span>`;
+  return amount(lo, hi);
+}
+
+// usTotalOf(row) gives the US price (with tax) the row is compared against; cheapest, if given, is the lowest
+// cost among the ranked options (US included), for the "more than the cheapest" line.
+function rankRows(rows, nameOf, usTotalOf, cheapest = null) {
   return rows.map(row => {
     const best = row.best === undefined ? row : row.best;
-    const ok = best && best.rank !== null && best.savings_low_usd !== null;
     const beforeDuty = best && best.before_duty
       ? `<div class="note"><span class="badge not_calculated">before duty</span> plus US duty on ${fmt(best.above_band_usd)} at the item's own tariff rate</div>` : "";
+    const known = best && best.savings_low_usd !== null;
     return `<tr><td class="rank">${row.rank ?? "–"}</td><td>${nameOf(row)}${row.reason ? `<div class="note">Not ranked: ${escapeHtml(row.reason)}</div>` : ""}${beforeDuty}</td>
-      <td class="amt">${ok || (best && best.savings_low_usd !== null) ? amount(best.savings_low_usd, best.savings_high_usd) : "–"}</td>
-      <td class="amt">${best ? pctText(best.percent_low, best.percent_high) : ""}</td></tr>
+      <td class="amt">${known ? costThere(best, usTotalOf(row)) + (cheapest !== null && row.rank != null ? vsCheapestText(costRange(best, usTotalOf(row))?.[1] ?? null, cheapest) : "") : "–"}</td>
+      <td class="amt">${known ? rankSavingText(best.savings_low_usd, best.savings_high_usd) : "–"}</td></tr>
       ${best && best.result ? `<tr class="detail-row"><td></td><td colspan="3"><details><summary>Show the breakdown</summary>${breakdown(best.result)}</details></td></tr>` : ""}`;
   }).join("");
 }
@@ -1285,17 +1313,27 @@ function showResult(kind, r) {
   if (kind === "ranking") {
     title = escapeHtml(r.product_name);
     code = passCode(r.product_name, "TOP");
-    body = `<p class="note">Ranked by the saving you can count on (the low end of each range). US price with tax: ${fmt(r.us_total_usd)}.</p>
-      <table class="rank-table"><thead><tr><th>#</th><th>Where</th><th>Saving vs US</th><th>%</th></tr></thead><tbody>
-      ${rankRows(r.ranked, row => escapeHtml(row.country_name))}</tbody></table>
-      ${r.unranked.length ? `<h3>Also compared</h3><table class="rank-table"><tbody>${rankRows(r.unranked, row => escapeHtml(row.country_name))}</tbody></table>` : ""}`;
+    const usTotal = () => r.us_total_usd;
+    const head = `<thead><tr><th>#</th><th>Where</th><th class="amt">You pay</th><th class="amt">You save</th></tr></thead>`;
+    // The US sits where it falls in the order: above it, places surely cheaper than home; below, places that may cost more.
+    const cheaper = r.ranked.filter(x => Number(x.savings_low_usd) > 0), notCheaper = r.ranked.filter(x => Number(x.savings_low_usd) <= 0);
+    const highs = r.ranked.map(x => costRange(x, r.us_total_usd)?.[1]).filter(x => x !== undefined && x !== null);
+    const cheapest = Math.min(Number(r.us_total_usd), ...highs);
+    const usRow = `<tr class="home"><td class="rank">🏠</td><td>United States <span class="note">(buy at home, with sales tax)</span></td><td class="amt">${fmt(r.us_total_usd)}${vsCheapestText(Number(r.us_total_usd), cheapest)}</td><td class="amt">–</td></tr>`;
+    body = `<p class="note">"You pay" is the price after the tax refund and US customs; "You save" is the difference from buying it at home in the US. Ranked by the saving you can count on (the low end of each range); places below the US may cost more than buying at home.</p>
+      <table class="rank-table">${head}<tbody>
+      ${rankRows(cheaper, row => escapeHtml(row.country_name), usTotal, cheapest)}${usRow}${rankRows(notCheaper, row => escapeHtml(row.country_name), usTotal, cheapest)}</tbody></table>
+      ${r.unranked.length ? `<h3>Also compared</h3><table class="rank-table">${head}<tbody>${rankRows(r.unranked, row => escapeHtml(row.country_name), usTotal)}</tbody></table>` : ""}`;
   } else if (kind === "suggestions") {
     title = `Top ${r.top_n} ${escapeHtml(r.category.replaceAll("_", " "))}`;
     code = passCode(r.category, "SUG");
-    body = `<p class="note">Each item at its best destination, ranked by the dollar saving you can count on; the percentage is next to it. Only items with checked catalog prices are included.</p>
-      <table class="rank-table"><thead><tr><th>#</th><th>Item · where</th><th>Saving vs US</th><th>%</th></tr></thead><tbody>
-      ${rankRows(r.ranked, row => `${escapeHtml(row.product_name)}${row.best ? ` · <strong>${escapeHtml(row.best.country_name)}</strong>` : ""}`)}</tbody></table>
-      ${r.unranked.length ? `<h3>Also considered</h3><table class="rank-table"><tbody>${rankRows(r.unranked, row => escapeHtml(row.product_name))}</tbody></table>` : ""}`;
+    const usOf = (row) => row.best?.result?.us_total_usd ?? null;
+    const usLine = (row) => usOf(row) !== null ? `<div class="note">US price with tax: ${fmt(usOf(row))}</div>` : "";
+    const head = `<thead><tr><th>#</th><th>Item · where</th><th class="amt">You pay there</th><th class="amt">You save</th></tr></thead>`;
+    body = `<p class="note">Each item at its best destination. "You pay there" is the price after the tax refund and US customs; "You save" is the difference from the US price. Ranked by the saving you can count on. Only items with checked catalog prices are included.</p>
+      <table class="rank-table">${head}<tbody>
+      ${rankRows(r.ranked, row => `${escapeHtml(row.product_name)}${row.best ? ` · <strong>${escapeHtml(row.best.country_name)}</strong>` : ""}${usLine(row)}`, usOf)}</tbody></table>
+      ${r.unranked.length ? `<h3>Also considered</h3><table class="rank-table">${head}<tbody>${rankRows(r.unranked, row => `${escapeHtml(row.product_name)}${usLine(row)}`, usOf)}</tbody></table>` : ""}`;
   } else {
     title = escapeHtml(r.product_name);
     code = passCode(r.product_name, iso3(r.country));
