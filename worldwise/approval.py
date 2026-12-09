@@ -7,11 +7,11 @@ the calculator for every included destination and ranks the results.
 
 from pydantic import ValidationError
 
-from refundroute.calculator import CalculationError, calculate
-from refundroute.fx import current_rate
-from refundroute.policy import Policy
-from refundroute.ranking import rank_places, skipped_row
-from refundroute.schemas import ComparisonProposal, DestinationQuote
+from worldwise.calculator import CalculationError, calculate
+from worldwise.fx import current_rate
+from worldwise.policy import Policy
+from worldwise.ranking import rank_places, skipped_row
+from worldwise.schemas import ComparisonProposal, DestinationQuote
 
 # Questions only the traveler can answer. The review card cannot be approved with these blank.
 # Age and length of stay used to be asked here; since 2026-12-08 they aren't checked (the result tells the

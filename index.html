@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RefundRoute</title>
+<title>Worldwise</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -443,7 +443,7 @@
           <div class="logo">RR</div>
           <svg class="wing r" viewBox="0 0 34 18"><path d="M33 9H8M33 5H12C8 5 4 4 1 2M33 13H14c-4 0-8 1-11 3"/></svg>
         </div>
-        <div><h1>RefundRoute</h1><div class="motto">New York · 8 countries · Tax-free shopping</div></div>
+        <div><h1>Worldwise</h1><div class="motto">New York · 8 countries · Tax-free shopping</div></div>
       </div>
       <p>Should you buy it abroad or at home? Compare the real cost in eight countries, from Paris to Tokyo, after tax refunds and US customs, with the official rules cited. Check one trip, or find the cheapest places to buy an item.</p>
     </div>
@@ -1011,7 +1011,7 @@ function syncTaxFields() {
   document.querySelector('[data-field="us_tax_rate_percent"]')?.classList.toggle("hidden", mode !== "rate");
 }
 
-// Above the flat-rate band, US duty depends on the item's tariff (HTS) code, which RefundRoute doesn't classify.
+// Above the flat-rate band, US duty depends on the item's tariff (HTS) code, which Worldwise doesn't classify.
 // The user may enter the rate.
 function syncDutyField() {
   const f = document.querySelector('[data-field="duty_rate_percent"]');
@@ -1075,7 +1075,7 @@ $("approve").addEventListener("click", async () => {
     showResult(data.kind, data.result);
   } catch (err) {
     // Server down or unreachable: say so instead of silently doing nothing.
-    $("review-errors").innerHTML = `<p><strong>Couldn't reach RefundRoute.</strong> The server may have stopped or restarted. Check that it's running, then press Approve again; your answers are still here.</p>`;
+    $("review-errors").innerHTML = `<p><strong>Couldn't reach Worldwise.</strong> The server may have stopped or restarted. Check that it's running, then press Approve again; your answers are still here.</p>`;
     $("review-errors").scrollIntoView({ behavior: "smooth", block: "nearest" });
   } finally {
     updateNeedsYou();
@@ -1486,7 +1486,7 @@ function cartView(c, last) {
     <h3><svg class="ic"><use href="#i-passport"/></svg>US customs for the whole trip</h3>
     ${customs}
     <label class="field" style="max-width:260px">Other goods you'll bring home (USD)<input id="trip-other" type="number" min="0" step="any" value="${escapeAttr(tripOther)}"></label>
-    <p class="note">RefundRoute doesn't check France's traveler rules (16 or older, staying under 6 months): check them before you shop. The cart is kept only in this browser tab.</p>
+    <p class="note">Worldwise doesn't check France's traveler rules (16 or older, staying under 6 months): check them before you shop. The cart is kept only in this browser tab.</p>
     <details class="fold"><summary>Assumptions</summary><div class="fold-body"><ul class="compact">${c.assumptions.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div></details>
     <details class="fold"><summary>Sources (${c.citations.length})</summary><div class="fold-body">
       <ul class="compact">${c.citations.map(s => `<li><a href="${escapeAttr(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a> (checked ${escapeHtml(s.checked)})</li>`).join("")}</ul></div></details>

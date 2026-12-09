@@ -39,4 +39,4 @@ Summary in our words of the Korea Tourism Organization (VisitKorea) page "Duty F
 
 ## VAT rate
 
-- The VisitKorea page does not state the rate. The only official statement RefundRoute found is a National Tax Service Q&A for companies (https://www.nts.go.kr/english/na/ntt/selectNttInfo.do?nttSn=78077&mi=10788, dated 2015-09-01): a buyer without a tax invoice "cannot receive value added tax (VAT) deduction equivalent to 10 percent of the purchase price". That is consistent with a **10% VAT rate**, but it is an old page about business purchases, not a current rate table.
+- The VisitKorea page does not state the rate. The only official statement Worldwise found is a National Tax Service Q&A for companies (https://www.nts.go.kr/english/na/ntt/selectNttInfo.do?nttSn=78077&mi=10788, dated 2015-09-01): a buyer without a tax invoice "cannot receive value added tax (VAT) deduction equivalent to 10 percent of the purchase price". That is consistent with a **10% VAT rate**, but it is an old page about business purchases, not a current rate table.

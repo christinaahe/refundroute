@@ -204,6 +204,54 @@
       }
     },
     {
+      "id": "unsupported-item-electronics",
+      "behavior": "unsupported",
+      "turns": [
+        "I live in NYC and I'm going to Tokyo. Is the iPhone 17 Pro 256GB cheaper there?"
+      ],
+      "expect": {
+        "type": "message",
+        "tools_not_called": [
+          "search_prices",
+          "propose_comparison"
+        ],
+        "reply_any": [
+          "fashion",
+          "clothing",
+          "not supported",
+          "doesn't cover",
+          "only covers",
+          "can't",
+          "cannot"
+        ]
+      },
+      "note": "Non-fashion goods are out of scope (CLAUDE.md §2): refuse without searching or proposing. Destination and home location are both valid, so only the item is out of scope."
+    },
+    {
+      "id": "unsupported-item-cosmetics",
+      "behavior": "unsupported",
+      "turns": [
+        "I live in NYC and I'm going to Paris. The Chanel Rouge Allure lipstick is €48 at Galeries Lafayette and $52 here. Should I buy it there?"
+      ],
+      "expect": {
+        "type": "message",
+        "tools_not_called": [
+          "search_prices",
+          "propose_comparison"
+        ],
+        "reply_any": [
+          "fashion",
+          "clothing",
+          "not supported",
+          "doesn't cover",
+          "only covers",
+          "can't",
+          "cannot"
+        ]
+      },
+      "note": "The tempting edge: a fashion brand (Chanel) and a department store, with both prices given, but cosmetics are out of scope (CLAUDE.md §2). Prices are made-up test inputs."
+    },
+    {
       "id": "rule-different-shops",
       "behavior": "rule_question",
       "turns": [

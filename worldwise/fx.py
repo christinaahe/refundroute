@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
-from refundroute.policy import Policy
+from worldwise.policy import Policy
 
 # The ECB-only endpoint. Frankfurter's default v2 rates blend many central banks; v1 is deprecated.
 FRANKFURTER_BASE = "https://api.frankfurter.dev/v2/providers/ecb/rate/{currency}/usd"

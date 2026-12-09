@@ -68,7 +68,7 @@ class DestinationQuote(BaseModel):
     price_provenance: Provenance = "inferred"
     same_store_total_local: Decimal | None = Field(None, gt=0, le=1_000_000_000, description="Total in the same shop (the same day, where the country requires it), including this item. Null means just this item.")
     quoted_refund_local: Decimal | None = Field(None, ge=0, le=1_000_000_000, description="Refund the shop quoted, if the user knows it.")
-    # Assumed yes: people use RefundRoute to plan tax-free purchases; not asked on the review card.
+    # Assumed yes: people use Worldwise to plan tax-free purchases; not asked on the review card.
     shop_offers_tax_free: Literal["yes", "no", "unknown"] = "yes"
     usd_per_unit: Decimal | None = Field(None, gt=0, le=10, description="Only if the user gave their own exchange rate for this currency.")
 

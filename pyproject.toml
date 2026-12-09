@@ -1,5 +1,5 @@
 [project]
-name = "refundroute"
+name = "worldwise"
 version = "0.2.0"
 description = "Compare buying an item in France vs the US, net of VAT refund and US customs, with cited rules"
 requires-python = ">=3.11"

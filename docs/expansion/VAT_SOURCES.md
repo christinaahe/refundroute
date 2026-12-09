@@ -1,4 +1,4 @@
-# Official sources for RefundRoute's destinations
+# Official sources for Worldwise's destinations
 
 Compiled 2026-12-08 by Claude, for the team to check. It covers only the app's eight destinations: **France, Italy, Spain, Netherlands, Germany, Japan, South Korea, Thailand**. The UK and Switzerland were dropped on 2026-12-08 (no sourced numbers) and replaced by Germany and Thailand; countries outside the app's scope were removed from this file. The full GoodVAT CSV (34 countries) is kept unchanged in this folder as `vat-refund-by-country.csv`.
 
@@ -48,7 +48,7 @@ Columns that need no source: `tax_share_of_price` is computed (rate / (1 + rate)
 - **Minimum spend:** confirmed for all eight; the Netherlands' by the airport operator's page (the government decree is unread). Germany's CSV basis is wrong (gross, not net).
 - **Refund fee:** 25–40% team assumption everywhere except Thailand, which has an official refund table.
 - **Rules that matter for the calculator (handled 2026-12-08):**
-  - Italy (per invoice), South Korea (per receipt) and Germany (per delivery) apply the minimum per receipt. **Team decision:** RefundRoute assumes everything bought in one shop is on one receipt, and the result lists that assumption.
+  - Italy (per invoice), South Korea (per receipt) and Germany (per delivery) apply the minimum per receipt. **Team decision:** Worldwise assumes everything bought in one shop is on one receipt, and the result lists that assumption.
   - Japan measures its minimum **before tax** (`measured: excl_tax`): the calculator compares the price minus the tax in it.
   - Thailand: the refund comes from the official table instead of a fee range.
 - **Proposed CSV corrections for our countries:** Germany `minimum_basis` net → **gross**; France note: add "or same chain over up to 3 days (douane démarche page)"; Japan: mechanism is refund after export since 1 Nov 2026.

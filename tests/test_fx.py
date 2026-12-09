@@ -3,8 +3,8 @@ import json
 from datetime import date
 from decimal import Decimal
 
-import refundroute.fx as fx
-from refundroute.policy import Policy
+import worldwise.fx as fx
+from worldwise.policy import Policy
 
 REAL_FETCH = fx.fetch_live  # captured before the autouse fixture replaces it
 
@@ -47,8 +47,8 @@ def test_fallback_none_when_stored_rate_unverified(policy_raw):
 
 
 def test_live_quote_used_and_labeled_in_result(policy):
-    from refundroute.calculator import calculate
-    from refundroute.schemas import ComparisonProposal
+    from worldwise.calculator import calculate
+    from worldwise.schemas import ComparisonProposal
     from tests.conftest import make_proposal
 
     live = fx.FxQuote(Decimal("1.20"), "2026-12-04", fx.FRANKFURTER_URL, "ECB reference rate via Frankfurter (2026-12-04)", live=True)

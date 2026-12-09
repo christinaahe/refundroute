@@ -8,10 +8,10 @@ used (the line says "not calculated").
 
 from decimal import ROUND_HALF_UP, Decimal
 
-from refundroute.fx import FxQuote
-from refundroute.fx import fallback as fx_fallback
-from refundroute.policy import CountryPolicy, Policy, Sourced
-from refundroute.schemas import (
+from worldwise.fx import FxQuote
+from worldwise.fx import fallback as fx_fallback
+from worldwise.policy import CountryPolicy, Policy, Sourced
+from worldwise.schemas import (
     ChecklistStage,
     Citation,
     ComparisonProposal,
@@ -275,17 +275,17 @@ def traveler_caveat(cp: CountryPolicy) -> str:
     age, stay = cp.get("min_age"), cp.get("max_stay_months")
     known = [f"{age.value} or older" if age else "", f"staying under {stay.value} months" if stay else ""]
     known = " and ".join(k for k in known if k)
-    return (f"RefundRoute doesn't check the traveler rules: you must be a visitor who doesn't live in {cp.name}"
+    return (f"Worldwise doesn't check the traveler rules: you must be a visitor who doesn't live in {cp.name}"
             + (f" ({known})" if known else "") + ", and countries can also set a minimum age, a maximum length of stay and a deadline "
             "for taking the goods out. Check them on the official page before you shop.")
 
 
 def _receipt_assumption(cp: CountryPolicy, assumptions: list[str]) -> None:
-    """Most countries apply the minimum per receipt; RefundRoute treats one shop's purchases as one receipt."""
+    """Most countries apply the minimum per receipt; Worldwise treats one shop's purchases as one receipt."""
     minimum = cp.min_purchase()
     if minimum and any(w in minimum[2] for w in ("receipt", "invoice", "delivery")):
         assumptions.append(
-            f"In {cp.name} the minimum purchase applies {minimum[2]}. RefundRoute assumes everything you buy in one shop goes on a single receipt; "
+            f"In {cp.name} the minimum purchase applies {minimum[2]}. Worldwise assumes everything you buy in one shop goes on a single receipt; "
             "ask the shop to put all your items on one tax-free form, because separate receipts don't add up."
         )
 
@@ -443,7 +443,7 @@ def _customs(p, policy, item_value_usd, cite, assumptions, country_name, tax_wor
         above_label = f"US duty on the {usd(above_band)} above {usd(ceiling)}"
         if p.duty_rate_percent is not None:
             extra = money(above_band * p.duty_rate_percent / 100)
-            assumptions.append(f"Duty above {usd(ceiling)} uses the rate you entered ({p.duty_rate_percent}%); RefundRoute does not check tariff codes.")
+            assumptions.append(f"Duty above {usd(ceiling)} uses the rate you entered ({p.duty_rate_percent}%); Worldwise does not check tariff codes.")
             above_line = LineItem(label=f"{above_label} ({p.duty_rate_percent}%, your rate)", low=extra, high=extra, kind="user",
                                   note="Value above the flat-rate band is dutied at the item's own tariff (HTS) rate. You entered this rate.")
             return added + extra, added + extra, "user_rate", [flat_line, above_line], above_band
@@ -537,7 +537,7 @@ def _eligibility(p: ComparisonProposal, d: DestinationQuote, cp: CountryPolicy, 
         return [EligibilityCheck(label=f"{cp.name} has a tourist {tax_word} refund", status="fail",
                                  note=f"{cp.name} has no tourist {tax_word} refund for goods bought in shops.")]
 
-    checks = [EligibilityCheck(label="You live outside the destination (US resident)", status="pass", note="RefundRoute covers US residents only.")]
+    checks = [EligibilityCheck(label="You live outside the destination (US resident)", status="pass", note="Worldwise covers US residents only.")]
     if available is None:
         checks.append(EligibilityCheck(label=f"{cp.name} has a tourist {tax_word} refund", status="unknown", note="Its refund rules are not verified yet."))
     store_total = d.same_store_total_local or d.price_local
@@ -579,7 +579,7 @@ def _timeline(refund_status: str, cp: CountryPolicy, policy: Policy) -> list[Che
             leaving = ["Follow the shop's instructions for validating the tax-free purchase before you check your bags, and keep the item with you in case customs asks to see it."]
         age, stay = cp.get("min_age"), cp.get("max_stay_months")
         rules = f" (France: {age.value} or older, staying under {stay.value} months)" if cp.code == "fr" and age and stay else ""
-        shop.append(f"Before you shop, check {cp.name}'s traveler rules{rules}: RefundRoute doesn't check minimum age or length of stay.")
+        shop.append(f"Before you shop, check {cp.name}'s traveler rules{rules}: Worldwise doesn't check minimum age or length of stay.")
         stages += [ChecklistStage(stage="shop", title="In the shop", items=shop),
                    ChecklistStage(stage="leaving", title=f"Leaving {cp.name}", items=leaving)]
     stages.append(ChecklistStage(stage="arriving_us", title="Arriving in the US", items=[

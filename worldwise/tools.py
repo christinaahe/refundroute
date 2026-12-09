@@ -10,10 +10,10 @@ from decimal import Decimal
 
 from pydantic import ValidationError
 
-from refundroute import prices
-from refundroute.policy import Policy
-from refundroute.rules import RuleCorpus
-from refundroute.schemas import COUNTRY_CODES, PRICE_BASES, PROPOSAL_FIELDS, ComparisonProposal
+from worldwise import prices
+from worldwise.policy import Policy
+from worldwise.rules import RuleCorpus
+from worldwise.schemas import COUNTRY_CODES, PRICE_BASES, PROPOSAL_FIELDS, ComparisonProposal
 
 
 def _fn(name: str, description: str, properties: dict, required: list[str]) -> dict:
@@ -265,7 +265,7 @@ class Toolbox:
         other = sorted(place for place in OTHER_DESTINATIONS if re.search(rf"\b{re.escape(place)}\b", text))
         if other and not named_now:
             supported = ", ".join(c.name for c in self.policy.countries.values())
-            return [f"The user is asking about {', '.join(other)}, which RefundRoute doesn't support (supported: {supported}). "
+            return [f"The user is asking about {', '.join(other)}, which Worldwise doesn't support (supported: {supported}). "
                     "Do not propose; tell the user it isn't supported yet."]
         if not CHEAPEST_INTENT.search(self.user_text):
             named = self.policy.countries_named_in(self.user_text)  # anywhere in the conversation
@@ -376,7 +376,7 @@ class Toolbox:
             ]
         if p.duty_rate_percent is not None and p.duty_rate_percent not in rates_in(self.user_text):
             return [
-                f"duty_rate_percent {p.duty_rate_percent} is not a rate the user gave. Leave it null: RefundRoute does not "
+                f"duty_rate_percent {p.duty_rate_percent} is not a rate the user gave. Leave it null: Worldwise does not "
                 "classify items, and the user can enter a duty rate on the review card."
             ]
         if p.us_tax_mode in ("omitted", "included") and not re.search(r"\btax", self.user_text, re.IGNORECASE):
@@ -402,7 +402,7 @@ class Toolbox:
             ]
         return []
 
-# Destinations users ask about that RefundRoute does not support (supported ones come from policy.json places).
+# Destinations users ask about that Worldwise does not support (supported ones come from policy.json places).
 OTHER_DESTINATIONS = {
     "germany", "berlin", "munich", "china", "hong kong", "singapore", "dubai", "uae", "australia", "sydney",
     "canada", "toronto", "mexico", "portugal", "lisbon", "greece", "athens", "austria", "vienna", "belgium", "brussels",

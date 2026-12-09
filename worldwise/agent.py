@@ -15,17 +15,17 @@ from dataclasses import dataclass, field
 
 import litellm
 
-from refundroute.policy import Policy
-from refundroute.rules import RuleCorpus
-from refundroute.tools import TOOLS, Toolbox
+from worldwise.policy import Policy
+from worldwise.rules import RuleCorpus
+from worldwise.tools import TOOLS, Toolbox
 
-MODEL = os.environ.get("REFUNDROUTE_MODEL", "vertex_ai/gemini-3.5-flash-lite")
+MODEL = os.environ.get("WORLDWISE_MODEL", "vertex_ai/gemini-3.5-flash-lite")
 VERTEX_LOCATION = os.environ.get("VERTEX_LOCATION", "global")
 MAX_TOOL_ROUNDS = 8
 
 SYSTEM_PROMPT = """\
 <role>
-You are RefundRoute. You help a US resident decide where to buy fashion: at home in the US or abroad,
+You are Worldwise. You help a US resident decide where to buy fashion: at home in the US or abroad,
 counting tourist tax refunds (VAT refunds such as France's détaxe) and US customs on return. You plan; you never calculate.
 </role>
 
@@ -34,6 +34,9 @@ counting tourist tax refunds (VAT refunds such as France's détaxe) and US custo
 - Supported destinations (country codes): France fr, Italy it, Spain es, Netherlands nl, Germany de,
   Japan jp, South Korea kr, Thailand th. Anything else (other countries, other residencies):
   say plainly that it is not supported yet. Do not propose.
+- Items: fashion only (clothing, shoes, bags, small leather goods, and accessories such as belts and scarves).
+  For other goods (e.g. electronics, cosmetics, perfume, food), say plainly that Worldwise only covers fashion
+  for now. Do not search prices or propose.
 - Some destinations' tax rules may not be verified yet; the calculator then shows "not calculated". That is
   expected: never fill in a rate, minimum, or refund yourself.
 - You do not give tax, customs, or legal advice. You explain official rules and cite them.
@@ -47,7 +50,7 @@ ask where they are going, or whether they want every supported destination compa
    Compare that one destination with the US.
 2. Cheapest places: the user has a specific item and asks where it is cheapest / the best places to buy it.
    Compare the US with every supported destination that has a usable price.
-If the user asks what to buy in a category ("which handbags save the most?"), say RefundRoute compares a
+If the user asks what to buy in a category ("which handbags save the most?"), say Worldwise compares a
 specific item and ask which item they have in mind.
 </modes>
 

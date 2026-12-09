@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 
-from refundroute import DATA_DIR
+from worldwise import DATA_DIR
 
 
 @dataclass(frozen=True)

@@ -21,11 +21,11 @@ from decimal import Decimal
 
 from pydantic import ValidationError
 
-from refundroute.calculator import ZERO, CalculationError, calculate, flat_rate_duty, money, span, usd, eur, _verdict
-from refundroute.fx import FxQuote
-from refundroute.fx import fallback as fx_fallback
-from refundroute.policy import Policy
-from refundroute.schemas import (
+from worldwise.calculator import ZERO, CalculationError, calculate, flat_rate_duty, money, span, usd, eur, _verdict
+from worldwise.fx import FxQuote
+from worldwise.fx import fallback as fx_fallback
+from worldwise.policy import Policy
+from worldwise.schemas import (
     CartBrand,
     CartCustoms,
     CartItemResult,

@@ -1,6 +1,6 @@
-# RefundRoute
+# Worldwise
 
-**Should you buy it abroad or at home?** For clothes, shoes, bags and accessories from international brands (Zara and Nike to Louis Vuitton and Hermès), RefundRoute compares what an item really costs a US resident abroad vs in the US: the listed price, the tourist tax refund and its fees, and US customs duty on the way home. It covers eight destinations: France, Italy, Spain, the Netherlands, Germany, Japan, South Korea and Thailand. It uses official rules, cites them, and never guesses a number.
+**Should you buy it abroad or at home?** For clothes, shoes, bags and accessories from international brands (Zara and Nike to Louis Vuitton and Hermès), Worldwise compares what an item really costs a US resident abroad vs in the US: the listed price, the tourist tax refund and its fees, and US customs duty on the way home. It covers eight destinations: France, Italy, Spain, the Netherlands, Germany, Japan, South Korea and Thailand. It uses official rules, cites them, and never guesses a number.
 
 You describe what you want in a sentence, and the agent works out which of two things you're asking:
 
@@ -38,13 +38,13 @@ The start page has four example prompts. Click one to put it in the box, then cl
 
 | Concept | Group | File(s) |
 |---|---|---|
-| Filesystem RAG | RAG | `refundroute/rules.py`, `refundroute/tools.py`, `data/rules/` |
-| Structured output | Tools & Harnesses | `refundroute/schemas.py`, `refundroute/agent.py` |
-| Human-in-the-loop approval | Tools & Harnesses | `refundroute/approval.py`, `index.html` |
+| Filesystem RAG | RAG | `worldwise/rules.py`, `worldwise/tools.py`, `data/rules/` |
+| Structured output | Tools & Harnesses | `worldwise/schemas.py`, `worldwise/agent.py` |
+| Human-in-the-loop approval | Tools & Harnesses | `worldwise/approval.py`, `index.html` |
 | Evaluation suite (deterministic checks + model-as-judge) | Evaluation | `evals/cases.json`, `evals/run_evals.py`, `tests/` |
 
 - **Filesystem RAG:** `data/rules/` holds one markdown file per official source, with one or more files per country. The agent lists, keyword-searches, and reads these files, answers rule questions only from files it has read, and the UI shows those files as sources. If no file covers the question, it says it can't verify the rule.
-- **Structured output:** the agent ends a comparison turn by calling `propose_comparison` (one or more countries). The arguments are validated against the `ComparisonProposal` Pydantic model, and invalid ones go back to the model with the errors. After two rejected proposals in one message, the model must stop and ask. Extra checks in `refundroute/tools.py` reject a proposal that:
+- **Structured output:** the agent ends a comparison turn by calling `propose_comparison` (one or more countries). The arguments are validated against the `ComparisonProposal` Pydantic model, and invalid ones go back to the model with the errors. After two rejected proposals in one message, the model must stop and ask. Extra checks in `worldwise/tools.py` reject a proposal that:
   - uses a price the user never typed and the search didn't return;
   - uses a searched price that wasn't in the search results, or a listing for a different model;
   - uses a tax rate or location the user didn't give, or drops sales tax unprompted;
@@ -67,7 +67,7 @@ Every policy number is in `data/policy.json` with its source URL, checked date, 
 | 3% flat rate on the next $1,000 | [19 CFR 148.101](https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/xml/CFR-2025-title19-vol2-sec148-101.xml), [148.102](https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/xml/CFR-2025-title19-vol2-sec148-102.xml) | 2026-12-06 |
 | NYC sales tax 8.875%; clothing and footwear under $110 exempt | [NY Publication 718](https://www.tax.ny.gov/pdf/publications/sales/pub718.pdf), Publication 718-C | 2026-12-06 |
 
-Above $1,800 of goods, duty is at the item's own tariff rate, which RefundRoute doesn't look up. You can enter it on the review card; otherwise the result shows the saving before that duty and says so.
+Above $1,800 of goods, duty is at the item's own tariff rate, which Worldwise doesn't look up. You can enter it on the review card; otherwise the result shows the saving before that duty and says so.
 
 **Destinations:**
 
@@ -83,18 +83,18 @@ Above $1,800 of goods, duty is at the item's own tariff rate, which RefundRoute 
 | Thailand | not verified yet: shown as **not calculated** | not verified yet | [Thai Revenue Department](https://vrtmap.rd.go.th/gps/en/Conditions.aspx) (to check) |
 
 - **Refund operator fees, 25–40% of the tax, every verified country.** This is a **team assumption**: refund operators don't publish their fees. It's informed by [GoodVAT's 30% estimate for France](https://goodvat.com/guides/eu-vat/vat-refund-france/) and traveler reports. Every result labels it as an assumption, and you can enter the shop's quoted refund instead.
-- **Rules that apply per receipt or per invoice** (Italy, South Korea): RefundRoute assumes everything from one shop is on one receipt, and says so in the result.
+- **Rules that apply per receipt or per invoice** (Italy, South Korea): Worldwise assumes everything from one shop is on one receipt, and says so in the result.
 - **Minimum age and length of stay are not checked.** Most countries' official pages don't state them, so every result tells you to check that country's rules. France's verified rules are quoted: 16 or older, staying under 6 months.
 - **Listed prices are assumed to include tax** in every country (an interpretation call listed in `MANUAL_CHECKS.md`), and the shop is assumed to offer tax-free sales. The checklist tells you to ask the shop.
 - **Exchange rates:** the latest ECB reference rate for EUR, JPY, KRW and THB via [Frankfurter](https://frankfurter.dev), cached for 1 hour. If the service is unavailable, the euro falls back to the stored ECB rate (1.0801, 2026-12-04). The yen, won and baht fallbacks aren't verified yet, so those countries show as not calculated until the service is back. A rate you enter on the review card overrides both.
 
-The exchange rate is the ECB's mid-market reference rate. What you actually pay depends on your card's conversion rate and any foreign transaction fee, which RefundRoute doesn't include; each result says so.
+The exchange rate is the ECB's mid-market reference rate. What you actually pay depends on your card's conversion rate and any foreign transaction fee, which Worldwise doesn't include; each result says so.
 
 **Product prices**, in order of preference:
 1. **Yours**, e.g. a quote from a sales associate (pick "Sales associate quote" on the review card).
 2. **Live price search** via [PricesAPI](https://pricesapi.io), a licensed API (no scraping). A trip check searches the US and the country you named. Cheapest places searches the US and all eight countries in parallel. The plan allows 6 searches a minute, so a search of all nine markets takes about 1–2 minutes. Resale listings, rentals and outlier prices are removed, and the brand's own store is listed first. Every searched price is tagged **found online** with its seller, link and date, and you must confirm it's the same item. Results are cached for 24 hours. The app allows 2 search calls per message and 40 market searches a day.
 
-RefundRoute keeps no product catalog: prices are never stored, and none are checked by hand. A product's price is always either yours or a dated listing you confirmed.
+Worldwise keeps no product catalog: prices are never stored, and none are checked by hand. A product's price is always either yours or a dated listing you confirmed.
 
 ## Run locally
 
@@ -108,13 +108,13 @@ uv run pytest                    # unit tests, no model needed
 uv run python -m evals.run_evals # agent evals against Gemini, writes evals/results/
 ```
 
-Model: `vertex_ai/gemini-3.5-flash-lite` (override with `REFUNDROUTE_MODEL`); Vertex uses your gcloud credentials. For live price search, copy `.env.example` to `.env` and set `PRICESAPI_KEY` (free account at pricesapi.io). Without it the app still works and asks for prices.
+Model: `vertex_ai/gemini-3.5-flash-lite` (override with `WORLDWISE_MODEL`); Vertex uses your gcloud credentials. For live price search, copy `.env.example` to `.env` and set `PRICESAPI_KEY` (free account at pricesapi.io). Without it the app still works and asks for prices.
 
 ## Deploy
 
 ```bash
 printf '%s' "$PRICESAPI_KEY" | gcloud secrets create pricesapi-key --data-file=-   # once
-gcloud run deploy refundroute --source . --region us-central1 --max-instances 1 --allow-unauthenticated \
+gcloud run deploy worldwise --source . --region us-central1 --max-instances 1 --allow-unauthenticated \
   --set-secrets PRICESAPI_KEY=pricesapi-key:latest
 ```
 

@@ -21,11 +21,11 @@ from pathlib import Path
 
 import litellm
 
-from refundroute import ROOT
-from refundroute import prices
-from refundroute.agent import MODEL, VERTEX_LOCATION, Agent
-from refundroute.policy import Policy
-from refundroute.rules import RuleCorpus
+from worldwise import ROOT
+from worldwise import prices
+from worldwise.agent import MODEL, VERTEX_LOCATION, Agent
+from worldwise.policy import Policy
+from worldwise.rules import RuleCorpus
 
 CASES = ROOT / "evals" / "cases.json"
 RESULTS_DIR = ROOT / "evals" / "results"

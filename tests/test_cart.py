@@ -1,7 +1,7 @@
 from decimal import Decimal
 
-from refundroute.cart import analyze
-from refundroute.schemas import CartRequest
+from worldwise.cart import analyze
+from worldwise.schemas import CartRequest
 from tests.conftest import make_proposal
 
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from refundroute import DATA_DIR
+from worldwise import DATA_DIR
 
 STOPWORDS = {
     "the", "and", "for", "can", "get", "you", "are", "what", "how", "does", "with", "from",

@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from refundroute.policy import Policy
+from worldwise.policy import Policy
 
 
 def _entry(value, **extra):
@@ -53,7 +53,7 @@ _DEST_KEYS = {"fr_price_eur": "price_local", "fr_price_basis": "price_basis", "f
 @pytest.fixture(autouse=True)
 def no_live_fx(monkeypatch):
     """Unit tests never call the FX API: the live fetch 'fails', so the stored policy rate is used."""
-    import refundroute.fx as fx
+    import worldwise.fx as fx
 
     monkeypatch.setattr(fx, "fetch_live", lambda currency="EUR", today=None: None)
     monkeypatch.setattr(fx, "_cache", {})

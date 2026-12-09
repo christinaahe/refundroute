@@ -6,15 +6,15 @@ Destination numbers here are test-only fixtures (conftest.FULL_POLICY), not real
 import json
 from decimal import Decimal
 
-from refundroute import prices
-from refundroute.approval import approve
-from refundroute.calculator import calculate
-from refundroute.fx import current_rate
-from refundroute.policy import Policy
-from refundroute.ranking import rank_places
-from refundroute.rules import RuleCorpus
-from refundroute.schemas import ComparisonProposal
-from refundroute.tools import Toolbox
+from worldwise import prices
+from worldwise.approval import approve
+from worldwise.calculator import calculate
+from worldwise.fx import current_rate
+from worldwise.policy import Policy
+from worldwise.ranking import rank_places
+from worldwise.rules import RuleCorpus
+from worldwise.schemas import ComparisonProposal
+from worldwise.tools import Toolbox
 from tests.conftest import make_proposal
 
 

@@ -21,7 +21,7 @@ Summary in our words of the Ministry of the Economy page. The rates are set by t
 ## Corsica and overseas regions
 
 - Corsica: the standard rate is also 20%, with some special rates for specific goods.
-- Réunion, Guadeloupe, and Martinique: the standard rate is 8.5%. RefundRoute covers metropolitan France only.
+- Réunion, Guadeloupe, and Martinique: the standard rate is 8.5%. Worldwise covers metropolitan France only.
 
 ## How this relates to a tourist VAT refund
 

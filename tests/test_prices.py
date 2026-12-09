@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from refundroute import ROOT, prices
-from refundroute.rules import RuleCorpus
-from refundroute.tools import Toolbox
+from worldwise import ROOT, prices
+from worldwise.rules import RuleCorpus
+from worldwise.tools import Toolbox
 from tests.conftest import make_proposal
 
 FIXTURES = ROOT / "evals" / "fixtures" / "prices"
@@ -149,7 +149,7 @@ def test_price_search_limit_per_turn(policy):
 
 
 def test_searched_price_shown_in_result(policy):
-    from refundroute.approval import approve
+    from worldwise.approval import approve
     b = box(policy)
     offer = zara_us_offer(b)
     p = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
@@ -162,7 +162,7 @@ def test_searched_price_shown_in_result(policy):
 
 
 def test_variant_mismatch():
-    from refundroute.tools import variant_mismatch
+    from worldwise.tools import variant_mismatch
     assert variant_mismatch("Longchamp Le Pliage Original L Tote", "Longchamp Sac de voyage S Le Pliage One Bordeaux")
     assert variant_mismatch("Nike Air Force 1 '07 Men's White", "Chaussure Nike Air Force 1 '07 LV8 pour homme - Blanc")
     assert not variant_mismatch("Nike Air Force 1 '07 Men's White", "Nike Air Force 1 Low '07 Men's Classic Shoes")
@@ -183,7 +183,7 @@ def test_mismatched_listing_rejected(policy):
 
 
 def test_approval_requires_listing_confirmation(policy):
-    from refundroute.approval import approve
+    from worldwise.approval import approve
     b = box(policy)
     offer = zara_us_offer(b)
     p = make_proposal(product_name="Zara straight-fit blazer with shoulder pads", us_price_usd=str(offer["price"]),

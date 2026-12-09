@@ -8,18 +8,18 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from refundroute.agent import Agent
-from refundroute.approval import REQUIRED_ANSWERS, approve
-from refundroute.calculator import span
-from refundroute.cart import analyze as analyze_cart
-from refundroute.fx import current_rate
-from refundroute.schemas import CartRequest
+from worldwise.agent import Agent
+from worldwise.approval import REQUIRED_ANSWERS, approve
+from worldwise.calculator import span
+from worldwise.cart import analyze as analyze_cart
+from worldwise.fx import current_rate
+from worldwise.schemas import CartRequest
 
 BASE_DIR = Path(__file__).parent
-log = logging.getLogger("refundroute")
+log = logging.getLogger("worldwise")
 logging.basicConfig(level=logging.INFO)
 
-app = FastAPI(title="RefundRoute")
+app = FastAPI(title="Worldwise")
 agent = Agent()
 
 

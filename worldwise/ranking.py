@@ -5,14 +5,14 @@ the low end (the saving you can count on), then the high end, then country code,
 stable. Rows with anything "not calculated" are listed after, never ranked on a guess.
 
 One exception (decided 2026-12-07): the US duty on value above the flat-rate band depends on the item's
-tariff code, which RefundRoute does not classify. A row whose only unknown is that duty is ranked on its
+tariff code, which Worldwise does not classify. A row whose only unknown is that duty is ranked on its
 savings *before* that duty, and flagged (before_duty) so the UI labels it. That duty only adds cost, at the
 same rate in every destination, so it can change the order only between near-ties.
 """
 
 from decimal import ROUND_HALF_UP, Decimal
 
-from refundroute.schemas import ComparisonResult, RankedRow, RankingResult
+from worldwise.schemas import ComparisonResult, RankedRow, RankingResult
 
 TOP_PLACES = 5
 

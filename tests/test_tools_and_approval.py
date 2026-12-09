@@ -1,9 +1,9 @@
 import json
 from decimal import Decimal
 
-from refundroute.approval import approve
-from refundroute.rules import RuleCorpus
-from refundroute.tools import TOOLS, Toolbox
+from worldwise.approval import approve
+from worldwise.rules import RuleCorpus
+from worldwise.tools import TOOLS, Toolbox
 from tests.conftest import make_proposal
 
 
@@ -184,7 +184,7 @@ def test_invented_labels_mapped_by_keyword(policy):
 
 
 def test_numbers_in():
-    from refundroute.tools import numbers_in
+    from worldwise.tools import numbers_in
     found = numbers_in("It's $2,200 in NYC, €1.550,00 in Paris, or 89.95 or 11 700 or €1.550")
     assert {Decimal("2200"), Decimal("1550.00"), Decimal("89.95"), Decimal("11700"), Decimal("1550")} <= found
 
@@ -289,7 +289,7 @@ def test_user_destination_price_beats_searched_listing(policy):
 
 
 def test_amounts_in_currency():
-    from refundroute.tools import amounts_in_currency
+    from worldwise.tools import amounts_in_currency
     text = "It's €89.95 in Paris, 1 550 EUR elsewhere, $99.90 here and 12,000 yen in Tokyo."
     assert amounts_in_currency(text, "EUR") == {Decimal("89.95"), Decimal("1550")}
     assert amounts_in_currency(text, "JPY") == {Decimal("12000")}
@@ -297,7 +297,7 @@ def test_amounts_in_currency():
 
 
 def test_claims_card_detection():
-    from refundroute.agent import _claims_card
+    from worldwise.agent import _claims_card
     assert _claims_card("Please review and approve the comparison card below.")
     assert not _claims_card("Where are you traveling to?")
     assert not _claims_card("What is your sales tax rate?")

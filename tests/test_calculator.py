@@ -2,9 +2,9 @@ from decimal import Decimal
 
 import pytest
 
-from refundroute.calculator import CalculationError, calculate, flat_rate_duty
-from refundroute.policy import Policy
-from refundroute.schemas import ComparisonProposal
+from worldwise.calculator import CalculationError, calculate, flat_rate_duty
+from worldwise.policy import Policy
+from worldwise.schemas import ComparisonProposal
 from tests.conftest import make_proposal
 
 
@@ -231,7 +231,7 @@ def test_cheap_handbag_is_taxed(policy):
 
 # --- At-a-glance fields for the result page: verdict, eligibility rows, checklist stages ---
 
-from refundroute.calculator import _verdict, round_down_nice  # noqa: E402
+from worldwise.calculator import _verdict, round_down_nice  # noqa: E402
 
 
 @pytest.mark.parametrize("amount, nice", [("906.40", 900), ("948", 940), ("1234.56", 1200), ("57.30", 57), ("100", 100), ("12999", 12000)])
