@@ -2,7 +2,7 @@
 
 Compiled 2026-12-08 by Claude, for the team to check. It covers only the app's eight destinations: **France, Italy, Spain, Netherlands, Germany, Japan, South Korea, Thailand**. The UK and Switzerland were dropped on 2026-12-08 (no sourced numbers) and replaced by Germany and Thailand; countries outside the app's scope were removed from this file. The full GoodVAT CSV (34 countries) is kept unchanged in this folder as `vat-refund-by-country.csv`.
 
-The CSV is from GoodVAT, a commercial refund guide: a useful starting point, but not an official source, so no number from it can be marked `verified` in `policy.json` until a person checks it on the official page below (CLAUDE.md rule 7). Section 5 tracks each destination's status in `policy.json`; section 6 is the to-do list.
+The CSV (GoodVAT's `vat-refund-by-country.csv`, no longer kept in the repo; it is in git history) is from a commercial refund guide: a useful starting point, but not an official source, so no number from it can be marked `verified` in `policy.json` until a person checks it on the official page below (CLAUDE.md rule 7). Section 5 tracks each destination's status in `policy.json`; section 6 is the to-do list.
 
 Each row says where to open the official number and how far I got:
 

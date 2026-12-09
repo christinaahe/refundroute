@@ -59,7 +59,7 @@ The start page has four example prompts. Click one to put it in the box, then cl
 
 ## How numbers are sourced
 
-Every policy number is in `data/policy.json` with its source URL, checked date, and a `verified` flag. Unverified numbers are never used; the result says "not calculated" instead. `MANUAL_CHECKS.md` lists what still needs checking by hand.
+Every policy number is in `data/policy.json` with its source URL, checked date, and a `verified` flag. Unverified numbers are never used; the result says "not calculated" instead.
 
 **US side (applies to every country):**
 
@@ -87,7 +87,7 @@ Above $1,800 of goods, duty is at the item's own tariff rate, which Worldwise do
 - **Refund operator fees, 25–40% of the tax, every verified country.** This is a **team assumption**: refund operators don't publish their fees. It's informed by [GoodVAT's 30% estimate for France](https://goodvat.com/guides/eu-vat/vat-refund-france/) and traveler reports. Every result labels it as an assumption, and you can enter the shop's quoted refund instead.
 - **Rules that apply per receipt or per invoice** (Italy, South Korea): Worldwise assumes everything from one shop is on one receipt, and says so in the result.
 - **Minimum age and length of stay are not checked.** Most countries' official pages don't state them, so every result tells you to check that country's rules. France's verified rules are quoted: 16 or older, staying under 6 months.
-- **Listed prices are assumed to include tax** in every country (an interpretation call listed in `MANUAL_CHECKS.md`), and the shop is assumed to offer tax-free sales. Both are listed under the result's assumptions.
+- **Listed prices are assumed to include tax** in every country, and the shop is assumed to offer tax-free sales. Both are listed under the result's assumptions.
 - **Exchange rates:** the latest ECB reference rate for EUR, JPY, KRW and THB via [Frankfurter](https://frankfurter.dev), cached for 1 hour. If the service is unavailable, the euro falls back to the stored ECB rate (1.0801, 2026-12-04). The yen, won and baht fallbacks aren't verified yet, so those countries show as not calculated until the service is back. A rate you enter on the review card overrides both.
 
 The exchange rate is the ECB's mid-market reference rate. What you actually pay depends on your card's conversion rate and any foreign transaction fee, which Worldwise doesn't include; each result says so.
