@@ -361,7 +361,7 @@ Build order; each step keeps tests green. Stop where time runs out and cut from 
 
 Carried over from `MANUAL_CHECKS.md` when it was retired (2026-12-09). Remove an item when a person has done it.
 
-- [ ] Both authors' IDs for `submission.json`.
+- [x] Both authors' IDs in `submission.json` (ch3991, gc3203; 2026-12-09).
 - [ ] Rehearse the three grader tasks and the start-page examples on the deployed URL in a fresh browser; pick a grader task 1 that reliably reaches a review card (prices are live since the catalog was removed).
 - [ ] Thailand: confirm the refund table, the ฿2,000 per-shop minimum and a source for the ฿5,000 per-claim minimum, then set `verified` in `policy.json` (until then Thailand shows "not calculated").
 - [ ] Italy: find an Italian source that states 22% VAT for goods (the Agenzia delle Entrate page cited covers telecom/electronic services).
