@@ -333,6 +333,7 @@
   .listing-card .lc-top, .listing-card .lc-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .listing-card .lc-seller { font-weight: 700; }
   .listing-card .lc-title { margin: 2px 0 4px; color: var(--muted); font-size: 12.5px; }
+  .listing-card .lc-warning { margin: 2px 0 4px; color: var(--warn); font-size: 12.5px; }
   .listing-card .lc-price { font: 700 14px var(--mono); }
   .listing-card a { font-weight: 600; white-space: nowrap; }
   .badge.official { color: var(--k-sourced); } .badge.retailer { color: var(--k-assumption); }
@@ -815,7 +816,7 @@ function listingHtml(l, scope) {
   return `<div class="listing-card" data-listing="${scope}">
     <div><b>${escapeHtml(l.seller || "Online seller")}</b>${official ? " (brand's own store)" : ""} · ${escapeHtml(price)}${l.found_at ? ` · found ${escapeHtml(l.found_at)}` : ""}
       · <a href="${escapeAttr(l.url)}" target="_blank" rel="noopener">Open listing ↗</a></div>
-    <div class="lc-title">${escapeHtml(l.title || "")}</div></div>`;
+    <div class="lc-title">${escapeHtml(l.title || "")}</div>${l.warning ? `<div class="lc-warning">⚠ ${escapeHtml(l.warning)}</div>` : ""}</div>`;
 }
 
 function confirmHtml(id, where) {

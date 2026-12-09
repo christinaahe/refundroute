@@ -209,7 +209,7 @@ def test_proposals_blocked_after_two_rejections(policy):
 
 def test_unsupported_destination_blocks_proposal(policy):
     box = toolbox(policy)
-    box.user_message = "I'm going to Berlin. Is the bag cheaper in Germany? It's €2,500 there and $3,000 here."
+    box.user_message = "I'm going to Lisbon. Is the bag cheaper in Portugal? It's €2,500 there and $3,000 here."
     out = json.loads(box.run("propose_comparison", make_proposal()))
     assert out["status"] == "invalid" and "doesn't support" in out["errors"][0]
 

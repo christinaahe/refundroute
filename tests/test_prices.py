@@ -124,7 +124,7 @@ def zara_us_offer(b):
 def test_searched_price_accepted_and_listing_attached(policy):
     b = box(policy)
     offer = zara_us_offer(b)
-    p = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
+    p = make_proposal(product_name="Zara straight-fit blazer with shoulder pads, mid-green", us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
                       provenance={"us_price_usd": "price_search", "fr_price_eur": "user"})
     out = json.loads(b.run("propose_comparison", p))
     assert out["status"] == "pending_user_approval"
@@ -136,7 +136,7 @@ def test_invented_searched_price_rejected(policy):
     offer = zara_us_offer(b)
     wrong_price = make_proposal(us_price_usd="49.99", us_price_basis="price_search", us_price_url=offer["url"])
     assert json.loads(b.run("propose_comparison", wrong_price))["status"] == "invalid"
-    wrong_url = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url="https://example.test/fake")
+    wrong_url = make_proposal(product_name="Zara straight-fit blazer with shoulder pads, mid-green", us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url="https://example.test/fake")
     assert json.loads(b.run("propose_comparison", wrong_url))["status"] == "invalid"
 
 
@@ -152,7 +152,7 @@ def test_searched_price_shown_in_result(policy):
     from worldwise.approval import approve
     b = box(policy)
     offer = zara_us_offer(b)
-    p = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
+    p = make_proposal(product_name="Zara straight-fit blazer with shoulder pads, mid-green", us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
                       provenance={"us_price_usd": "price_search"})
     b.run("propose_comparison", p)
     outcome, errors, _ = approve({**b.proposal.model_dump(mode="json"), "us_listing_confirmed": True}, policy)
@@ -169,6 +169,18 @@ def test_variant_mismatch():
     assert not variant_mismatch("Zara straight-fit blazer with shoulder pads, mid-green", "Zara - Straight-Fit Blazer With Shoulder Pads - Mid-Green - XS")
     assert not variant_mismatch("Longchamp Le Pliage One tote", "Longchamp Large Le Pliage One Nylon Shoulder Tote, one size")
     assert variant_mismatch("Louis Vuitton Neverfull MM", "LOUIS VUITTON Neverfull MM Mon Monogram Personnalisable Monogram")
+    assert variant_mismatch("Louis Vuitton Neverfull MM", "Louis Vuitton Neverfull GM Monogram")
+
+
+def test_listing_that_only_omits_a_model_word_is_a_warning_not_a_mismatch():
+    from worldwise.tools import variant_mismatch, variant_unconfirmed
+    product = "Longchamp Le Pliage Original Large Tote"
+    # Shops often shorten titles: not rejected, but flagged for the user to check.
+    assert not variant_mismatch(product, "Longchamp Le Pliage Large Tote Bag")
+    assert "'original'" in variant_unconfirmed(product, "Longchamp Le Pliage Large Tote Bag")
+    assert not variant_unconfirmed(product, "Le Pliage Original L Tote bag")
+    # A listing naming a different model is still rejected.
+    assert variant_mismatch(product, "Longchamp Le Pliage One Tote")
 
 
 def test_mismatched_listing_rejected(policy):
@@ -215,3 +227,14 @@ def test_unknown_or_wrong_market_offer_id_rejected(policy):
     fields.pop("us_price_usd")
     assert json.loads(b.run("propose_comparison", {**fields, "us_offer_id": "us999"}))["status"] == "invalid"
     assert json.loads(b.run("propose_comparison", {**fields, "us_offer_id": fr_id}))["status"] == "invalid"
+
+
+def test_letter_sizes_compared_only_when_the_item_names_one():
+    from worldwise.tools import variant_mismatch
+    large = "Longchamp Le Pliage Original large tote"
+    assert variant_mismatch(large, "Handtas M Le Pliage Green Longchamp")          # M is not Large
+    assert variant_mismatch(large, "Longchamp - Women - Small Le Pliage")
+    assert not variant_mismatch(large, "Longchamp Le Pliage Original Tote Bag L")  # large = L
+    assert not variant_mismatch(large, "Longchamp Women's Le Pliage Tote")          # "Women's" is not size S
+    # An item with no size named: a listing's size option is not a different model.
+    assert not variant_mismatch("Zara straight-fit blazer", "Zara - Straight-Fit Blazer - Mid-Green - XS")

@@ -376,6 +376,16 @@ class Toolbox:
         offer = next((o for o in self.offers_seen if o.get("offer_id") == offer_id), None)
         return offer if offer is not None and offer["market"] == market else None
 
+    def _same_model_hint(self, market: str, product_name: str, price=None) -> str:
+        """' us listings that could be the same model: us6 (185 USD, '...'). Pass the id as us_offer_id.' ('' if none fit)."""
+        fits = [o for o in self.offers_seen if o["market"] == market and not variant_mismatch(product_name, o.get("title") or "")
+                and (price is None or Decimal(str(o["price"])) == Decimal(str(price)))]
+        if not fits:
+            return (f" No {market} listing from the search fits this model: leave {market} out, or show the user the candidates and ask."
+                    if price is None else "")
+        shown = ", ".join(f"{o['offer_id']} ({o['price']} {o.get('currency') or ''}, '{(o.get('title') or '')[:60]}')" for o in fits[:5])
+        return f" {market} listings that could be the same model: {shown}. Pass the id as {'us_offer_id' if market == 'us' else 'offer_id'}."
+
     def _check_listing(self, market: str, url: str | None, price: Decimal, product_name: str, label: str) -> tuple[list[str], dict | None]:
         offer = next((o for o in self.offers_seen if o["market"] == market and o["url"] == url), None)
         if offer is None:
@@ -384,9 +394,13 @@ class Toolbox:
             return [f"{label}: price {price} does not match that listing's price {offer['price']}."], None
         mismatch = variant_mismatch(product_name, offer.get("title") or "")
         if mismatch:
-            return [f"The {market} listing '{offer.get('title')}' looks like a different model from '{product_name}' ({mismatch}). "
-                    "Pick an offer for the same model, leave that destination out, or show the user the candidates and ask."], None
-        return [], {k: offer.get(k) for k in ("seller", "kind", "title", "found_at", "url", "price", "currency")}
+            return [f"The {market} listing '{offer.get('title')}' looks like a different model from '{product_name}' ({mismatch})."
+                    + self._same_model_hint(market, product_name)], None
+        listing = {k: offer.get(k) for k in ("seller", "kind", "title", "found_at", "url", "price", "currency")}
+        warning = variant_unconfirmed(product_name, offer.get("title") or "")
+        if warning:
+            listing["warning"] = warning
+        return [], listing
 
     def _price_search_errors(self, p: ComparisonProposal) -> list[str]:
         """A searched price must be one search_prices actually returned, at that price. Attaches the listing details."""
@@ -411,7 +425,8 @@ class Toolbox:
         stated = numbers_in(self.user_text)
         errors = []
         if p.us_price_basis != "price_search" and p.us_price_usd not in stated:
-            errors.append(f"us_price_usd {p.us_price_usd} is not a price the user gave. If it came from search_prices, pass us_offer_id; otherwise ask the user for the price.")
+            errors.append(f"us_price_usd {p.us_price_usd} is not a price the user gave. If it came from search_prices, pass us_offer_id; otherwise ask the user for the price."
+                          + self._same_model_hint("us", p.product_name, p.us_price_usd))
         if len(p.destinations) == 1 and p.destinations[0].price_basis == "price_search":
             d = p.destinations[0]
             quoted = amounts_in_currency(self.user_text, self.policy.country(d.country).currency)
@@ -423,7 +438,8 @@ class Toolbox:
             if d.price_basis == "price_search":
                 continue
             if d.price_local not in stated:
-                errors.append(f"{d.country}: price_local {d.price_local} is not a price the user gave. If it came from search_prices, pass that offer_id; otherwise ask the user or leave the destination out.")
+                errors.append(f"{d.country}: price_local {d.price_local} is not a price the user gave. If it came from search_prices, pass that offer_id; otherwise ask the user or leave the destination out."
+                              + self._same_model_hint(d.country, p.product_name, d.price_local))
         return errors
 
     def _tax_errors(self, p) -> list[str]:
@@ -467,7 +483,7 @@ class Toolbox:
 
 # Destinations users ask about that Worldwise does not support (supported ones come from policy.json places).
 OTHER_DESTINATIONS = {
-    "germany", "berlin", "munich", "china", "hong kong", "singapore", "dubai", "uae", "australia", "sydney",
+    "china", "hong kong", "singapore", "dubai", "uae", "australia", "sydney",
     "canada", "toronto", "mexico", "portugal", "lisbon", "greece", "athens", "austria", "vienna", "belgium", "brussels",
 }
 
@@ -478,29 +494,51 @@ MARKER_SYNONYMS = {"voyage": "travel", "enfant": "kids", "haute": "high", "basse
                    "personnalisable": "personalizable", "personalisable": "personalizable", "customizable": "personalizable"}
 
 
+# Letter sizes (Longchamp's S/M/L/XL, clothing sizes). Compared only when the item itself names a size.
+SIZE_MARKERS = {"xs", "s", "m", "l", "xl", "xxl"}
+SIZE_SYNONYMS = {"small": "s", "medium": "m", "large": "l", "petit": "s", "moyen": "m", "grand": "l"}
+
+
 def _markers(text: str) -> set[str]:
-    text = re.sub(r"one[\s-]size|taille unique|\bmid-?green\b|\bmid-?grey\b|\bmid-?blue\b", " ", text.lower())
+    text = re.sub(r"\b(extra[\s-]?large|x-large)\b", " xl ", text.lower())
+    text = re.sub(r"['’]s\b", " ", text)  # "Women's" is not size S
+    text = re.sub(r"one[\s-]size|taille unique|\bmid-?green\b|\bmid-?grey\b|\bmid-?blue\b", " ", text)
     text = re.sub(r"\bmon monogram\b", " personalizable ", text)  # LV's personalised line is a different product
-    words = {MARKER_SYNONYMS.get(w, w) for w in re.findall(r"[a-z0-9]+", text)}
-    return words & VARIANT_MARKERS
+    words = {SIZE_SYNONYMS.get(w, MARKER_SYNONYMS.get(w, w)) for w in re.findall(r"[a-z0-9]+", text)}
+    return words & (VARIANT_MARKERS | SIZE_MARKERS)
 
 
-def variant_mismatch(product_name: str, listing_title: str) -> str:
-    """'' if the model-marking words agree, else a short description of the difference.
+def _marker_diff(product_name: str, listing_title: str) -> tuple[set[str], set[str]]:
+    """(words the listing has that the product doesn't, words the product has that the listing doesn't).
 
     'low' is only compared when the product name says high or mid (most sneakers are low by default).
     """
     want, have = _markers(product_name), _markers(listing_title)
+    if not (want & SIZE_MARKERS):
+        have -= SIZE_MARKERS  # a listing's size option isn't a different model when the item names no size
     if not (want & {"high", "mid"}):
         want.discard("low")
         have.discard("low")
-    extra, missing = have - want, want - have
-    parts = []
-    if extra:
-        parts.append(f"listing has {', '.join(sorted(extra))}")
-    if missing:
-        parts.append(f"listing lacks {', '.join(sorted(missing))}")
-    return "; ".join(parts)
+    return have - want, want - have
+
+
+def variant_mismatch(product_name: str, listing_title: str) -> str:
+    """'' unless the listing names a different model or size ('One' when the user wants the 'Original', 'GM' for 'MM').
+
+    A listing that only leaves a word out ('Le Pliage Large Tote' for the 'Le Pliage Original') is not rejected:
+    many shops shorten titles. variant_unconfirmed() reports it instead, and the review card shows it as a warning.
+    """
+    extra, _ = _marker_diff(product_name, listing_title)
+    return f"listing has {', '.join(sorted(extra))}" if extra else ""
+
+
+def variant_unconfirmed(product_name: str, listing_title: str) -> str:
+    """'' if the listing title names every model word in the product, else a warning for the review card."""
+    _, missing = _marker_diff(product_name, listing_title)
+    if not missing:
+        return ""
+    words = " or ".join(f"'{w}'" for w in sorted(missing))
+    return f"The listing title doesn't say {words}: open it and check it's the same model before you tick."
 
 
 def numbers_in(text: str) -> set[Decimal]:
