@@ -75,7 +75,7 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 - [x] Vertex AI, Cloud Run, Cloud Build, Artifact Registry, Secret Manager enabled; runtime service account has Vertex AI User.
 - [x] `pricesapi-key` secret created and readable by the runtime service account. PricesAPI free credits: 3,000 at signup, about 2,950 left after testing (2026-12-06).
 - [ ] Both authors' IDs for `submission.json`.
-- [ ] Redeploy: the live site still runs the 2026-12-06 version (without Gaby's review-card messages, the search filters, the new examples or the visual results page).
+- [x] Redeployed 2026-12-08 as the new `worldwise` service (https://worldwise-727379569786.us-central1.run.app; the old `refundroute` service was deleted). Smoke-tested: health, a rule question, an Italy trip check through approval.
 - [ ] Rehearse the three grader tasks on the deployed URL in a fresh browser, after the redeploy (task 2 changed on 2026-12-07).
 - [ ] Try the two live-search examples on the start page (changed 2026-12-09) on the deployed URL: *Hermès Oran sandals in Milan* (both prices are searched now: does it find the same sandal in the US and Italy, or ask for prices?) and *Longchamp Le Pliage Original large tote cheapest places* (does it find the same tote in most countries; does it finish in about 2 minutes; is Thailand listed as not calculated?). README → "Example prompts on the start page" describes what they should do without figures, because their prices are live. Correct the README if what you see differs.
 

@@ -9,7 +9,7 @@ You describe what you want in a sentence, and the agent works out which of two t
 
 The agent pins down the exact item and gets prices: yours, or a live search of shops in the countries involved. It asks when the variant, price, US location or destination is unclear, then proposes a comparison. **You review and approve it before anything is calculated.** A deterministic calculator then shows a cost range with each line marked as sourced, calculated, yours, an assumption, or not calculated, plus a checklist for the shop, the airport, and US customs.
 
-**Live app:** <https://refundroute-727379569786.us-central1.run.app>
+**Live app:** <https://worldwise-727379569786.us-central1.run.app>
 
 Scope: US residents buying in one of the eight countries and returning to the US. This is a planning aid, not tax, customs, or legal advice.
 
@@ -114,7 +114,7 @@ Model: `vertex_ai/gemini-3.5-flash-lite` (override with `WORLDWISE_MODEL`); Vert
 
 ```bash
 printf '%s' "$PRICESAPI_KEY" | gcloud secrets create pricesapi-key --data-file=-   # once
-gcloud run deploy worldwise --source . --region us-central1 --max-instances 1 --allow-unauthenticated \
+gcloud run deploy worldwise --source . --region us-central1 --max-instances 1 --memory 1Gi --allow-unauthenticated \
   --set-secrets PRICESAPI_KEY=pricesapi-key:latest
 ```
 
