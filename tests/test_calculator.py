@@ -231,7 +231,7 @@ def test_cheap_handbag_is_taxed(policy):
 
 # --- At-a-glance fields for the result page: verdict, eligibility rows, checklist stages ---
 
-from worldwise.calculator import _verdict, round_down_nice  # noqa: E402
+from worldwise.calculator import _verdict, round_down_nice, round_nice  # noqa: E402
 
 
 @pytest.mark.parametrize("amount, nice", [("906.40", 900), ("948", 940), ("1234.56", 1200), ("57.30", 57), ("100", 100), ("12999", 12000)])
@@ -239,22 +239,30 @@ def test_round_down_nice_never_rounds_up(amount, nice):
     assert round_down_nice(Decimal(amount)) == nice
 
 
-def test_verdict_shows_rounded_guaranteed_saving(policy):
-    r = calc(policy, fr_price_eur="1200.00", us_price_usd="1500")  # saves $451.85–$484.25
-    assert (r.verdict.tone, r.verdict.text) == ("save", "Save over $450 in France")
+@pytest.mark.parametrize("amount, nice", [("467.05", 470), ("1234", 1200), ("1250", 1300), ("57.30", 57), ("99.6", 100), ("925", 930)])
+def test_round_nice(amount, nice):
+    assert round_nice(Decimal(amount)) == nice
 
 
-@pytest.mark.parametrize("low, high, tone, text", [
-    ("900", "950", "save", "Save $900 in Paris"),                 # exact: no "over"
-    ("-300", "-120.50", "more", "Costs over $120 more in Paris"),  # smallest extra cost
-    ("-40", "60", "even", "Could go either way in Paris"),
-    ("-5", "8", "even", "About the same price in Paris"),
-    (None, "873.75", "unknown", "Could save up to $870 in Paris"),
-    (None, None, "unknown", "Not enough information to compare yet"),
+def test_verdict_shows_midpoint_with_range_below(policy):
+    r = calc(policy, fr_price_eur="1200.00", us_price_usd="1500")  # saves $451.85–$484.25, midpoint $468.05
+    assert (r.verdict.tone, r.verdict.text) == ("save", "Save about $470 in France")
+    assert r.verdict.range_text == "Estimated range: save $452 to $484"
+
+
+@pytest.mark.parametrize("low, high, tone, text, rng", [
+    ("900", "950", "save", "Save about $930 in Paris", "Estimated range: save $900 to $950"),
+    ("900", "900", "save", "Save about $900 in Paris", ""),  # exact: no range line
+    ("-300", "-120.50", "more", "Costs about $210 more in Paris", "Estimated range: $121 to $300 more"),
+    ("-40", "60", "save", "Save about $10 in Paris", "Estimated range: $40 more to $60 saved"),
+    ("-5", "8", "even", "About the same price in Paris", "Estimated range: $5 more to $8 saved"),
+    ("200", None, "save", "Save at least $200 in Paris", ""),
+    (None, "873.75", "unknown", "Could save up to $870 in Paris", ""),
+    (None, None, "unknown", "Not enough information to compare yet", ""),
 ])
-def test_verdict_cases(low, high, tone, text):
+def test_verdict_cases(low, high, tone, text, rng):
     v = _verdict(None if low is None else Decimal(low), None if high is None else Decimal(high), where="in Paris")
-    assert (v.tone, v.text) == (tone, text)
+    assert (v.tone, v.text, v.range_text) == (tone, text, rng)
 
 
 @pytest.mark.parametrize("overrides", [
@@ -278,8 +286,9 @@ def test_eligibility_rows_when_eligible_or_unknown(policy):
 def test_timeline_stages_in_travel_order(policy):
     r = calc(policy)
     assert [s.stage for s in r.timeline] == ["shop", "leaving", "arriving_us"]
-    assert r.checklist[0].startswith("In the shop: Ask the shop")
-    assert any("16 or older, staying under 6 months" in item for item in r.timeline[0].items)  # traveler-rules caveat
+    assert "PABLO" in r.timeline[0].items[0] and "third month" in r.timeline[1].items[0]  # from fr-detaxe-pablo.md
+    us = " ".join(r.timeline[2].items)
+    assert "6059B" in us and "$800.00" in us and "48+ hours" in us and "$1,800.00" in us
     ineligible = calc(policy, shop_offers_tax_free="no")
     assert [s.stage for s in ineligible.timeline] == ["arriving_us"]
 
@@ -306,4 +315,16 @@ def test_eligibility_rows_for_other_countries(policy):
     assert [c.status for c in no_refund.eligibility] == ["fail"] and no_refund.verdict.text.endswith("in Thailand")
     spain = calc(policy, country="es", fr_price_eur="1000")
     assert any(c.status == "unknown" and "not verified" in c.note for c in spain.eligibility)
-    assert [s.title for s in spain.timeline][1] == "Leaving Spain"
+    assert [s.title for s in spain.timeline] == ["In the shop", "Leaving Spain", "Arriving in the US"]
+    assert "DER" in spain.timeline[0].items[0]
+
+
+def test_every_destination_has_sourced_checklist_steps():
+    # Each destination's steps name the rule file they come from; that file must exist.
+    import pathlib, re
+    from worldwise.calculator import DESTINATION_STEPS
+    src = pathlib.Path("worldwise/calculator.py").read_text()
+    assert set(DESTINATION_STEPS) == {"fr", "it", "es", "nl", "de", "jp", "kr", "th"}
+    for code in DESTINATION_STEPS:
+        name = re.search(rf'"{code}": \(\[.*?# ({code}-[\w-]+\.md)', src, re.S).group(1)
+        assert pathlib.Path("data/rules", name).exists(), name
