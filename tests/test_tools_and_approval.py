@@ -322,3 +322,41 @@ def test_model_cannot_supply_duty_rate(policy):
     assert out["status"] == "invalid" and any("duty_rate_percent" in e for e in out["errors"])
     box.user_text += " The duty rate for this bag is 9%."
     assert json.loads(box.run("propose_comparison", make_proposal(duty_rate_percent="9")))["status"] == "pending_user_approval"
+
+
+def _cheapest_box(policy):
+    box = toolbox(policy)
+    box.user_text = "I live in NYC. It's $3,000 in New York and €2,500 in Paris. Where is it cheapest?"
+    box.offers_seen.append({"offer_id": "it1", "market": "it", "price": 2400, "url": "https://x/it",
+                            "title": "Longchamp Le Pliage One tote", "seller": "Shop", "kind": "retailer", "currency": "EUR"})
+    return box
+
+
+def test_cheapest_places_leaves_out_unusable_countries(policy):
+    # One good row (the user's Paris price), one listing for a different model, one with no price at all:
+    # the bad rows are left out and named, instead of the whole comparison being rejected.
+    box = _cheapest_box(policy)
+    p = make_proposal(product_name="Longchamp Le Pliage Original large tote")
+    p["destinations"] += [{"country": "it", "offer_id": "it1"}, {"country": "es"}]
+    out = json.loads(box.run("propose_comparison", p))
+    assert out["status"] == "pending_user_approval" and sorted(out["left_out"]) == ["es", "it"]
+    assert [d.country for d in box.proposal.destinations] == ["fr"]
+    assert "different model" in out["note"] and "no price found" in out["note"]
+
+
+def test_trip_check_still_rejects_a_bad_row(policy):
+    # Without cheapest-places intent nothing is dropped silently: the model must fix or ask.
+    box = _cheapest_box(policy)
+    box.user_text = "I live in NYC. It's $3,000 in New York and €2,500 in Paris. Is it cheaper in Paris or Milan?"
+    p = make_proposal(product_name="Longchamp Le Pliage Original large tote")
+    p["destinations"] += [{"country": "it", "offer_id": "it1"}]
+    assert json.loads(box.run("propose_comparison", p))["status"] == "invalid"
+
+
+def test_no_card_text_names_the_us_listing_problem():
+    from worldwise.agent import NO_CARD_TEXT, no_card_text
+    err = ("The us listing 'Longchamp Le Pliage One tote' looks like a different model from 'Longchamp Le Pliage Original "
+           "large tote' (listing has one). Pick an offer...")
+    text = no_card_text([{"name": "propose_comparison", "result": json.dumps({"status": "invalid", "errors": [err]})}])
+    assert "Le Pliage One tote" in text and "US price" in text
+    assert no_card_text([]) == NO_CARD_TEXT

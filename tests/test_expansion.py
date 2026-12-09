@@ -265,3 +265,12 @@ def test_search_prices_tool_accepts_market_queries(policy):
     box = Toolbox(policy, RuleCorpus(), price_fetch=fetch)
     out = json.loads(box.run("search_prices", {"brand": "Longchamp", "queries": {"us": "a", "it": "b", "kr": "c"}}))
     assert set(calls) == {"us", "it", "kr"} and "how_to_use" in out
+
+
+def test_empty_markets_get_one_retry_hint(policy):
+    box = Toolbox(policy, RuleCorpus(), price_fetch=lambda q, m: {"data": {"products": []}})
+    first = json.loads(box.run("search_prices", {"brand": "Longchamp", "queries": {"us": "a", "it": "b"}}))
+    assert first["no_offers_in"] == ["it", "us"] and "own words" in first["retry"]
+    second = json.loads(box.run("search_prices", {"brand": "Longchamp", "queries": {"us": "a"}}))
+    assert "retry" not in second  # the per-turn limit is reached: no third search is suggested
+
