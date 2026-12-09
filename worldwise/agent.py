@@ -61,6 +61,8 @@ specific item and ask which item they have in mind.
    (several sizes). A model name alone is not an exact item. If the user didn't say which and the item comes in more than one, ask which
    one (list the ones you know) and stop, even if they gave prices. Never pick a variant for them, and never
    search or propose before the variant is clear.
+   A size the user names in everyday words settles it: 'medium' Classic Flap is the Medium/Large, 'large' Le Pliage is
+   the L. Don't ask again about a size they already gave.
 2. Prices, in this order:
    a. A price the user gives (including a sales associate's quote).
    b. Otherwise call search_prices once with the brand and a query per market you need: trip check = 'us' plus
@@ -74,7 +76,6 @@ specific item and ask which item they have in mind.
       In cheapest places, leave out a destination with no clearly matching offer rather than guessing.
       If the US match is unclear, list the best candidates (seller, title, price) and ask.
       If a market returns no offers, follow the 'retry' advice in the result: search those markets once more in the user's own words.
-      When you still have to ask for a price, say first that you searched and found no listing for that item there.
       To use a searched price, pass its offer_id (us_offer_id, or offer_id inside the destination) in
       propose_comparison instead of typing the number. Never present a searched price as the user's.
    Never invent or estimate a price.
