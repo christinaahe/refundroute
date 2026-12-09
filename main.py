@@ -71,7 +71,7 @@ def chat(request: ChatRequest) -> dict:
 
 @app.post("/api/approve")
 def approve_comparison(request: ApproveRequest) -> dict:
-    outcome, errors, details = approve(request.proposal, agent.policy, agent.catalog)
+    outcome, errors, details = approve(request.proposal, agent.policy)
     if errors:
         return {"status": "invalid", "errors": errors, "details": details}
     kind, result = outcome["kind"], outcome["result"]
@@ -79,21 +79,17 @@ def approve_comparison(request: ApproveRequest) -> dict:
         if kind == "comparison":
             text = (f"The user approved the comparison for {result.product_name} in {result.country_name}. The calculator showed: {result.headline} "
                     f"{result.country_name} net {span(result.dest_net_low_usd, result.dest_net_high_usd)}. Refund status {result.refund_status}, customs status {result.customs_status}.")
-        elif kind == "ranking":
+        else:
             order = ", ".join(f"{r.rank}. {r.country_name}" for r in result.ranked) or "none"
             text = f"The user approved a cheapest-places comparison for {result.product_name}. The calculator showed: {result.headline} Ranking: {order}."
-        else:
-            order = ", ".join(f"{r.rank}. {r.product_name}" for r in result.ranked) or "none"
-            text = f"The user approved suggestions for {result.category}. The calculator showed: {result.headline} Ranking: {order}."
         agent.note(request.session_id, text)
-    product = agent.catalog.get(request.proposal.get("product_id") or "")
-    return {"status": "ok", "kind": kind, "result": result.model_dump(mode="json"), "brand": product["brand"] if product else None}
+    return {"status": "ok", "kind": kind, "result": result.model_dump(mode="json"), "brand": request.proposal.get("brand") or None}
 
 
 @app.post("/api/cart")
 def cart(request: CartRequest) -> dict:
     """Trip cart analysis (France only). Stateless: the browser keeps the cart and sends it each time (nothing is stored)."""
-    result, errors = analyze_cart(request, agent.policy, agent.catalog, current_rate(agent.policy, "EUR"))
+    result, errors = analyze_cart(request, agent.policy, current_rate(agent.policy, "EUR"))
     if errors:
         return {"status": "invalid", "errors": errors}
     log.info("cart items=%d in_france=%d", len(result.items), sum(i.buy_in_france for i in result.items))

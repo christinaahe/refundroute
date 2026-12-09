@@ -1,4 +1,4 @@
-"""Multi-destination comparisons, ranking, suggestions, multi-currency FX, and the price-search throttle.
+"""Multi-destination comparisons, ranking, multi-currency FX, and the price-search throttle.
 
 Destination numbers here are test-only fixtures (conftest.FULL_POLICY), not real policy values.
 """
@@ -11,11 +11,11 @@ from refundroute.approval import approve
 from refundroute.calculator import calculate
 from refundroute.fx import current_rate
 from refundroute.policy import Policy
-from refundroute.ranking import rank_items, rank_places
+from refundroute.ranking import rank_places
 from refundroute.rules import RuleCorpus
 from refundroute.schemas import ComparisonProposal
 from refundroute.tools import Toolbox
-from tests.conftest import _set, make_proposal
+from tests.conftest import make_proposal
 
 
 def multi(*dests, **overrides):
@@ -172,75 +172,32 @@ def test_nothing_rankable_headline(policy_raw):
 # --- approval: several destinations, per-row listing ticks ---
 
 
-def test_multi_destination_approval_returns_ranking(catalog, policy):
-    outcome, errors, _ = approve(multi(FR, IT, JP), policy, catalog)
+def test_multi_destination_approval_returns_ranking(policy):
+    outcome, errors, _ = approve(multi(FR, IT, JP), policy)
     assert errors == [] and outcome["kind"] == "ranking" and len(outcome["result"].ranked) == 3
 
 
-def test_each_searched_row_needs_its_own_tick(catalog, policy):
+def test_each_searched_row_needs_its_own_tick(policy):
     searched = {**IT, "price_basis": "price_search", "price_url": "https://example.test/it", "price_provenance": "price_search"}
-    _, errors, details = approve(multi(FR, searched), policy, catalog)
+    _, errors, details = approve(multi(FR, searched), policy)
     assert any("Italy" in e and "same item" in e for e in errors)
-    outcome, errors, _ = approve(multi(FR, {**searched, "listing_confirmed": True}), policy, catalog)
+    outcome, errors, _ = approve(multi(FR, {**searched, "listing_confirmed": True}), policy)
     assert errors == [] and outcome["kind"] == "ranking"
 
 
-def test_duplicate_country_rejected(catalog, policy):
-    _, errors, _ = approve(multi(FR, FR), policy, catalog)
+def test_duplicate_country_rejected(policy):
+    _, errors, _ = approve(multi(FR, FR), policy)
     assert any("only once" in e for e in errors)
 
 
-def test_missing_fx_skips_only_that_destination(catalog, policy_raw):
+def test_missing_fx_skips_only_that_destination(policy_raw):
     del policy_raw["fx_usd_per_jpy"]
-    outcome, errors, _ = approve(multi(FR, JP), Policy(policy_raw), catalog)
+    outcome, errors, _ = approve(multi(FR, JP), Policy(policy_raw))
     assert errors == [] and [r.country for r in outcome["result"].ranked] == ["fr"]
     skipped = outcome["result"].unranked[0]
     assert skipped.country == "jp" and "JPY" in skipped.reason and skipped.result is None
-    _, errors, _ = approve(multi(JP), Policy(policy_raw), catalog)  # nothing left to calculate
+    _, errors, _ = approve(multi(JP), Policy(policy_raw))  # nothing left to calculate
     assert errors and "JPY" in errors[0]
-
-
-# --- suggestions ---
-
-
-def test_suggest_uses_only_verified_catalog_prices(catalog):
-    # Fixture: chanel-classic-flap-medium has US + FR verified; -large has only US (not suggestible).
-    found = catalog.suggest("handbags")
-    ids = [i["id"] for i in found["items"]]
-    assert "chanel-classic-flap-medium" in ids and "chanel-classic-flap-large" not in ids
-
-
-def test_propose_suggestions_only_with_suggested_ids(catalog, policy):
-    box = Toolbox(catalog, policy, RuleCorpus())
-    box.user_text = "I live in NYC. Which handbags have the biggest savings?"
-    args = {"category": "handbags", "product_ids": ["chanel-classic-flap-medium"], "us_tax_mode": "location",
-            "us_tax_location": "New York City", "provenance": {}}
-    out = json.loads(box.run("propose_suggestions", args))
-    assert out["status"] == "invalid" and "suggest_items" in out["errors"][0]
-    box.run("suggest_items", {"category": "handbags"})
-    assert json.loads(box.run("propose_suggestions", args))["status"] == "pending_user_approval"
-
-
-def test_suggestions_approval_ranks_items_by_best_destination(catalog, policy):
-    _set(catalog.get("lv-neverfull-mm"), "it", 1400, "https://example.test/lv-it")  # cheaper than its FR price
-    payload = {"category": "handbags", "product_ids": ["chanel-classic-flap-medium", "lv-neverfull-mm", "chanel-classic-flap-large"],
-               "us_tax_mode": "location", "us_tax_location": "New York City", "provenance": {}}
-    outcome, errors, _ = approve(payload, policy, catalog)
-    assert errors == [] and outcome["kind"] == "suggestions"
-    result = outcome["result"]
-    assert [s.rank for s in result.ranked] == list(range(1, len(result.ranked) + 1))
-    lv = next(s for s in result.ranked if s.product_id == "lv-neverfull-mm")
-    assert lv.best.country in ("fr", "it")
-    assert any(s.product_id == "chanel-classic-flap-large" and s.best is None for s in result.unranked)
-
-
-def test_rank_items_headline_mentions_percent(policy):
-    r = result_for(policy, FR)
-    out = rank_items([("x", "Bag X", [r])], "handbags")
-    assert "%" in out.headline and out.ranked[0].best.country == "fr"
-
-
-# --- multi-currency FX ---
 
 
 def test_fx_fallback_per_currency(policy):
@@ -294,13 +251,13 @@ def test_rate_limiter_waits_for_the_window():
     assert waited >= 60 - 0.01 and slept
 
 
-def test_search_prices_tool_accepts_market_queries(catalog, policy):
+def test_search_prices_tool_accepts_market_queries(policy):
     calls = []
 
     def fetch(query, market):
         calls.append(market)
         return {"data": {"products": []}}
 
-    box = Toolbox(catalog, policy, RuleCorpus(), price_fetch=fetch)
+    box = Toolbox(policy, RuleCorpus(), price_fetch=fetch)
     out = json.loads(box.run("search_prices", {"brand": "Longchamp", "queries": {"us": "a", "it": "b", "kr": "c"}}))
     assert set(calls) == {"us", "it", "kr"} and "how_to_use" in out

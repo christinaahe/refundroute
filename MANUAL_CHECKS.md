@@ -20,24 +20,15 @@ Status key: **Blocking** = the result shows "not calculated" (or the demo can't 
 | 1.6 | ~~EUR→USD rate~~ ✅ **Replaced by live rate 2026-12-06** | — | The app now fetches the latest ECB reference rate from Frankfurter (`api.frankfurter.dev`, same ECB data) and caches it for an hour. The stored rate in `policy.json` (1.0801, 2026-12-04) is only a fallback for API outages; refreshing it before the demo is optional. On demo day, check that the review card says "latest ECB rate", not "stored rate". | `refundroute/fx.py` |
 | 1.7 | Other US cities | **Deferred (decided 2026-12-06, Christina)**: not for this deadline | Planned list: New York City (✅ done), Los Angeles, Miami, Las Vegas, Chicago, Dallas, Honolulu, San Francisco, Houston, Atlanta, Boston, Palm Beach. When added, verify each combined rate on the state's official publication (as for NYC), and record any exemptions that affect luxury goods like NYC's clothing rule. Watch for: Honolulu (Hawaii has a general excise tax, not a sales tax, usually passed on to buyers; confirm how to model it), and Palm Beach (the town and county; confirm which rate applies). | `us_sales_tax` in `policy.json` + aliases (e.g. "LA", "SF", "Vegas") in `refundroute/policy.py` |
 
-## 2. Catalog prices (`data/products.json`)
+## 2. Product prices
 
-Each side (US, France) is verified separately: set `us.verified` / `fr.verified` to `true` after checking. A side without a checked price makes the agent ask the user, who can enter a sales associate's quote (the review card has a "Sales associate quote" option). **Decision (2026-12-06, Christina + Claude): catalog prices come only from official brand pages (live or Wayback-archived), never from blogs or price trackers**, which disagree by up to €250 on the same bag.
+**Catalog removed (2026-12-09, Gaby).** `data/products.json` (the hand-checked Neverfull MM and Hermès Oran prices) and suggestions mode are gone; every price now comes from the user or live price search. Nothing in this section needs checking any more.
 
-| Product id | Variant | US price | FR price | To do |
-|---|---|---|---|---|
-| hermes-oran-sandal | Beige/Natural, ref. H202272Z AE | $900 (official listing, 2026-12-06) | €635 (official listing, 2026-12-06) | ✅ Both sides verified (Christina, 2026-12-06) |
-| lv-neverfull-mm | MM, Monogram canvas, ref. M46975 | $2,240 (official page via [Wayback, 2026-08-11](https://web.archive.org/web/20260811140802/https://us.louisvuitton.com/eng-us/products/neverfull-mm-monogram-nvprod5350101v/M46975)) | €1,550 ([official French product page](https://fr.louisvuitton.com/fra-fr/produits/sac-neverfull-mm-monogram-nvprod5350101v/M46975), checked in a browser 2026-12-06) | ✅ Both sides verified (Christina, 2026-12-06) |
-| lv-neverfull-gm | GM, Monogram canvas | — | — | Optional; fine price-less |
-| chanel-classic-flap-small / medium / large | lambskin | — | — | Leave price-less (Chanel doesn't sell the Classic Flap online; price search finds only secondhand listings, 2026-12-07). Kept for the `ambiguous-chanel-size` eval case. Grader task 2 now uses the Neverfull (MM / GM) |
+- [ ] **Christina:** agree to removing the catalog (it was your 12/6 decision to keep hand-checked official prices), or say so and Gaby can restore it from git (commit before the removal).
 
-**Automated attempt (2026-12-06):** Louis Vuitton and Chanel return 403 to scripts (US and FR). Hermès listing pages loaded and gave the Oran prices above; Hermès product pages then returned a Cloudflare challenge, so material is unconfirmed. No further automated requests should be sent to these sites.
+**Live price search (added 2026-12-06):** prices the user doesn't give come from PricesAPI (licensed API, no scraping). They are not human-verified: the review card tags them "found online" with seller and link, and the user approves. Nothing to check here beyond rehearsing a search in the demo (e.g. a Zara or Nike item) to see what it returns that day.
 
-**Sources for any new catalog price, best first:** (1) the official product page opened in a normal browser; (2) a Wayback Machine snapshot of it (record the snapshot date as `checked`); (3) an in-store quote, which is reliable but not citable, so enter it on the review card as a sales associate quote instead. Price trackers and blogs are not used (decision above). Keep at least one product family with 2+ variants that has prices, so grader task 2 (the size question) can finish: today that's the Neverfull MM.
-
-**Live price search (added 2026-12-06):** prices for anything not in the catalog now come from PricesAPI (licensed API, no scraping). They are not human-verified: the review card tags them "found online" with seller and link, and the user approves. Nothing to check here beyond rehearsing a search in the demo (e.g. a Zara or Nike item) to see what it returns that day.
-
-**Search filters (added 2026-12-07):** a live Chanel Classic Flap search returned only secondhand listings (Chanel doesn't sell it online), and some got through as "retailer": dealers whose titles don't say "pre-owned", a $239/month rental, and a $7.9-quintillion data error. `prices.py` now also hides known secondhand dealers (list in `RESALE_SELLERS`, from that search), rentals, and any non-official price more than 5× above or below the market's median. These are heuristics, not verified facts; the same-item checkbox on the review card stays the final check. For Chanel and Hermès bags, enter prices yourself (sales associate quote) or use the catalog.
+**Search filters (added 2026-12-07):** a live Chanel Classic Flap search returned only secondhand listings (Chanel doesn't sell it online), and some got through as "retailer": dealers whose titles don't say "pre-owned", a $239/month rental, and a $7.9-quintillion data error. `prices.py` now also hides known secondhand dealers (list in `RESALE_SELLERS`, from that search), rentals, and any non-official price more than 5× above or below the market's median. These are heuristics, not verified facts; the same-item checkbox on the review card stays the final check. For Chanel and Hermès bags, enter prices yourself (sales associate quote).
 
 ## 3. Rule corpus (`data/rules/`) ✅ Done 2026-12-06 (Claude, at Christina's request)
 
@@ -59,7 +50,7 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 - **Customs value includes French VAT.** 19 CFR 148.101 defines value as the retail price in the country of acquisition, so the calculator uses the VAT-inclusive price even if you later get the VAT back. If CBP guidance says otherwise, the calculator changes.
 - **Exemption order.** The regulation applies the $800 exemption to the highest-duty items first. The calculator simplifies by computing how much duty *this item adds* on top of the user's other purchases. Probably fine for a demo; worth one line in DESIGN.md Risks.
 - **Above the $1,000 flat-rate band**, duty depends on tariff classification and is "not calculated." The result then says France costs "at least" the shown amount.
-- ✅ **NYC clothing/footwear under $110 is now modeled (2026-12-06).** New `item_category` field (clothing_footwear / other), set by the catalog or the agent and editable on the review card; the exemption threshold is in `policy.json` from Pub 718-C (NYC 0%). Handbags are "other" (taxable per TB-ST-530). Remaining limit: the agent decides what counts as clothing; NY's detailed list (TB-ST-530) has edge cases (e.g. hats exempt, hair clips taxable) that the agent may misjudge, but the user sees and can change the item type.
+- ✅ **NYC clothing/footwear under $110 is now modeled (2026-12-06).** New `item_category` field (clothing_footwear / other), set by the agent and editable on the review card; the exemption threshold is in `policy.json` from Pub 718-C (NYC 0%). Handbags are "other" (taxable per TB-ST-530). Remaining limit: the agent decides what counts as clothing; NY's detailed list (TB-ST-530) has edge cases (e.g. hats exempt, hair clips taxable) that the agent may misjudge, but the user sees and can change the item type.
 - **Card conversion rates and fees are out of scope.** Results use the ECB mid-market rate (Frankfurter's ECB-only endpoint) and warn that the card's rate and foreign transaction fees (often up to 3%) aren't included. On a €10,000 bag, 3% is about $300, so worth one line in DESIGN.md Risks.
 - **Searched prices can mismatch items across countries.** In testing, US and French results were often different products (Le Pliage One tote vs travel bag; Air Force 1 '07 vs '07 LV8), and the model paired them anyway, once renaming the product to fit. Now handled by a model-word guard plus a required "same item" checkbox on the review card, but the guard is a keyword heuristic, so the human check is the real safeguard. Worth a line in DESIGN.md Risks.
 - **The verdict rounds down (added 2026-12-07).** The big line on the result ("Save over $900 in Paris") is the *guaranteed* saving (the low end of the range) rounded down to two significant figures, so "over" is always true; the exact range is right under it. Differences under $10 read "About the same price". If France's full cost is open-ended (duty above the flat-rate band), it reads "Could save up to $X". Christina chose the "Save over $X" wording.
@@ -75,8 +66,8 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 
 ## 4b. Grader task numbers
 
-- Grader task 1 in `README.md` quotes the result at the stored rate (1 EUR = 1.0801 USD): $2,438.80 in NYC, about $1,491–$1,533 in Paris, $26.22 duty, France cheaper by about $906–$948, verdict "Save over $900 in France" (since the 12/8 merge; was "in Paris"). The deployed app uses the live ECB rate, so on the day the figures move a little (on 2026-12-07 the verdict read "Save over $890"). The README says so; recheck the wording after any change to `policy.json` or the catalog.
-- Grader task 2 changed on 2026-12-07 from the Chanel Classic Flap to the LV Neverfull (asks MM or GM; answering MM gives the task 1 review card). Checked against the model twice.
+- Grader task 1 no longer has expected figures: without the catalog, both Neverfull prices come from live search (2026-12-09). The recorded search results show only a personalisable "Mon Monogram" Neverfull as the official US listing, which the variant check rejects, so the agent may ask for the US price instead of reaching a review card. **Decide whether to keep task 1 or switch to an item whose search finds the same product in both countries; rehearse it on the deployed URL.**
+- Grader task 2 (Neverfull: asks MM or GM) now depends on the model knowing the sizes itself (no catalog). Re-check it after the redeploy.
 
 ## 5. Deployment and submission
 
@@ -86,7 +77,7 @@ These are assumptions built into the calculator. Agree with them or tell me to c
 - [ ] Both authors' IDs for `submission.json`.
 - [ ] Redeploy: the live site still runs the 2026-12-06 version (without Gaby's review-card messages, the search filters, the new examples or the visual results page).
 - [ ] Rehearse the three grader tasks on the deployed URL in a fresh browser, after the redeploy (task 2 changed on 2026-12-07).
-- [ ] Try the two live-search examples on the start page (changed 2026-12-09) on the deployed URL: *Hermès Oran sandals in Milan* (does the Italy search find the same sandal, or does the agent ask for the price?) and *Longchamp Le Pliage cheapest places* (does it ask which model first; does it finish in about 2 minutes; is Thailand listed as not calculated?). README → "Example prompts on the start page" describes what they should do without figures, because their prices are live. Correct the README if what you see differs.
+- [ ] Try the two live-search examples on the start page (changed 2026-12-09) on the deployed URL: *Hermès Oran sandals in Milan* (both prices are searched now: does it find the same sandal in the US and Italy, or ask for prices?) and *Longchamp Le Pliage Original large tote cheapest places* (does it find the same tote in most countries; does it finish in about 2 minutes; is Thailand listed as not calculated?). README → "Example prompts on the start page" describes what they should do without figures, because their prices are live. Correct the README if what you see differs.
 
 ---
 
@@ -119,14 +110,15 @@ For each destination, check and fill: `vat_rate` (standard rate that applies to 
 
 One file per official source per destination, same format as the France files (front matter: title, jurisdiction, url, checked; summary in our own words with brief quotes). Claude can draft each from the official page you point it to (or text you paste), as it did for France; **a person proofreads each against the source before it is merged** (as Christina did on 12/6). Missing files mean the agent says it cannot verify that country's rules.
 
-- [ ] it — tax-free shopping rules
-- [ ] es — tax-free shopping rules
-- [ ] nl — tax-free shopping rules
-- [ ] jp — tax-free shopping rules (current mechanism)
-- [ ] de — tax-free shopping (Zoll)
-- [ ] kr — tourist tax refund rules
-- [ ] th — VAT Refund for Tourists (Revenue Department)
-- [ ] VAT rate source for each destination (may live in the same file)
+**Drafted by Claude on 2026-12-08 (at Gaby's request) from the official pages, read by automated fetch. Each needs a person to open the source and proofread before ticking.** One file per destination; the VAT rate source is cited in the same file. Grader task 3 now says "in Paris" (README, CLAUDE.md, the example prompt in `index.html`): with these files, a €60 purchase qualifies in Germany, the Netherlands and Spain, so the question must name the country.
+
+- [ ] `it-vat-refund-adm.md` ([ADM](https://www.adm.gov.it/portale/en/rimborso-iva)): the page is Italian only and undated. **VAT 22% is cited from Your Europe, not ADM**: the Agenzia delle Entrate page in `policy.json` only states 22% for telecom/electronic services (MOSS), so a better Italian source for goods would help. The Your Europe table was read from a summary, not verbatim: confirm Italy 22 / Spain 21 in a browser.
+- [ ] `es-vat-refund-aeat.md` ([AEAT](https://sede.agenciatributaria.gob.es/Sede/viajeros-trabajadores-desplazados-fronterizos/devoluciones-iva-compras-viajeros/informacion-general-sobre-devolucion-iva-viajeros.html), updated 24/11/2026): VAT 21% cited from Your Europe; the AEAT rates PDF couldn't be read automatically.
+- [ ] `nl-vat-export-decree.md` ([Staatscourant 2025-42286](https://zoek.officielebekendmakingen.nl/stcrt-2025-42286.html), in force 1 Jan 2026): the government decree, now read (Schiphol's page refused automated access). **Finding:** the decree says at least €50 incl. VAT **per invoice**, combining supplies on one document only from the same supplier on the same day; `policy.json` has Schiphol's "same shop, same day". The calculator treats these the same (one-receipt assumption), but the policy source could move to the decree.
+- [ ] `de-tax-free-zoll.md` ([Zoll](https://zoll.de/EN/Private-individuals/Travel/Leaving-Germany/Tax-free-shopping/tax-free-shopping.html) + [German Missions in the US](https://www.germany.info/us-en/service/09-taxes/vat-refund-906296)).
+- [ ] `jp-tax-free-jta.md` ([Japan Tourism Agency](https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html) and its FAQs; [NTA](https://www.nta.go.jp/english/taxes/consumption_tax/01.htm) for 10%): English pages only; the NTA rate table was flattened in extraction, so check 10% / 8% on the page.
+- [ ] `kr-tax-refund-visitkorea.md` ([VisitKorea](https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140736), updated 19 Oct 2026): a tourism agency, not the tax service. VAT 10% rests only on the 2015 NTS Q&A for companies (the file says so); a current NTS or customs page would be better.
+- [ ] `th-vat-refund-rd.md` ([Revenue Department](https://vrtmap.rd.go.th/gps/en/Conditions.aspx) conditions, who can claim, reasons; [VAT 7%](https://www.rd.go.th/english/6043.html), updated 2020): the fee notification PDF is a scan and wasn't read, so the file only says the refund is set per purchase band (the table is in `policy.json`). **No 5,000-baht claim total appears on these pages**; the only total is 2,000 baht (see §6.1 Thailand).
 
 ### 6.3 Price search coverage
 
@@ -134,12 +126,9 @@ One file per official source per destination, same format as the France files (f
 - [ ] **Plan limit found:** the Personal plan allows **6 live searches per minute** (a 7th parallel call got HTTP 429). Cheapest places needs 9 → throttled in code (~1–1.5 min uncached). About 2,950 free credits were left on 12/6 (§5). Team: decide the daily cap (`PRICESAPI_DAILY_CAP`, now 40); each uncached cheapest-places question uses ~9.
 - [ ] Extend the resale seller list from the probe results (Korean and Japanese resale marketplaces).
 
-### 6.4 Catalog prices for suggestions (`data/products.json`)
+### 6.4 Catalog prices for suggestions
 
-Suggestions use only verified catalog prices (official brand pages, as in §2). Each item needs its US price verified plus at least one destination; more destinations make better suggestions. Categories: handbags, shoes & sneakers, small leather goods, clothing. Suggest at least 3 items per category you want to demo (top 3 are shown).
-
-- [ ] Pick the items (Claude can propose candidates that brands list publicly in several countries; you check the prices)
-- [ ] Verify each item's price per market on the brand's official site (or Wayback), recording URL and date
+Not needed: the catalog and suggestions mode were removed on 2026-12-09.
 
 ### 6.5 Interpretation calls for the expansion (agree or tell Claude to change)
 

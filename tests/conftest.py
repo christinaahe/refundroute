@@ -1,10 +1,7 @@
 import copy
-import json
 
 import pytest
 
-from refundroute import DATA_DIR
-from refundroute.catalog import Catalog
 from refundroute.policy import Policy
 
 
@@ -76,23 +73,6 @@ def policy(policy_raw):
 @pytest.fixture
 def real_policy():
     return Policy.load()
-
-
-def _set(product, market, price, url):
-    product["markets"][market] = {"price": price, "currency": {"us": "USD", "jp": "JPY"}.get(market, "EUR"),
-                                  "url": url, "checked": "2026-12-06", "basis": "official", "verified": True}
-
-
-@pytest.fixture
-def catalog():
-    data = json.loads((DATA_DIR / "products.json").read_text())["products"]
-    data = copy.deepcopy(data)
-    # One verified product so catalog-price paths are testable.
-    _set(data[1], "us", 10000, "https://example.test/us")
-    _set(data[1], "fr", 9000, "https://example.test/fr")
-    # One product with only a checked US price.
-    _set(data[2], "us", 12000, "https://example.test/us2")
-    return Catalog(data)
 
 
 def make_proposal(**overrides) -> dict:

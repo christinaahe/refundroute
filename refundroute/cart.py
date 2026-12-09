@@ -22,7 +22,6 @@ from decimal import Decimal
 from pydantic import ValidationError
 
 from refundroute.calculator import ZERO, CalculationError, calculate, flat_rate_duty, money, span, usd, eur, _verdict
-from refundroute.catalog import Catalog
 from refundroute.fx import FxQuote
 from refundroute.fx import fallback as fx_fallback
 from refundroute.policy import Policy
@@ -90,7 +89,7 @@ class _Line:
     refund_high: Decimal | None
 
 
-def validate(request: CartRequest, policy: Policy, catalog: Catalog) -> tuple[list[ComparisonProposal], list[str]]:
+def validate(request: CartRequest, policy: Policy) -> tuple[list[ComparisonProposal], list[str]]:
     """Re-validate every item the browser sends back, as /api/approve does for one item.
     Returns each proposal cut down to its France destination."""
     errors = []
@@ -102,8 +101,6 @@ def validate(request: CartRequest, policy: Policy, catalog: Catalog) -> tuple[li
         except ValidationError:
             errors.append(f"The details for {name} are no longer valid. Remove it and add it again from a new comparison.")
             continue
-        if p.product_id and catalog.get(p.product_id) is None:
-            errors.append(f"{name} isn't in the RefundRoute catalog anymore. Remove it and add it again.")
         fr = next((d for d in p.destinations if d.country == COUNTRY), None)
         if fr is None:
             errors.append(f"{name} wasn't compared in France. The trip cart covers France only.")
@@ -374,8 +371,8 @@ def _brands(results: list[CartItemResult]) -> list[CartBrand]:
     return sorted(out, key=lambda b: -(b.savings_low_usd if b.savings_low_usd is not None else Decimal("-1e9")))
 
 
-def analyze(request: CartRequest, policy: Policy, catalog: Catalog, fx_quote: FxQuote | None) -> tuple[CartResult | None, list[str]]:
-    proposals, errors = validate(request, policy, catalog)
+def analyze(request: CartRequest, policy: Policy, fx_quote: FxQuote | None) -> tuple[CartResult | None, list[str]]:
+    proposals, errors = validate(request, policy)
     if errors:
         return None, errors
     try:

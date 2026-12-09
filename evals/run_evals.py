@@ -24,7 +24,6 @@ import litellm
 from refundroute import ROOT
 from refundroute import prices
 from refundroute.agent import MODEL, VERTEX_LOCATION, Agent
-from refundroute.catalog import Catalog
 from refundroute.policy import Policy
 from refundroute.rules import RuleCorpus
 
@@ -123,10 +122,10 @@ def run_judge(question: str, reference: str, turn, corpus: RuleCorpus) -> dict:
         return {"pass": False, "reason": f"judge failed: {type(e).__name__}: {e}", "tokens": 0}
 
 
-def run_case(case: dict, catalog: Catalog, policy: Policy) -> dict:
+def run_case(case: dict, policy: Policy) -> dict:
     corpus = RuleCorpus(extra_dirs=tuple(ROOT / d for d in case.get("extra_rule_dirs", [])))
     # Price search replays recorded API responses: no credits spent, same results every run.
-    agent = Agent(catalog=catalog, policy=policy, corpus=corpus, price_fetch=prices.fixture_fetch(ROOT / "evals" / "fixtures" / "prices"))
+    agent = Agent(policy=policy, corpus=corpus, price_fetch=prices.fixture_fetch(ROOT / "evals" / "fixtures" / "prices"))
     session = agent.new_session()
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "model_calls": 0}
     latency = 0.0
@@ -138,7 +137,7 @@ def run_case(case: dict, catalog: Catalog, policy: Policy) -> dict:
             usage[k] += turn.usage[k]
         latency += turn.latency_s
         for c in turn.tool_calls:
-            if c["name"] in ("propose_comparison", "propose_suggestions") and '"status": "invalid"' in c["result"]:
+            if c["name"] == "propose_comparison" and '"status": "invalid"' in c["result"]:
                 rejected += 1
                 rejections.append(json.loads(c["result"]).get("errors"))
     checks, judge = check(case, turn, corpus)
@@ -187,11 +186,11 @@ def main(argv: list[str]) -> int:
     cases = json.loads(CASES.read_text())["cases"]
     if argv:
         cases = [c for c in cases if any(a in c["id"] for a in argv)]
-    catalog, policy = Catalog.load(), Policy.load()
+    policy = Policy.load()
 
     results = []
     for case in cases:
-        r = run_case(case, catalog, policy)
+        r = run_case(case, policy)
         results.append(r)
         failed = [c["check"] for c in r["checks"] if not c["pass"]]
         if r["judge"] and not r["judge"]["pass"]:

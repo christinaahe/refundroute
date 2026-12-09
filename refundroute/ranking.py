@@ -12,10 +12,9 @@ same rate in every destination, so it can change the order only between near-tie
 
 from decimal import ROUND_HALF_UP, Decimal
 
-from refundroute.schemas import ComparisonResult, RankedRow, RankingResult, SuggestionResult, SuggestionRow
+from refundroute.schemas import ComparisonResult, RankedRow, RankingResult
 
 TOP_PLACES = 5
-TOP_SUGGESTIONS = 3
 
 
 def _percent(saving: Decimal | None, base: Decimal) -> Decimal | None:
@@ -83,33 +82,3 @@ def rank_places(results: list[ComparisonResult], top_n: int = TOP_PLACES, skippe
         headline += BEFORE_DUTY_NOTE
     return RankingResult(product_name=first.product_name, us_total_usd=first.us_total_usd, headline=headline,
                          top_n=top_n, ranked=shown, unranked=rest + unranked)  # rows past the top N keep their rank number
-
-
-def rank_items(per_item: list[tuple[str, str, list[ComparisonResult]]], category: str, top_n: int = TOP_SUGGESTIONS) -> SuggestionResult:
-    """per_item: (product_id, product_name, results across destinations). Each item is ranked by its best destination."""
-    ranked, unranked = [], []
-    for product_id, name, results in per_item:
-        rows = sorted((r for r in (to_row(x) for x in results) if not r.reason), key=_sort_key)
-        if rows:
-            ranked.append(SuggestionRow(rank=None, product_id=product_id, product_name=name, best=rows[0]))
-        else:
-            why = "; ".join(sorted({to_row(x).reason for x in results})) or "no destination price on file"
-            unranked.append(SuggestionRow(rank=None, product_id=product_id, product_name=name, best=None, reason=why))
-    ranked.sort(key=lambda s: _sort_key(s.best))
-    for i, s in enumerate(ranked, 1):
-        s.rank = i
-    shown = ranked[:top_n]
-    label = category.replace("_", " ")
-    if shown:
-        b = shown[0]
-        headline = (f"Biggest saving in {label}: {b.product_name} in {b.best.country_name}, at least "
-                    f"${b.best.savings_low_usd:,.2f} ({b.best.percent_low}%) cheaper than in the US.")
-        if b.best.before_duty:
-            headline = headline.replace(" cheaper than in the US.", " cheaper than in the US, before US duty above the flat-rate band.")
-        if any(s.best.before_duty for s in shown):
-            headline += BEFORE_DUTY_NOTE
-        if len(shown) < top_n:
-            headline += f" Only {len(shown)} item{'s' if len(shown) != 1 else ''} in this category could be fully estimated."
-    else:
-        headline = f"No {label} item could be fully estimated yet. See what's missing below."
-    return SuggestionResult(category=category, headline=headline, top_n=top_n, ranked=shown, unranked=ranked[top_n:] + unranked)
