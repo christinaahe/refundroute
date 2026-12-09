@@ -2,17 +2,16 @@
 
 The proposal the browser sends back may have been edited, so it is validated again here,
 and the eligibility questions only the user can answer must be answered. One approval runs
-the calculator for every included destination (or suggested item) and ranks the results.
+the calculator for every included destination and ranks the results.
 """
 
 from pydantic import ValidationError
 
 from refundroute.calculator import CalculationError, calculate
-from refundroute.catalog import Catalog, market_price, verified_destinations
 from refundroute.fx import current_rate
 from refundroute.policy import Policy
-from refundroute.ranking import rank_items, rank_places, skipped_row
-from refundroute.schemas import ComparisonProposal, DestinationQuote, SuggestionProposal
+from refundroute.ranking import rank_places, skipped_row
+from refundroute.schemas import ComparisonProposal, DestinationQuote
 
 # Questions only the traveler can answer. The review card cannot be approved with these blank.
 # Age and length of stay used to be asked here; since 2026-12-08 they aren't checked (the result tells the
@@ -36,8 +35,6 @@ FIELD_PROMPTS = {
     "item_category": "the item type",
     "shop_offers_tax_free": "whether the shop in {country} offers tax-free sales",
     "destinations": "at least one country to compare",
-    "product_ids": "at least one item",
-    "category": "the category",
 }
 NUMBER_FIELDS = {"us_price_usd", "price_local", "us_tax_rate_percent", "usd_per_unit", "other_purchases_usd", "duty_rate_percent",
                  "same_store_total_local", "quoted_refund_local"}
@@ -49,7 +46,7 @@ CONSISTENCY_MESSAGES = {
     "same_store_total_local must include": "Your total in a shop includes this item, so it can't be less than that country's price. Please check it.",
     "quoted_refund_local must be less": "A refund the shop quoted should be less than that country's price. Please check it.",
     "price_url is empty": "A price marked as found online needs its listing link. Re-enter the price yourself, or ask in the chat to search again.",
-    "only once": "Each country (or item) can appear only once. Remove the duplicate.",
+    "only once": "Each country can appear only once. Remove the duplicate.",
 }
 
 
@@ -93,18 +90,18 @@ def _technical(errors: list[dict]) -> list[str]:
     return [f"{'.'.join(str(x) for x in err['loc']) or 'proposal'}: {err['msg']}" for err in errors]
 
 
-def _required(payload: dict, policy: Policy, catalog: Catalog) -> tuple[list[str], list[str]]:
+def _required(payload: dict, policy: Policy) -> tuple[list[str], list[str]]:
     friendly = [f"Please answer at the top of the card: {q}" for f, q in REQUIRED_ANSWERS.items() if payload.get(f) is None]
     technical = [f"{f}: required answer is missing" for f in REQUIRED_ANSWERS if payload.get(f) is None]
     return friendly, technical
 
 
-def _invalid(payload: dict, e: ValidationError, policy: Policy, catalog: Catalog) -> tuple[list[str], list[str]]:
+def _invalid(payload: dict, e: ValidationError, policy: Policy) -> tuple[list[str], list[str]]:
     """Everything the user still needs to fix, at once.
 
     Pydantic stops before the cross-field rules when a single field is invalid, so the tax and
     eligibility checks are repeated here on the raw payload to list them together."""
-    errors, details = _required(payload, policy, catalog)
+    errors, details = _required(payload, policy)
     errors += [_friendly(err, payload, policy) for err in e.errors()]
     mode = payload.get("us_tax_mode")
     if mode == "location" and _blank(payload.get("us_tax_location")):
@@ -143,20 +140,18 @@ def _results(p: ComparisonProposal, policy: Policy):
     return results, skipped
 
 
-def approve(payload: dict, policy: Policy, catalog: Catalog) -> tuple[dict | None, list[str], list[str]]:
+def approve(payload: dict, policy: Policy) -> tuple[dict | None, list[str], list[str]]:
     """Returns ({"kind": ..., "result": ...}, [], []) on success, or (None, errors, details): errors in plain
     language for the review card, details as the raw validation messages behind them.
 
-    kind: "comparison" (one destination), "ranking" (several destinations), "suggestions"."""
-    if "product_ids" in payload or "category" in payload:
-        return _approve_suggestions(payload, policy, catalog)
+    kind: "comparison" (one destination) or "ranking" (several destinations)."""
     try:
         proposal = ComparisonProposal.model_validate(payload)
     except ValidationError as e:
-        errors, details = _invalid(payload, e, policy, catalog)
+        errors, details = _invalid(payload, e, policy)
         return None, errors, details
 
-    errors, details = _required(payload, policy, catalog)
+    errors, details = _required(payload, policy)
     searched = []
     if proposal.us_price_basis == "price_search":
         searched.append(("us", proposal.us_listing_confirmed))
@@ -166,9 +161,6 @@ def approve(payload: dict, policy: Policy, catalog: Catalog) -> tuple[dict | Non
         names = ", ".join("the US" if c == "us" else policy.country(c).name for c in unconfirmed)
         errors.append(f"Please open the online listings for {names} and confirm each is the same item you want (the tick on each row), or remove that row.")
         details.append(f"listing_confirmed: must be true for searched prices ({', '.join(unconfirmed)})")
-    if proposal.product_id and catalog.get(proposal.product_id) is None:
-        errors.append("That product isn't in the RefundRoute catalog anymore. Ask about it again in the chat, or enter the prices yourself.")
-        details.append(f"product_id: unknown catalog id '{proposal.product_id}'")
     if errors:
         return None, errors, details
 
@@ -179,43 +171,3 @@ def approve(payload: dict, policy: Policy, catalog: Catalog) -> tuple[dict | Non
     if len(proposal.destinations) == 1:
         return {"kind": "comparison", "result": results[0]}, [], []
     return {"kind": "ranking", "result": rank_places(results, skipped=skipped)}, [], []
-
-
-def _approve_suggestions(payload: dict, policy: Policy, catalog: Catalog):
-    try:
-        proposal = SuggestionProposal.model_validate(payload)
-    except ValidationError as e:
-        errors, details = _invalid(payload, e, policy, catalog)
-        return None, errors, details
-    errors, details = _required(payload, policy, catalog)
-    unknown = [i for i in proposal.product_ids if catalog.get(i) is None]
-    if unknown:
-        errors.append("Some suggested items aren't in the catalog anymore. Ask for suggestions again in the chat.")
-        details.append(f"product_ids: unknown catalog ids {unknown}")
-    if errors:
-        return None, errors, details
-
-    per_item = []
-    try:
-        for pid in proposal.product_ids:
-            product = catalog.get(pid)
-            us_price = market_price(product, "us")
-            dests = [
-                DestinationQuote(country=c, price_local=market_price(product, c), price_basis="catalog", price_provenance="catalog")
-                for c in verified_destinations(product)
-            ]
-            name = f"{product['brand']} {product['name']}, {product['variant']}"
-            if us_price is None or not dests:
-                per_item.append((pid, name, []))
-                continue
-            item = ComparisonProposal(
-                # One duty rate can't fit several different items, so suggestions never use one (ranked before that duty).
-                **proposal.model_dump(exclude={"category", "product_ids", "provenance", "uncertainties", "item_category", "duty_rate_percent"}),
-                product_name=name, product_id=pid, us_price_usd=us_price, us_price_basis="catalog",
-                item_category=product.get("category", "other"), destinations=dests,
-                provenance={**proposal.provenance, "us_price_usd": "catalog"},
-            )
-            per_item.append((pid, name, _results(item, policy)[0]))
-    except CalculationError as e:
-        return None, [str(e)], [f"calculator: {e}"]
-    return {"kind": "suggestions", "result": rank_items(per_item, proposal.category)}, [], []

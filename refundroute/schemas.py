@@ -5,13 +5,11 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-Provenance = Literal["catalog", "user", "inferred", "default", "price_search"]
-PRICE_BASES = ["catalog", "price_search", "brand_website", "sales_associate_quote", "other"]
-PriceBasis = Literal["catalog", "price_search", "brand_website", "sales_associate_quote", "other"]
+Provenance = Literal["user", "inferred", "default", "price_search"]
+PRICE_BASES = ["price_search", "brand_website", "sales_associate_quote", "other"]
+PriceBasis = Literal["price_search", "brand_website", "sales_associate_quote", "other"]
 CountryCode = Literal["fr", "it", "es", "nl", "de", "jp", "kr", "th"]
 COUNTRY_CODES = ["fr", "it", "es", "nl", "de", "jp", "kr", "th"]
-SuggestCategory = Literal["handbags", "shoes", "small_leather_goods", "clothing"]
-SUGGEST_CATEGORIES = ["handbags", "shoes", "small_leather_goods", "clothing"]
 
 BASIS_SYNONYMS = {"user": "other", "user_stated": "other", "user_provided": "other", "stated_by_user": "other",
                   "website": "brand_website", "official_website": "brand_website", "sales_associate": "sales_associate_quote",
@@ -30,22 +28,21 @@ def _basis(v):
     if not isinstance(v, str) or v in PRICE_BASES:
         return v
     return BASIS_SYNONYMS.get(v) or _by_keyword(v, {"sales": "sales_associate_quote", "associate": "sales_associate_quote",
-                                                     "search": "price_search", "catalog": "catalog", "web": "brand_website"}, "other")
+                                                     "search": "price_search", "web": "brand_website"}, "other")
 
 
 def _provenance(val):
-    """Map whatever label the model invents onto the five we use, by keyword; unknown labels become 'inferred'."""
+    """Map whatever label the model invents onto the four we use, by keyword; unknown labels become 'inferred'."""
     if not isinstance(val, str):
         return val
-    canonical = {"catalog", "user", "inferred", "default", "price_search"}
-    keywords = {"user": "user", "stated": "user", "search": "price_search", "catalog": "catalog", "default": "default"}
+    canonical = {"user", "inferred", "default", "price_search"}
+    keywords = {"user": "user", "stated": "user", "search": "price_search", "default": "default"}
     return val if val in canonical else (PROVENANCE_SYNONYMS.get(val) or _by_keyword(val, keywords, "inferred"))
 
 
 # Shared fields the review card shows, in order. Used for provenance checks and the UI.
 PROPOSAL_FIELDS = [
     "product_name",
-    "product_id",
     "us_price_usd",
     "us_price_basis",
     "us_price_url",
@@ -115,7 +112,7 @@ class TripAnswers(BaseModel):
     )
     provenance: dict[str, Provenance] = Field(
         default_factory=dict,
-        description="For each field you set: catalog (from find_products), user (the user said it), inferred (you deduced it), or default.",
+        description="For each field you set: user (the user said it), inferred (you deduced it), or default.",
     )
     uncertainties: list[str] = Field(default_factory=list, max_length=10, description="Anything the user should double-check.")
 
@@ -139,8 +136,7 @@ class ComparisonProposal(TripAnswers):
     One destination = trip check; several = cheapest places (ranked). No arithmetic happens until approval."""
 
     product_name: str = Field(min_length=2, max_length=160, description="Exact product, including variant (size, material).")
-    product_id: str | None = Field(None, description="Catalog id if the product came from find_products; null for a user-described item.")
-    brand: str | None = Field(None, max_length=80, description="The brand, e.g. 'Zara'. Filled from the catalog when product_id is set.")
+    brand: str | None = Field(None, max_length=80, description="The brand, e.g. 'Zara'.")
     us_price_usd: Decimal = Field(gt=0, le=1_000_000, description="US list price in USD.")
     us_price_basis: PriceBasis | None = Field(None, description="Where the US price came from.")
     us_price_url: str | None = Field(None, max_length=600, description="Link to the listing, when the US price came from search_prices.")
@@ -162,21 +158,6 @@ class ComparisonProposal(TripAnswers):
         if self.us_price_basis == "price_search" and not self.us_price_url:
             raise ValueError("us_price_basis is 'price_search' but us_price_url is empty")
         # Labels for fields that don't exist (e.g. offer ids) carry no meaning: drop them rather than reject.
-        self.provenance = {k: v for k, v in self.provenance.items() if k in PROPOSAL_FIELDS}
-        return self
-
-
-class SuggestionProposal(TripAnswers):
-    """Suggestions mode: the agent picks catalog items for a category; every price comes from the verified catalog."""
-
-    category: SuggestCategory
-    product_ids: list[str] = Field(min_length=1, max_length=12, description="Catalog ids returned by suggest_items.")
-
-    @model_validator(mode="after")
-    def _consistent(self) -> "SuggestionProposal":
-        self._check_tax()
-        if len(set(self.product_ids)) != len(self.product_ids):
-            raise ValueError("each product id may appear only once")
         self.provenance = {k: v for k, v in self.provenance.items() if k in PROPOSAL_FIELDS}
         return self
 
@@ -276,22 +257,6 @@ class RankingResult(BaseModel):
     top_n: int
     ranked: list[RankedRow]
     unranked: list[RankedRow]
-
-
-class SuggestionRow(BaseModel):
-    rank: int | None
-    product_id: str
-    product_name: str
-    best: RankedRow | None  # the item's best destination, if any is rankable
-    reason: str = ""
-
-
-class SuggestionResult(BaseModel):
-    category: str
-    headline: str
-    top_n: int
-    ranked: list[SuggestionRow]
-    unranked: list[SuggestionRow]
 
 
 # ---------- Trip cart ----------

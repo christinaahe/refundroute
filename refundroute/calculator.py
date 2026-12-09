@@ -220,7 +220,6 @@ def calculate(p: ComparisonProposal, policy: Policy, fx_quote: FxQuote | None = 
 
 
 BASIS_NOTES = {
-    "catalog": "From RefundRoute's catalog (official brand site, checked date on file).",
     "brand_website": "From the brand's website (entered by you).",
     "sales_associate_quote": "Quoted by a sales associate (entered by you).",
     "other": "Entered by you.",
@@ -239,13 +238,13 @@ def _basis_note(basis: str | None, listing: dict | None) -> str:
 def _us_kind(p: ComparisonProposal) -> str:
     if p.us_price_basis == "price_search":
         return "found_online"
-    return "sourced" if p.provenance.get("us_price_usd") == "catalog" or p.us_price_basis == "catalog" else "user"
+    return "user"
 
 
 def _dest_kind(d: DestinationQuote) -> str:
     if d.price_basis == "price_search":
         return "found_online"
-    return "sourced" if d.price_provenance == "catalog" or d.price_basis == "catalog" else "user"
+    return "user"
 
 
 def _minimum_check(cp: CountryPolicy, store_total: Decimal):

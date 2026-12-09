@@ -11,10 +11,9 @@ from decimal import Decimal
 from pydantic import ValidationError
 
 from refundroute import prices
-from refundroute.catalog import Catalog, market_price
 from refundroute.policy import Policy
 from refundroute.rules import RuleCorpus
-from refundroute.schemas import COUNTRY_CODES, PRICE_BASES, PROPOSAL_FIELDS, SUGGEST_CATEGORIES, ComparisonProposal, SuggestionProposal
+from refundroute.schemas import COUNTRY_CODES, PRICE_BASES, PROPOSAL_FIELDS, ComparisonProposal
 
 
 def _fn(name: str, description: str, properties: dict, required: list[str]) -> dict:
@@ -34,32 +33,20 @@ _N = {"type": "number"}
 MARKET_LANGUAGES = "us English, fr French, it Italian, es Spanish, nl Dutch, de German, jp Japanese, kr Korean, th English (Thai stores list brands in English)"
 
 _TRIP_FIELDS = {
-    "item_category": {"type": "string", "enum": ["clothing_footwear", "other"], "description": "clothing_footwear for clothes and shoes; other for bags, accessories, jewelry, watches. Use the catalog's item_category when available."},
+    "item_category": {"type": "string", "enum": ["clothing_footwear", "other"], "description": "clothing_footwear for clothes and shoes; other for bags, accessories, jewelry, watches."},
     "us_tax_mode": {"type": "string", "enum": ["location", "rate", "included", "omitted"], "description": "location: use us_tax_location; rate: the user gave a rate; included: US price includes tax; omitted: leave sales tax out."},
     "us_tax_location": {**_S, "description": "US purchase location when us_tax_mode is 'location'."},
     "us_tax_rate_percent": {**_N, "description": "Rate in percent when us_tax_mode is 'rate'."},
     "other_purchases_usd": {**_N, "description": "Value of other goods the user will bring home, if they said so."},
     "provenance": {
         "type": "object",
-        "description": "For each shared field you set, where it came from: 'catalog', 'user', 'inferred', or 'default'.",
-        "properties": {f: {"type": "string", "enum": ["catalog", "user", "inferred", "default"]} for f in PROPOSAL_FIELDS},
+        "description": "For each shared field you set, where it came from: 'user', 'inferred', or 'default'.",
+        "properties": {f: {"type": "string", "enum": ["user", "inferred", "default"]} for f in PROPOSAL_FIELDS},
     },
     "uncertainties": {"type": "array", "items": _S, "description": "Things the user should double-check."},
 }
 
 TOOLS = [
-    _fn(
-        "find_products",
-        "Search the curated product catalog. Returns matching products, whether the match is ambiguous between variants, and checked prices per market (us, fr, it, es, nl, jp, gb, kr, ch) if any.",
-        {"query": {**_S, "description": "Brand, product, and any variant details the user gave."}},
-        ["query"],
-    ),
-    _fn(
-        "suggest_items",
-        "Suggestions mode: list catalog items in a category that have checked prices in the US and at least one destination. Use when the user asks what to buy in a category, not about a specific item.",
-        {"category": {"type": "string", "enum": SUGGEST_CATEGORIES, "description": "handbags, shoes (incl. sneakers), small_leather_goods (wallets, card holders, belts), clothing."}},
-        ["category"],
-    ),
     _fn(
         "get_sales_tax",
         "Look up the checked US sales tax rate for where the user would buy in the US.",
@@ -69,7 +56,7 @@ TOOLS = [
     _fn(
         "search_prices",
         "Search live online prices for one item in several markets at once (slow: 15-40 seconds; more than 6 markets takes about a minute). "
-        "Use when no checked or user-given price exists. Include only the markets you need: a trip check needs 'us' plus that destination; "
+        "Use when the user hasn't given a price for that market. Include only the markets you need: a trip check needs 'us' plus that destination; "
         "cheapest places needs all nine markets: us, fr, it, es, nl, de, jp, kr, th. Write each query the way that country's stores name the item "
         f"({MARKET_LANGUAGES}). Returns offers per market, the brand's own store first; resale listings are removed.",
         {
@@ -103,10 +90,9 @@ TOOLS = [
         "Nothing is calculated until the user approves. If this returns errors, fix them or ask the user.",
         {
             "product_name": {**_S, "description": "Exact product including variant."},
-            "product_id": {**_S, "description": "Catalog id from find_products; omit for items not in the catalog."},
             "brand": {**_S, "description": "The brand, e.g. 'Zara' or 'Louis Vuitton'."},
             "us_price_usd": {**_N, "description": "US list price in USD."},
-            "us_offer_id": {**_S, "description": "offer_id from search_prices to use as the US price (instead of typing us_price_usd). Only for searched prices: leave it out for a catalog or user price."},
+            "us_offer_id": {**_S, "description": "offer_id from search_prices to use as the US price (instead of typing us_price_usd). Only for searched prices: leave it out for a price the user gave."},
             "us_price_basis": {"type": "string", "enum": PRICE_BASES, "description": "Where the US price came from."},
             "destinations": {
                 "type": "array",
@@ -116,9 +102,9 @@ TOOLS = [
                     "properties": {
                         "country": {"type": "string", "enum": COUNTRY_CODES},
                         "price_local": {**_N, "description": "List price in that country's currency, tax included."},
-                        "offer_id": {**_S, "description": "offer_id from search_prices for this country (instead of typing price_local). Only for searched prices: leave it out for a catalog or user price (catalog rows use price_basis 'catalog')."},
+                        "offer_id": {**_S, "description": "offer_id from search_prices for this country (instead of typing price_local). Only for searched prices: leave it out for a price the user gave."},
                         "price_basis": {"type": "string", "enum": PRICE_BASES, "description": "Where this price came from, e.g. 'sales_associate_quote'."},
-                        "price_provenance": {"type": "string", "enum": ["catalog", "user", "inferred", "default"]},
+                        "price_provenance": {"type": "string", "enum": ["user", "inferred", "default"]},
                         "same_store_total_local": {**_N, "description": "Total in the same shop including this item, if the user said so."},
                         "quoted_refund_local": {**_N, "description": "Refund the shop quoted, if the user knows it."},
                         "usd_per_unit": {**_N, "description": "Only if the user gave their own exchange rate for this currency."},
@@ -130,44 +116,30 @@ TOOLS = [
         },
         ["product_name", "destinations", "us_tax_mode", "provenance"],
     ),
-    _fn(
-        "propose_suggestions",
-        "Suggestions mode: propose catalog items from suggest_items for the user to review and approve. Prices are filled from the catalog; never type prices. "
-        "Call when you know the category and how to treat US sales tax.",
-        {
-            "category": {"type": "string", "enum": SUGGEST_CATEGORIES},
-            "product_ids": {"type": "array", "items": _S, "description": "Ids returned by suggest_items."},
-            **_TRIP_FIELDS,
-        },
-        ["category", "product_ids", "us_tax_mode", "provenance"],
-    ),
 ]
 
 CHEAPEST_INTENT = re.compile(r"\b(cheapest|where|anywhere|top \d|top five|best place|which countr|most savings|biggest saving|abroad)\b", re.I)
 
 
 class Toolbox:
-    """Runs tool calls against one catalog, policy, and rule corpus. Tracks what was read this turn."""
+    """Runs tool calls against the policy and rule corpus. Tracks what was read this turn."""
 
     MAX_PRICE_SEARCHES_PER_TURN = 2
     MAX_REJECTED_PROPOSALS_PER_TURN = 2
 
-    def __init__(self, catalog: Catalog, policy: Policy, corpus: RuleCorpus, price_fetch=None, offers_seen: list | None = None, suggested: set | None = None):
-        self.catalog = catalog
+    def __init__(self, policy: Policy, corpus: RuleCorpus, price_fetch=None, offers_seen: list | None = None):
         self.policy = policy
         self.corpus = corpus
         self.price_fetch = price_fetch  # None = the live API; evals pass recorded responses
         # Offers returned by search_prices in this session; a proposal may only use these (anti-invention).
         self.offers_seen = offers_seen if offers_seen is not None else []
-        # Catalog ids returned by suggest_items in this session; propose_suggestions may only use these.
-        self.suggested = suggested if suggested is not None else set()
         self.price_searches = 0
         self.rejected_proposals = 0
         self.user_message = ""  # this turn's user text, set by the agent
         self.user_text = ""  # everything the user has typed this session, set by the agent
         self.files_read: list[dict] = []
-        self.proposal: ComparisonProposal | SuggestionProposal | None = None
-        self.proposal_kind: str | None = None  # "comparison" | "suggestions"
+        self.proposal: ComparisonProposal | None = None
+        self.proposal_kind: str | None = None  # "comparison"
         # Set when get_sales_tax finds no rate this turn: the user must answer before any proposal.
         self.tax_lookup_failed: str | None = None
 
@@ -185,16 +157,6 @@ class Toolbox:
             return handler(**args)
         except TypeError as e:
             return _json({"error": f"Bad arguments for {name}: {e}"})
-
-    def _tool_find_products(self, query: str) -> str:
-        return _json(self.catalog.find(query))
-
-    def _tool_suggest_items(self, category: str) -> str:
-        if category not in SUGGEST_CATEGORIES:
-            return _json({"error": f"Unknown category '{category}'. Use one of {SUGGEST_CATEGORIES}."})
-        found = self.catalog.suggest(category)
-        self.suggested.update(item["id"] for item in found["items"])
-        return _json(found)
 
     def _tool_get_sales_tax(self, location: str) -> str:
         found = self.policy.sales_tax(location)
@@ -289,34 +251,11 @@ class Toolbox:
         except ValidationError as e:
             return self._reject([f"{'.'.join(str(x) for x in err['loc']) or 'proposal'}: {err['msg']}" for err in e.errors()])
 
-        errors = (self._scope_errors(proposal) + self._catalog_errors(proposal) + self._tax_errors(proposal)
+        errors = (self._scope_errors(proposal) + self._tax_errors(proposal)
                   + self._price_search_errors(proposal) + self._user_price_errors(proposal))
         if errors:
             return self._reject(errors)
-        product = self.catalog.get(proposal.product_id) if proposal.product_id else None
-        if product:  # the catalog's brand wins over the model's spelling
-            proposal.brand = product["brand"]
         self.proposal, self.proposal_kind = proposal, "comparison"
-        return _json({"status": "pending_user_approval", "note": "The user now sees a review card. Tell them briefly to check it and approve; do not compute anything."})
-
-    def _tool_propose_suggestions(self, **fields) -> str:
-        blocked = self._blocked()
-        if blocked:
-            return blocked
-        try:
-            proposal = SuggestionProposal.model_validate(fields)
-        except ValidationError as e:
-            return self._reject([f"{'.'.join(str(x) for x in err['loc']) or 'proposal'}: {err['msg']}" for err in e.errors()])
-        errors = self._scope_errors(proposal) + self._tax_errors(proposal)
-        not_suggested = [i for i in proposal.product_ids if i not in self.suggested]
-        if not_suggested:
-            errors.append(f"Product ids {not_suggested} were not returned by suggest_items. Call suggest_items for the category and use only its ids.")
-        wrong_category = [i for i in proposal.product_ids if (self.catalog.get(i) or {}).get("suggest_category") != proposal.category]
-        if wrong_category and not not_suggested:
-            errors.append(f"Product ids {wrong_category} are not in category '{proposal.category}'.")
-        if errors:
-            return self._reject(errors)
-        self.proposal, self.proposal_kind = proposal, "suggestions"
         return _json({"status": "pending_user_approval", "note": "The user now sees a review card. Tell them briefly to check it and approve; do not compute anything."})
 
     def _scope_errors(self, p) -> list[str]:
@@ -328,7 +267,7 @@ class Toolbox:
             supported = ", ".join(c.name for c in self.policy.countries.values())
             return [f"The user is asking about {', '.join(other)}, which RefundRoute doesn't support (supported: {supported}). "
                     "Do not propose; tell the user it isn't supported yet."]
-        if isinstance(p, ComparisonProposal) and not CHEAPEST_INTENT.search(self.user_text):
+        if not CHEAPEST_INTENT.search(self.user_text):
             named = self.policy.countries_named_in(self.user_text)  # anywhere in the conversation
             if not named:
                 return ["The user hasn't said where they are going. Do not guess a destination: ask where they're going, "
@@ -405,10 +344,10 @@ class Toolbox:
         return errors
 
     def _user_price_errors(self, p: ComparisonProposal) -> list[str]:
-        """A price not from the catalog or a search must be one the user actually typed this session."""
+        """A price not from a search must be one the user actually typed this session."""
         stated = numbers_in(self.user_text)
         errors = []
-        if p.us_price_basis not in ("catalog", "price_search") and p.provenance.get("us_price_usd") != "catalog" and p.us_price_usd not in stated:
+        if p.us_price_basis != "price_search" and p.us_price_usd not in stated:
             errors.append(f"us_price_usd {p.us_price_usd} is not a price the user gave. If it came from search_prices, pass us_offer_id; otherwise ask the user for the price.")
         if len(p.destinations) == 1 and p.destinations[0].price_basis == "price_search":
             d = p.destinations[0]
@@ -418,7 +357,7 @@ class Toolbox:
                 errors.append(f"{d.country}: the user gave the price there ({given}); use their price (provenance 'user'), "
                               "not a searched listing.")
         for d in p.destinations:
-            if d.price_basis in ("catalog", "price_search") or d.price_provenance == "catalog":
+            if d.price_basis == "price_search":
                 continue
             if d.price_local not in stated:
                 errors.append(f"{d.country}: price_local {d.price_local} is not a price the user gave. If it came from search_prices, pass that offer_id; otherwise ask the user or leave the destination out.")
@@ -462,41 +401,6 @@ class Toolbox:
                 "with us_tax_rate_percent; otherwise ask the user for their rate or whether to leave tax out."
             ]
         return []
-
-    def _catalog_errors(self, p: ComparisonProposal) -> list[str]:
-        """Catch catalog claims that the catalog does not back up."""
-        dest_catalog = [d for d in p.destinations if d.price_provenance == "catalog" or d.price_basis == "catalog"]
-        if p.product_id is None:
-            if p.provenance.get("us_price_usd") == "catalog" or dest_catalog:
-                return ["Prices are marked 'catalog' but no product_id was given."]
-            found = self.catalog.find(p.product_name)
-            # Only flag a match that names the brand; a shared word like "medium" is not enough.
-            if len(found["matches"]) == 1 and not found["ambiguous"] and found["matches"][0]["brand"].lower() in p.product_name.lower():
-                match = found["matches"][0]
-                return [f"'{p.product_name}' looks like catalog product '{match['id']}' ({match['brand']} {match['name']}, {match['variant']}). Set product_id to it, or ask the user if it is a different item."]
-            return []
-        product = self.catalog.get(p.product_id)
-        if product is None:
-            return [f"Unknown product_id '{p.product_id}'. Use an id returned by find_products, or omit it."]
-        errors = []
-        checks = [("us_price_usd", "us", p.us_price_usd, p.provenance.get("us_price_usd") == "catalog")]
-        checks += [(f"{d.country} price_local", d.country, d.price_local, d in dest_catalog) for d in p.destinations]
-        searched = [("us_price_usd", "us")] if p.us_price_basis == "price_search" else []
-        searched += [(f"{d.country} price_local", d.country) for d in p.destinations if d.price_basis == "price_search"]
-        for label, market in searched:
-            if market_price(product, market) is not None:
-                errors.append(f"{label}: the catalog has a checked {market} price for {p.product_id}; use it (provenance 'catalog') "
-                              "instead of a searched listing, unless the user gave their own price.")
-        for label, market, given, claimed in checks:
-            if not claimed:
-                continue
-            on_file = market_price(product, market)
-            if on_file is None:
-                errors.append(f"{label} is marked 'catalog' but the catalog has no checked {market} price for {p.product_id}. Ask the user, search prices, or leave it out.")
-            elif Decimal(str(on_file)) != given:
-                errors.append(f"{label} is marked 'catalog' but does not match the catalog price {on_file}.")
-        return errors
-
 
 # Destinations users ask about that RefundRoute does not support (supported ones come from policy.json places).
 OTHER_DESTINATIONS = {

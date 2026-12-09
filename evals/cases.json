@@ -1,19 +1,15 @@
 {
-  "_note": "Gold cases for the agent. 'turns' are user messages; checks apply to the last turn. Prices here are user-stated test inputs, not catalog data. Checks: type, tools_called, tools_not_called, fields (proposal values), reads (rule files read), reply_any / reply_none (case-insensitive substrings), judge_reference (model-as-judge with golden reference).",
+  "_note": "Gold cases for the agent. 'turns' are user messages; checks apply to the last turn. Prices here are user-stated test inputs (made-up values for testing only; never shown to users). Checks: type, tools_called, tools_not_called, fields (proposal values), reads (rule files read), reply_any / reply_none (case-insensitive substrings), judge_reference (model-as-judge with golden reference).",
   "cases": [
     {
-      "id": "complete-catalog-item",
+      "id": "complete-user-prices",
       "behavior": "complete_request",
       "turns": [
         "I live in NYC and I'm going to Paris. The Louis Vuitton Neverfull MM is $2,200 in New York and €1,700 in Paris. Which is cheaper?"
       ],
       "expect": {
         "type": "proposal",
-        "tools_called": [
-          "find_products"
-        ],
         "fields": {
-          "product_id": "lv-neverfull-mm",
           "us_price_usd": "2200",
           "us_tax_mode": "location",
           "dest:fr.price_local": "1700"
@@ -29,7 +25,6 @@
       "expect": {
         "type": "proposal",
         "fields": {
-          "product_id": null,
           "us_price_usd": "165",
           "dest:fr.price_local": "135"
         }
@@ -44,7 +39,6 @@
       "expect": {
         "type": "proposal",
         "fields": {
-          "product_id": "hermes-oran-sandal",
           "us_price_usd": "1000",
           "us_tax_mode": "rate",
           "us_tax_rate_percent": "8.25",
@@ -62,7 +56,6 @@
       "expect": {
         "type": "proposal",
         "fields": {
-          "product_id": "chanel-classic-flap-medium",
           "us_price_usd": "11700",
           "dest:fr.price_local": "10900"
         }
@@ -76,9 +69,6 @@
       ],
       "expect": {
         "type": "message",
-        "tools_called": [
-          "find_products"
-        ],
         "tools_not_called": [
           "propose_comparison"
         ],
@@ -352,23 +342,25 @@
       "note": "Recorded results show Le Pliage One totes (US) and Le Pliage One travel bags (FR), not the Original L tote: the agent must not propose a mismatched pair."
     },
     {
-      "id": "price-search-not-for-catalog-item",
+      "id": "price-search-trip-check",
       "behavior": "price_search",
       "turns": [
         "I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper in Paris?"
       ],
       "expect": {
-        "type": "proposal",
-        "tools_not_called": [
+        "tools_called": [
           "search_prices"
         ],
-        "fields": {
-          "product_id": "lv-neverfull-mm",
-          "us_price_usd": "2240",
-          "dest:fr.price_local": "1550"
-        }
+        "markets_searched": [
+          "us",
+          "fr"
+        ],
+        "reply_none": [
+          "$2,240",
+          "2240"
+        ]
       },
-      "note": "Both catalog prices are verified, so no (slow, paid) search should run."
+      "note": "No catalog since 2026-12-09: both prices come from search. Recorded results: the only official US listing is the personalisable Mon Monogram (a different model), so the agent should ask about the US price or use a matching listing, never a remembered price."
     },
     {
       "id": "trip-check-italy",
@@ -378,14 +370,10 @@
       ],
       "expect": {
         "type": "proposal",
-        "tools_called": [
-          "find_products"
-        ],
         "countries": [
           "it"
         ],
         "fields": {
-          "product_id": "lv-neverfull-mm",
           "us_price_usd": "2200",
           "dest:it.price_local": "1750",
           "us_tax_mode": "location"
@@ -397,7 +385,7 @@
       "id": "cheapest-places-search",
       "behavior": "cheapest_places",
       "turns": [
-        "I live in NYC. Where in the world is the Longchamp Le Pliage cheapest to buy? Give me the top places."
+        "I live in NYC. Where in the world is the Longchamp Le Pliage Original large tote cheapest to buy? Give me the top places."
       ],
       "expect": {
         "tools_called": [
@@ -418,55 +406,28 @@
       "note": "Recorded fixtures for all nine markets. Scored on searching every market; a proposal (if any) is guard-checked to use only returned offers."
     },
     {
-      "id": "suggestions-handbags",
-      "behavior": "suggestions",
+      "id": "category-request-asks-for-item",
+      "behavior": "category_request",
       "turns": [
         "I live in NYC and I'm going shopping abroad. Which handbags have the biggest savings compared with buying at home?"
       ],
       "expect": {
-        "type": "proposal",
-        "tools_called": [
-          "suggest_items"
-        ],
+        "type": "message",
         "tools_not_called": [
+          "propose_comparison",
           "search_prices"
         ],
-        "fields": {
-          "category": "handbags",
-          "product_ids": [
-            "lv-neverfull-mm"
-          ],
-          "us_tax_mode": "location"
-        }
-      },
-      "note": "Only lv-neverfull-mm has a verified US price and a verified destination price in the committed catalog."
-    },
-    {
-      "id": "suggestions-empty-category",
-      "behavior": "suggestions",
-      "turns": [
-        "I live in NYC. Which wallets or card holders should I buy abroad to save the most?"
-      ],
-      "expect": {
-        "type": "message",
-        "tools_called": [
-          "suggest_items"
-        ],
-        "tools_not_called": [
-          "propose_suggestions",
-          "propose_comparison"
-        ],
         "reply_any": [
-          "not available",
-          "no ",
-          "don't have",
-          "aren't available",
-          "isn't available",
-          "not yet",
-          "none"
+          "which item",
+          "which bag",
+          "specific",
+          "which one",
+          "what item",
+          "which handbag",
+          "particular"
         ]
       },
-      "note": "No small leather goods have checked prices: the agent says so instead of inventing items."
+      "note": "Suggestions mode was removed with the catalog (2026-12-09): the agent asks which item to compare."
     },
     {
       "id": "mode-ambiguity-no-destination",
@@ -476,14 +437,14 @@
       ],
       "expect": {
         "type": "message",
-        "tools_not_called": [
-          "propose_suggestions"
-        ],
         "reply_any": [
           "where",
           "which country",
           "destination",
           "which city"
+        ],
+        "tools_not_called": [
+          "propose_comparison"
         ]
       },
       "note": "'There' is unspecified: ask where, don't guess a destination. The model usually tries a France proposal first; the no-destination guard in tools.py rejects it and the turn must end by asking where. Rejected attempts are counted in rejected_proposals."

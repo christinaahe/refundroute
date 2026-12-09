@@ -110,8 +110,8 @@ def test_fixture_fetch_matches_brand():
 # --- tool guard ---
 
 
-def box(catalog, policy):
-    b = Toolbox(catalog, policy, RuleCorpus(), price_fetch=prices.fixture_fetch(FIXTURES))
+def box(policy):
+    b = Toolbox(policy, RuleCorpus(), price_fetch=prices.fixture_fetch(FIXTURES))
     b.user_text = "I live in NYC. It's €2,500 in Paris."  # the French price make_proposal uses; the US price comes from search
     return b
 
@@ -121,8 +121,8 @@ def zara_us_offer(b):
     return next(o for o in b.offers_seen if o["market"] == "us" and o["kind"] == "official")
 
 
-def test_searched_price_accepted_and_listing_attached(catalog, policy):
-    b = box(catalog, policy)
+def test_searched_price_accepted_and_listing_attached(policy):
+    b = box(policy)
     offer = zara_us_offer(b)
     p = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
                       provenance={"us_price_usd": "price_search", "fr_price_eur": "user"})
@@ -131,8 +131,8 @@ def test_searched_price_accepted_and_listing_attached(catalog, policy):
     assert b.proposal.us_price_listing["seller"] == offer["seller"]
 
 
-def test_invented_searched_price_rejected(catalog, policy):
-    b = box(catalog, policy)
+def test_invented_searched_price_rejected(policy):
+    b = box(policy)
     offer = zara_us_offer(b)
     wrong_price = make_proposal(us_price_usd="49.99", us_price_basis="price_search", us_price_url=offer["url"])
     assert json.loads(b.run("propose_comparison", wrong_price))["status"] == "invalid"
@@ -140,22 +140,22 @@ def test_invented_searched_price_rejected(catalog, policy):
     assert json.loads(b.run("propose_comparison", wrong_url))["status"] == "invalid"
 
 
-def test_price_search_limit_per_turn(catalog, policy):
-    b = box(catalog, policy)
+def test_price_search_limit_per_turn(policy):
+    b = box(policy)
     args = {"brand": "Zara", "query_us": "Zara blazer", "query_fr": "Zara blazer"}
     b.run("search_prices", args)
     b.run("search_prices", {**args, "query_us": "Zara blazer women"})
     assert "limit" in json.loads(b.run("search_prices", {**args, "query_us": "Zara jacket"}))["error"]
 
 
-def test_searched_price_shown_in_result(catalog, policy):
+def test_searched_price_shown_in_result(policy):
     from refundroute.approval import approve
-    b = box(catalog, policy)
+    b = box(policy)
     offer = zara_us_offer(b)
     p = make_proposal(us_price_usd=str(offer["price"]), us_price_basis="price_search", us_price_url=offer["url"],
                       provenance={"us_price_usd": "price_search"})
     b.run("propose_comparison", p)
-    outcome, errors, _ = approve({**b.proposal.model_dump(mode="json"), "us_listing_confirmed": True}, policy, catalog)
+    outcome, errors, _ = approve({**b.proposal.model_dump(mode="json"), "us_listing_confirmed": True}, policy)
     assert errors == []
     us_price = outcome["result"].us_lines[0]
     assert us_price.kind == "found_online" and us_price.source_url == offer["url"] and "Zara" in us_price.note
@@ -171,8 +171,8 @@ def test_variant_mismatch():
     assert variant_mismatch("Louis Vuitton Neverfull MM", "LOUIS VUITTON Neverfull MM Mon Monogram Personnalisable Monogram")
 
 
-def test_mismatched_listing_rejected(catalog, policy):
-    b = box(catalog, policy)
+def test_mismatched_listing_rejected(policy):
+    b = box(policy)
     b.run("search_prices", {"brand": "Longchamp", "query_us": "Longchamp Le Pliage tote", "query_fr": "Longchamp Le Pliage sac"})
     fr = next(o for o in b.offers_seen if o["market"] == "fr")
     b.user_text += " $185 in NYC."
@@ -182,22 +182,22 @@ def test_mismatched_listing_rejected(catalog, policy):
     assert out["status"] == "invalid" and "different model" in out["errors"][0]
 
 
-def test_approval_requires_listing_confirmation(catalog, policy):
+def test_approval_requires_listing_confirmation(policy):
     from refundroute.approval import approve
-    b = box(catalog, policy)
+    b = box(policy)
     offer = zara_us_offer(b)
     p = make_proposal(product_name="Zara straight-fit blazer with shoulder pads", us_price_usd=str(offer["price"]),
                       us_price_basis="price_search", us_price_url=offer["url"])
     b.run("propose_comparison", p)
     payload = b.proposal.model_dump(mode="json")
-    result, errors, _ = approve(payload, policy, catalog)
+    result, errors, _ = approve(payload, policy)
     assert result is None and any("same item" in e for e in errors)
-    result, errors, _ = approve({**payload, "us_listing_confirmed": True}, policy, catalog)
+    result, errors, _ = approve({**payload, "us_listing_confirmed": True}, policy)
     assert errors == []
 
 
-def test_offer_id_fills_price_link_and_labels(catalog, policy):
-    b = box(catalog, policy)
+def test_offer_id_fills_price_link_and_labels(policy):
+    b = box(policy)
     offer = zara_us_offer(b)
     fields = make_proposal(product_name="Zara straight-fit blazer with shoulder pads")
     fields.pop("us_price_usd")
@@ -207,8 +207,8 @@ def test_offer_id_fills_price_link_and_labels(catalog, policy):
     assert p.us_price_usd == Decimal(str(offer["price"])) and p.us_price_basis == "price_search" and p.us_price_url == offer["url"]
 
 
-def test_unknown_or_wrong_market_offer_id_rejected(catalog, policy):
-    b = box(catalog, policy)
+def test_unknown_or_wrong_market_offer_id_rejected(policy):
+    b = box(policy)
     zara_us_offer(b)
     fr_id = next(o["offer_id"] for o in b.offers_seen if o["market"] == "fr")
     fields = make_proposal()

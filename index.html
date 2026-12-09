@@ -229,7 +229,7 @@
   /* Provenance tags as luggage-label stamps */
   .badge { display: inline-block; margin-left: 6px; padding: 0 7px; font: 600 10px/16px var(--mono); letter-spacing: .1em; text-transform: uppercase;
            color: var(--muted); border: 1.5px solid currentColor; border-radius: 99px; vertical-align: 1px; }
-  .badge.catalog, .badge.sourced { color: var(--good); }
+  .badge.sourced { color: var(--good); }
   .badge.inferred, .badge.assumption, .badge.found_online, .badge.price_search { color: var(--warn); }
   .badge.user { color: var(--blue); }
   .badge.calculated { color: var(--ink); }
@@ -445,7 +445,7 @@
         </div>
         <div><h1>RefundRoute</h1><div class="motto">New York · 8 countries · Tax-free shopping</div></div>
       </div>
-      <p>Should you buy it abroad or at home? Compare the real cost in eight countries, from Paris to Tokyo, after tax refunds and US customs, with the official rules cited. Check one trip, find the cheapest places for an item, or get suggestions.</p>
+      <p>Should you buy it abroad or at home? Compare the real cost in eight countries, from Paris to Tokyo, after tax refunds and US customs, with the official rules cited. Check one trip, or find the cheapest places to buy an item.</p>
     </div>
     <div class="hero-art" aria-hidden="true">
       <svg class="globe ic" viewBox="0 0 120 120" style="stroke-width:1.4">
@@ -514,11 +514,11 @@
         <a tabindex="0" data-ex="I live in NYC and I'm going to Milan. Are Hermès Oran sandals cheaper there?">
           <svg class="ic"><use href="#i-suitcase"/></svg><span><b>Look up a price abroad</b><q>Are Hermès Oran sandals cheaper in Milan? I live in NYC.</q>
           <small>Uses the checked US price and searches live listings in Italy; you confirm the listing is the same item.</small></span></a>
-        <a tabindex="0" data-ex="Can I get the VAT back if I buy two things in different shops for €60 each?">
-          <svg class="ic"><use href="#i-receipt"/></svg><span><b>Check a VAT refund rule</b><q>Can I get the VAT back on two €60 items from different shops?</q>
+        <a tabindex="0" data-ex="Can I get the VAT back if I buy two things in different shops in Paris for €60 each?">
+          <svg class="ic"><use href="#i-receipt"/></svg><span><b>Check a VAT refund rule</b><q>Can I get the VAT back on two €60 items from different shops in Paris?</q>
           <small>Answered from France's official rules, with sources linked.</small></span></a>
-        <a tabindex="0" data-ex="I live in NYC. Where in the world is the Longchamp Le Pliage cheapest to buy? Give me the top places.">
-          <svg class="ic"><use href="#i-globe"/></svg><span><b>Find the cheapest places</b><q>Where in the world is the Longchamp Le Pliage cheapest to buy?</q>
+        <a tabindex="0" data-ex="I live in NYC. Where in the world is the Longchamp Le Pliage Original large tote cheapest to buy? Give me the top places.">
+          <svg class="ic"><use href="#i-globe"/></svg><span><b>Find the cheapest places</b><q>Where in the world is the Longchamp Le Pliage Original large tote cheapest to buy?</q>
           <small>Checks all eight countries and ranks them by what you'd save. Live price searches can take a minute or two.</small></span></a>
       </div>
     </div>
@@ -533,7 +533,7 @@
     </div>
     <div class="inner">
     <h2>Review before calculating</h2>
-    <p class="note">Nothing is calculated until you approve. Tags show where each value came from: <span class="badge catalog">catalog</span><span class="badge user">you</span><span class="badge price_search">found online</span><span class="badge inferred">inferred</span><span class="badge">default</span>. Editing a field marks it as yours. Fields marked <span class="req">*</span> must be filled in before you can approve; everything else is optional.</p>
+    <p class="note">Nothing is calculated until you approve. Tags show where each value came from: <span class="badge user">you</span><span class="badge price_search">found online</span><span class="badge inferred">inferred</span><span class="badge">default</span>. Editing a field marks it as yours. Fields marked <span class="req">*</span> must be filled in before you can approve; everything else is optional.</p>
     <div class="readiness" id="readiness">
       <div>
         <div class="readiness-head"><span id="ready-title">Ready to calculate</span><span id="ready-count"></span></div>
@@ -545,16 +545,12 @@
     <div id="uncertainties"></div>
     <div class="comparison-only">
       <h3><svg class="ic"><use href="#i-bag"/></svg>Item and US price</h3>
-      <p class="note">Got a quote from a sales associate? Type it in the price field and choose "Sales associate quote". Your price replaces any catalog price.</p>
+      <p class="note">Got a quote from a sales associate? Type it in the price field and choose "Sales associate quote". Your price replaces any price found online.</p>
       <div class="grid" id="fields-item"></div>
       <h3><svg class="ic"><use href="#i-globe"/></svg>Where to compare</h3>
       <p class="note">One row per country, in its own currency with tax included. Approve once and every row is calculated; with several countries you get a ranking.</p>
       <div id="dest-rows"></div>
       <div class="row-actions" id="dest-add"></div>
-    </div>
-    <div class="suggest-only hidden">
-      <h3><svg class="ic"><use href="#i-bag"/></svg>Suggested items</h3>
-      <div id="suggest-items"></div>
     </div>
     <h3><svg class="ic"><use href="#i-receipt"/></svg>US sales tax</h3>
     <div class="grid" id="fields-tax"></div>
@@ -751,7 +747,7 @@ $("manual").addEventListener("click", () => showReview({
 
 // ---------- review card ----------
 
-const PRICE_BASIS_OPTIONS = [["", "Not specified"], ["sales_associate_quote", "Sales associate quote"], ["brand_website", "Brand website"], ["price_search", "Online price search"], ["catalog", "RefundRoute catalog"], ["other", "Other"]];
+const PRICE_BASIS_OPTIONS = [["", "Not specified"], ["sales_associate_quote", "Sales associate quote"], ["brand_website", "Brand website"], ["price_search", "Online price search"], ["other", "Other"]];
 const PROV_LABEL = { user: "you", price_search: "found online" };
 const TAX_FREE_OPTIONS = [["unknown", "I don't know"], ["yes", "Yes"], ["no", "No"]];
 let proposalKind = "comparison";
@@ -794,21 +790,17 @@ function showReview(p, kind = "comparison") {
   $("review-errors").innerHTML = "";
   const u = proposal.uncertainties || [];
   $("uncertainties").innerHTML = u.length ? `<p class="note"><strong>Double-check:</strong> ${u.map(escapeHtml).join("; ")}</p>` : "";
-  const isSuggest = proposalKind === "suggestions";
-  document.querySelectorAll(".comparison-only").forEach(el => el.classList.toggle("hidden", isSuggest));
-  document.querySelectorAll(".suggest-only").forEach(el => el.classList.toggle("hidden", !isSuggest));
   for (const [group, fields] of Object.entries(FIELDS)) {
     const box = $(`fields-${group}`);
     if (!box) continue;
     box.innerHTML = "";
-    if (group === "item" && isSuggest) continue;
     fields.forEach(f => box.appendChild(renderField(proposal, "", ...f)));
   }
-  if (isSuggest) renderSuggestItems(); else { renderUsListing(); renderDestinations(); }
+  renderUsListing(); renderDestinations();
   renderQuestions();
-  showTrip(isSuggest ? Object.keys(DESTS) : proposal.destinations.map(d => d.country));
+  showTrip(proposal.destinations.map(d => d.country));
   syncTaxFields();
-  syncDutyField(isSuggest);
+  syncDutyField();
   updateNeedsYou();
   $("review").classList.remove("hidden");
   $("review").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -884,18 +876,6 @@ function renderDestinations() {
   });
 }
 
-function renderSuggestItems() {
-  const items = proposal.items || proposal.product_ids.map(id => ({ id, name: id, markets: [] }));
-  $("suggest-items").innerHTML = `<p class="note">Category: <strong>${escapeHtml((proposal.category || "").replaceAll("_", " "))}</strong>. Prices come only from RefundRoute's checked catalog (official brand pages); you can remove items but not edit prices.</p>
-    <ul class="compact">${items.map((it, i) => `<li><label><input type="checkbox" data-item="${escapeAttr(it.id)}" checked> ${escapeHtml(it.name)}</label>
-      ${it.markets?.length ? `<span class="note">: checked prices for ${it.markets.map(m => m === "us" ? "US" : escapeHtml(countryName(m))).join(", ")}</span>` : ""}</li>`).join("")}</ul>`;
-  $("suggest-items").querySelectorAll("[data-item]").forEach(cb => cb.addEventListener("change", () => {
-    const ids = [...$("suggest-items").querySelectorAll("[data-item]:checked")].map(x => x.dataset.item);
-    proposal.product_ids = ids;
-    updateNeedsYou();
-  }));
-}
-
 // Fields the server needs before it will calculate (schemas.py). The tax location and rate are each
 // required only in their own US sales tax mode, and only that one is shown.
 const labelHtml = (label) => typeof label === "object" ? `${escapeHtml(label.text)}<span class="req">*</span>` : escapeHtml(label);
@@ -926,17 +906,13 @@ const isBlank = (v) => v === null || v === undefined || String(v).trim() === "";
 // Required fields outside the questions box that are still empty: [data-field selector key, what to call it].
 function missingFields() {
   const out = [];
-  if (proposalKind === "suggestions") {
-    if (!(proposal.product_ids || []).length) out.push([null, "at least one suggested item"]);
-  } else {
-    if (isBlank(proposal.product_name)) out.push(["product_name", "the product"]);
-    if (isBlank(proposal.us_price_usd)) out.push(["us_price_usd", "the US price"]);
-    if (proposal.us_price_listing && proposal.us_listing_confirmed !== true) out.push(["us-confirm", "the tick confirming the US listing"]);
-    (proposal.destinations || []).forEach((d, i) => {
-      if (isBlank(d.price_local)) out.push([`d${i}.price_local`, `the price in ${countryName(d.country)}`]);
-      if (d.price_listing && d.listing_confirmed !== true) out.push([`d${i}-confirm`, `the tick confirming the ${countryName(d.country)} listing`]);
-    });
-  }
+  if (isBlank(proposal.product_name)) out.push(["product_name", "the product"]);
+  if (isBlank(proposal.us_price_usd)) out.push(["us_price_usd", "the US price"]);
+  if (proposal.us_price_listing && proposal.us_listing_confirmed !== true) out.push(["us-confirm", "the tick confirming the US listing"]);
+  (proposal.destinations || []).forEach((d, i) => {
+    if (isBlank(d.price_local)) out.push([`d${i}.price_local`, `the price in ${countryName(d.country)}`]);
+    if (d.price_listing && d.listing_confirmed !== true) out.push([`d${i}-confirm`, `the tick confirming the ${countryName(d.country)} listing`]);
+  });
   if (proposal.us_tax_mode === "location" && isBlank(proposal.us_tax_location)) out.push(["us_tax_location", "the US purchase location (under US sales tax)"]);
   if (proposal.us_tax_mode === "rate" && isBlank(proposal.us_tax_rate_percent)) out.push(["us_tax_rate_percent", "the sales tax rate (under US sales tax)"]);
   return out;
@@ -967,7 +943,6 @@ function updateNeedsYou() {
 
 // How many required fields the card has in all (filled or not), for the progress bar.
 function missingFieldsTotal() {
-  if (proposalKind === "suggestions") return 1 + (["location", "rate"].includes(proposal.us_tax_mode) ? 1 : 0);
   const dests = proposal.destinations || [];
   return 2 + (proposal.us_price_listing ? 1 : 0) + dests.length + dests.filter(d => d.price_listing).length
     + (["location", "rate"].includes(proposal.us_tax_mode) ? 1 : 0);
@@ -1005,17 +980,17 @@ function markBlocking(details) {
 
 function setField(target, scope, name, value) {
   target[name] = value;
-  // A price the user changes is theirs now, not the catalog's or a listing's.
+  // A price the user changes is theirs now, not a listing's.
   const isUs = !scope && name === "us_price_usd";
   const isDest = scope && name === "price_local";
-  if (isUs && ["catalog", "price_search"].includes(target.us_price_basis)) {
+  if (isUs && target.us_price_basis === "price_search") {
     target.us_price_basis = null; target.us_price_url = null; target.us_price_listing = null;
     const sel = document.querySelector('[data-field="us_price_basis"] select'); if (sel) sel.value = "";
     document.querySelector('[data-listing="us"]')?.remove();
     $("us-confirm")?.closest(".question").remove();
   }
   if (isDest) {
-    if (["catalog", "price_search"].includes(target.price_basis)) {
+    if (target.price_basis === "price_search") {
       target.price_basis = null; target.price_url = null; target.price_listing = null;
       const sel = document.querySelector(`[data-field="${scope}price_basis"] select`); if (sel) sel.value = "";
       document.querySelector(`[data-listing="${scope.slice(0, -1)}"]`)?.remove();
@@ -1037,11 +1012,10 @@ function syncTaxFields() {
 }
 
 // Above the flat-rate band, US duty depends on the item's tariff (HTS) code, which RefundRoute doesn't classify.
-// The user may enter the rate; one rate can't fit several suggested items, so the field is hidden there.
-function syncDutyField(isSuggest) {
+// The user may enter the rate.
+function syncDutyField() {
   const f = document.querySelector('[data-field="duty_rate_percent"]');
   if (!f) return;
-  f.classList.toggle("hidden", isSuggest);
   if (!f.querySelector(".note")) {
     const n = document.createElement("div");
     n.className = "note";
@@ -1053,8 +1027,7 @@ function syncDutyField(isSuggest) {
 const blankToNull = (v) => (v === "" || v === undefined ? null : v);
 function payload() {
   const out = { ...proposal };
-  for (const k of ["us_tax_rate_percent", "us_tax_location", "product_id", "brand", "us_price_basis", "us_price_url", "duty_rate_percent"]) out[k] = blankToNull(out[k]);
-  if (proposalKind === "suggestions") out.duty_rate_percent = null;
+  for (const k of ["us_tax_rate_percent", "us_tax_location", "brand", "us_price_basis", "us_price_url", "duty_rate_percent"]) out[k] = blankToNull(out[k]);
   delete out.age_at_least; delete out.stay_days;
   if (out.other_purchases_usd === "" || out.other_purchases_usd == null) out.other_purchases_usd = "0";
   if (out.us_tax_mode !== "location") out.us_tax_location = null;
@@ -1193,7 +1166,7 @@ function rankRows(rows, nameOf, usTotalOf, cheapest = null) {
 // Bars are colored by where the number came from (KIND_COLOR).
 const KIND_COLOR = { sourced: "var(--k-sourced)", calculated: "var(--k-calculated)", user: "var(--k-user)", assumption: "var(--k-assumption)",
                      found_online: "var(--k-found)", not_calculated: "var(--bad)", total: "var(--k-total)" };
-const KIND_LEGEND = { sourced: "Official source or catalog", calculated: "Calculated from official rules", user: "Entered by you",
+const KIND_LEGEND = { sourced: "Official source", calculated: "Calculated from official rules", user: "Entered by you",
                       assumption: "Assumption (estimate)", found_online: "Found online", total: "Total" };
 const num = (x) => x === null || x === undefined ? null : Number(x);
 
@@ -1324,16 +1297,6 @@ function showResult(kind, r) {
       <table class="rank-table">${head}<tbody>
       ${rankRows(cheaper, row => escapeHtml(row.country_name), usTotal, cheapest)}${usRow}${rankRows(notCheaper, row => escapeHtml(row.country_name), usTotal, cheapest)}</tbody></table>
       ${r.unranked.length ? `<h3>Also compared</h3><table class="rank-table">${head}<tbody>${rankRows(r.unranked, row => escapeHtml(row.country_name), usTotal)}</tbody></table>` : ""}`;
-  } else if (kind === "suggestions") {
-    title = `Top ${r.top_n} ${escapeHtml(r.category.replaceAll("_", " "))}`;
-    code = passCode(r.category, "SUG");
-    const usOf = (row) => row.best?.result?.us_total_usd ?? null;
-    const usLine = (row) => usOf(row) !== null ? `<div class="note">US price with tax: ${fmt(usOf(row))}</div>` : "";
-    const head = `<thead><tr><th>#</th><th>Item · where</th><th class="amt">You pay there</th><th class="amt">You save</th></tr></thead>`;
-    body = `<p class="note">Each item at its best destination. "You pay there" is the price after the tax refund and US customs; "You save" is the difference from the US price. Ranked by the saving you can count on. Only items with checked catalog prices are included.</p>
-      <table class="rank-table">${head}<tbody>
-      ${rankRows(r.ranked, row => `${escapeHtml(row.product_name)}${row.best ? ` · <strong>${escapeHtml(row.best.country_name)}</strong>` : ""}${usLine(row)}`, usOf)}</tbody></table>
-      ${r.unranked.length ? `<h3>Also considered</h3><table class="rank-table">${head}<tbody>${rankRows(r.unranked, row => `${escapeHtml(row.product_name)}${usLine(row)}`, usOf)}</tbody></table>` : ""}`;
   } else {
     title = escapeHtml(r.product_name);
     code = passCode(r.product_name, iso3(r.country));
