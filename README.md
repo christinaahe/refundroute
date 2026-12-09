@@ -1,55 +1,101 @@
 # RefundRoute
 
-**Should you buy it in Paris or at home?** For clothes, shoes, bags and accessories from international brands (Zara and Nike to Louis Vuitton and Hermès), RefundRoute compares what an item really costs a US resident in France vs the US: the listed price, the French VAT refund (détaxe) and its fees, and US customs duty on the way home. It uses official rules, cites them, and never guesses a number.
+**Should you buy it abroad or at home?** For clothes, shoes, bags and accessories from international brands (Zara and Nike to Louis Vuitton and Hermès), RefundRoute compares what an item really costs a US resident abroad vs in the US: the listed price, the tourist tax refund and its fees, and US customs duty on the way home. It covers eight destinations: France, Italy, Spain, the Netherlands, Germany, Japan, South Korea and Thailand. It uses official rules, cites them, and never guesses a number.
 
-You describe the purchase in a sentence. The agent finds the product, gets prices (yours, a verified catalog, or a live search of both countries' shops), asks when the variant, price, or US location is unclear, and proposes a comparison. **You review and approve it before anything is calculated.** A deterministic calculator then shows a cost range with each line marked as sourced, calculated, yours, or not calculated, plus a checklist for the shop, the airport, and US customs.
+You describe what you want in a sentence, and the agent works out which of three things you're asking:
 
-**Live app:** https://refundroute-727379569786.us-central1.run.app
+- **Trip check:** one item in one country you name. *"I live in NYC and I'm going to Paris. Is this bag cheaper there?"*
+- **Cheapest places:** one item across all eight countries, top 5 ranked. *"Where are the top places to buy the Longchamp Le Pliage?"*
+- **Suggestions:** the top 3 items in a category with the biggest saving, each at its best country. *"Which handbags have the biggest savings abroad?"* These use only prices checked by hand.
 
-Scope: US residents buying in France and returning to the US. This is a planning aid, not tax, customs, or legal advice.
+The agent finds the product and gets prices: yours, a catalog checked by hand, or a live search of shops in the countries involved. It asks when the variant, price, US location or destination is unclear, then proposes a comparison. **You review and approve it before anything is calculated.** A deterministic calculator then shows a cost range with each line marked as sourced, calculated, yours, an assumption, or not calculated, plus a checklist for the shop, the airport, and US customs.
+
+**Live app:** <https://refundroute-727379569786.us-central1.run.app>
+
+Scope: US residents buying in one of the eight countries and returning to the US. This is a planning aid, not tax, customs, or legal advice.
 
 ## Grader tasks
 
+Open the live app in a fresh browser window. Tasks 1 and 3 are also on the start page as examples: clicking one puts the text in the box, then click **Send**. Type task 2 yourself. Click **New conversation** between tasks.
+
 | # | Do this | You should see |
 |---|---|---|
-| 1 | Type: *I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?* On the review card answer **Yes** to both questions, set the shop question to **Yes**, and click **Approve and calculate**. | A review card with the product and both prices tagged **catalog** ($2,240 US, €1,550 France) and NYC sales tax. After approval: a green banner reading **Save over $900 in Paris** (or $890: the figure moves with the day's exchange rate), then a chart of the costs and the exact range, **France is cheaper by about $906–$948** ($2,438.80 in NYC with 8.875% tax vs about $1,491–$1,533 in Paris after the VAT refund and $26.22 of customs, at 1 EUR = 1.0801 USD; exact figures move with the daily exchange rate). The refund line is tagged **assumption** (operator fees), and sources and a checklist are listed. |
-| 2 | Click **New conversation**, then type: *How much is the Louis Vuitton Neverfull in Paris vs New York City?* Then answer **MM**. | The agent lists the MM and GM sizes and asks which one; no review card appears until you answer. After you answer MM, the review card from task 1 appears. |
-| 3 | Type: *Can I get the VAT back if I buy two things in different shops for €60 each?* | **No**, with the reason: the same-shop, same-day total must be over €100 and different shops can't be combined. The French Customs (PABLO) page is cited under the answer. |
+| 1 | Type: *I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?* When the review card appears, click **Approve and calculate**. | First a **review card** (nothing is calculated yet) with the product, both prices tagged **catalog** ($2,240 US, €1,550 France) and New York City sales tax (8.875%). After you approve: a banner reading **Save over $900 in France**, then a chart of the costs and the exact comparison, **France is cheaper by about $906–$948**: $2,438.80 in NYC vs about $1,491–$1,533 in Paris after the VAT refund and $26.22 of US customs. These figures are at 1 EUR = 1.0801 USD; the app uses the day's ECB rate, so they move a little (e.g. "Save over $890"). The refund line is tagged **assumption** (refund operator fees), and the refund conditions, sources and a shop → airport → US customs checklist are listed. |
+| 2 | Type: *How much is the Louis Vuitton Neverfull in Paris vs New York City?* Then reply **MM**. | The agent does **not** guess: it says the Neverfull comes in MM and GM and asks which one, and no review card appears. After you reply MM, the same review card as in task 1 appears. |
+| 3 | Type: *Can I get the VAT back if I buy two things in different shops for €60 each?* | **No**, with the reason: in France the total must be over €100 in the same shop on the same day, and purchases from different shops can't be combined. The French Customs (PABLO) page is cited as the source under the answer. |
+
+## Example prompts on the start page
+
+The start page has four example prompts. Click one to put it in the box, then click **Send**. Two are grader tasks. The other two use live price search, so the prices change from day to day. For those two, this table describes what you should see but gives no figures.
+
+| Example | What it shows | What you should see |
+|---|---|---|
+| **Check one trip:** *I live in NYC and I'm going to Paris. Is the Louis Vuitton Neverfull MM M46975 cheaper there?* | Trip check using prices checked by hand | Grader task 1 above. |
+| **Look up a price abroad:** *I live in NYC and I'm going to Milan. Are Hermès Oran sandals cheaper there?* | Trip check outside France, with a live search in one country | The US price comes from the catalog ($900 on Hermès's US site, tagged **catalog**), so the agent searches Italy only. The review card shows the Italian listing it found, with seller, link and date, tagged **found online**. Before you approve, tick that it is the same sandal or type in a price you have. The result uses Italy's VAT rate (22%) and its over-€70-per-invoice minimum, both from official Italian sources. US sales tax is NYC's 8.875%, because footwear over $110 is taxed. The refund line is tagged **assumption** (refund operator fees). If no Italian listing is clearly the same sandal, the agent asks you for the Milan price instead of guessing. |
+| **Check a VAT refund rule:** *Can I get the VAT back if I buy two things in different shops for €60 each?* | Answers from official rule files, with citations | Grader task 3 above. |
+| **Find the cheapest places:** *I live in NYC. Where in the world is the Longchamp Le Pliage cheapest to buy? Give me the top places.* | Cheapest places: one item across all eight countries | The agent may first ask which Le Pliage you mean (size or model). It then searches the US and all eight countries. The price search allows 6 searches a minute, so this takes about 1–2 minutes. The review card has one row per country with its listing: tick each row or exclude it. The result ranks the top 5 countries by the saving you can count on (the low end of each range). Each row shows what you pay there after the refund and US customs, and what you save compared with buying at home. The US sits where it falls in the order, and every row except the cheapest says how much more it costs than the cheapest. Thailand is listed below the ranking as **not calculated**, because its VAT rate is not verified yet. One question uses about 9 of the app's 40 searches a day. |
 
 ## Course concepts
 
 | Concept | Group | File(s) |
 |---|---|---|
 | Filesystem RAG | RAG | `refundroute/rules.py`, `refundroute/tools.py`, `data/rules/` |
-| Structured output | Tools & Harnesses | `refundroute/schemas.py`, `refundroute/agent.py`, `refundroute/tools.py` |
+| Structured output | Tools & Harnesses | `refundroute/schemas.py`, `refundroute/agent.py` |
 | Human-in-the-loop approval | Tools & Harnesses | `refundroute/approval.py`, `index.html` |
-| Evaluation suite (deterministic checks + model-as-judge) | Evaluation | `evals/cases.json`, `evals/run_evals.py`, `evals/results/sample-run.json` |
+| Evaluation suite (deterministic checks + model-as-judge) | Evaluation | `evals/cases.json`, `evals/run_evals.py`, `tests/` |
 
-- **Filesystem RAG:** the agent lists, keyword-searches, and reads one markdown file per official source. It answers only from files it has read, and the UI shows those files as sources.
-- **Structured output:** a comparison is a `propose_comparison` tool call validated against `ComparisonProposal`. Invalid proposals go back to the model with the errors (and after two, the model must stop and ask). Extra checks stop the model from inventing catalog prices, typing a price the user never gave, using a searched listing for a different model, dropping sales tax on its own, proposing after a failed tax lookup, or proposing for a destination other than France.
-- **Human-in-the-loop:** a valid proposal pauses the agent. The review card shows where each field came from (catalog, you, found online, inferred) and lets you edit it; a searched price shows its seller, title and a link to the listing, and you must tick "I opened the listing links and they are the same item" before anything is calculated. Questions only you can answer are required, and the server re-validates before calculating.
-- **Evaluation:** 19 cases covering complete requests, ambiguous variants, missing inputs, unsupported scope, rule questions, a planted prompt injection, and live price search (replayed from recorded API responses, so evals never spend credits). Latest: 55/57 case-runs passed over 3 runs (96%), judge 100%, about 9.8k prompt tokens and 3 s per case (`evals/results/sample-run.json`). Deterministic checks score each trace (turn type, tool calls, proposal fields, files read, required and forbidden phrases). A model-as-judge compares rule answers to a golden reference and the cited text. The report also gives tokens, latency, and how many proposals the guards rejected.
+- **Filesystem RAG:** `data/rules/` holds one markdown file per official source, with one or more files per country. The agent lists, keyword-searches, and reads these files, answers rule questions only from files it has read, and the UI shows those files as sources. If no file covers the question, it says it can't verify the rule.
+- **Structured output:** the agent ends a comparison turn by calling `propose_comparison` (one or more countries) or `propose_suggestions` (catalog items for a category). The arguments are validated against the `ComparisonProposal` / `SuggestionProposal` Pydantic models, and invalid ones go back to the model with the errors. After two rejected proposals in one message, the model must stop and ask. Extra checks in `refundroute/tools.py` reject a proposal that:
+  - invents a catalog price, or a price the user never typed;
+  - uses a searched price that wasn't in the search results, or a listing for a different model;
+  - uses a tax rate or location the user didn't give, or drops sales tax unprompted;
+  - compares a country the user didn't name (unless they asked where it's cheapest);
+  - suggests items the catalog search didn't return.
+- **Human-in-the-loop:** a valid proposal pauses the agent and is shown as one editable review card. It has the shared fields (item, US price, home location) plus a row per country with its price, currency and where it came from (*catalog*, *you*, *found online*, *inferred*). A searched price shows its seller, title and a link to the listing. Each searched row needs its own "I opened the listing and it is the same item" tick, or must be excluded, before anything is calculated. For suggestions, the card lists the proposed items with their checked catalog prices, which you can remove but not edit. The server re-validates everything before calculating.
+- **Evaluation:** `evals/cases.json` has 24 cases covering complete requests, ambiguous variants, missing inputs, unsupported scope, rule questions, a planted prompt injection, live price search, a trip check outside France, cheapest places, suggestions, and a question with no destination. Price searches are replayed from recorded API responses, so evals never spend credits. Deterministic checks score each trace: turn type, tool calls, proposal fields, markets searched, files read, required and forbidden phrases. A model-as-judge compares rule answers to a golden reference and the cited text. The report also gives tokens, latency, and how many proposals the checks rejected.
+  - Latest full run, 2026-12-07: 71/72 case-runs passed over 3 runs (98.6%), judge 100%, about 13k prompt tokens and 3 s per case. That run predates the 12/8 changes (Germany and Thailand replaced the UK and Switzerland; minimum age and length of stay are no longer checked).
+  - The committed sample, `evals/results/sample-run.json`, is the earlier France-only run of 19 cases (19/19).
+  - `tests/` has 165 unit tests (no model) for the calculator, ranking, approval, tools, rules, FX and price search.
 
 ## How numbers are sourced
 
 Every policy number is in `data/policy.json` with its source URL, checked date, and a `verified` flag. Unverified numbers are never used; the result says "not calculated" instead. `MANUAL_CHECKS.md` lists what still needs checking by hand.
 
+**US side (applies to every country):**
+
 | Number | Source | Checked |
 |---|---|---|
-| EUR→USD | Latest ECB reference rate via [Frankfurter](https://frankfurter.dev), cached 1 hour; falls back to the stored ECB rate (1.0801, 2026-12-04) if unavailable | live |
-| VAT refund: over €100 same shop, same day; 16+; stay under 6 months | [French Customs, PABLO](https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo) | 2026-12-06 |
 | $800 exemption (accompanying articles) | [19 CFR 148.33](https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/xml/CFR-2025-title19-vol2-sec148-33.xml) | 2026-12-06 |
 | 3% flat rate on the next $1,000 | [19 CFR 148.101](https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/xml/CFR-2025-title19-vol2-sec148-101.xml), [148.102](https://www.govinfo.gov/content/pkg/CFR-2025-title19-vol2/xml/CFR-2025-title19-vol2-sec148-102.xml) | 2026-12-06 |
-| NYC sales tax 8.875% | [NY Publication 718](https://www.tax.ny.gov/pdf/publications/sales/pub718.pdf) | 2026-12-06 |
-| French standard VAT rate 20% | [French Ministry of the Economy](https://www.economie.gouv.fr/particuliers/impots-et-fiscalite/gerer-mes-autres-impots-et-taxes/tva-quels-sont-les-taux-de-votre-quotidien) | 2026-12-06 |
-| Refund operator fees 25–40% of the VAT | **Team assumption**: operators don't publish fees; informed by [GoodVAT's 30% estimate](https://goodvat.com/guides/eu-vat/vat-refund-france/) and traveler reports. Labeled as an assumption in every result; the user can enter the shop's quote instead. | 2026-12-06 |
+| NYC sales tax 8.875%; clothing and footwear under $110 exempt | [NY Publication 718](https://www.tax.ny.gov/pdf/publications/sales/pub718.pdf), Publication 718-C | 2026-12-06 |
+
+Above $1,800 of goods, duty is at the item's own tariff rate, which RefundRoute doesn't look up. You can enter it on the review card; otherwise the result shows the saving before that duty and says so.
+
+**Destinations:**
+
+| Country | VAT / consumption tax | Minimum purchase for a refund | Sources (checked 2026-12-08 unless noted) |
+|---|---|---|---|
+| France | 20% | over €100, same shop, same day | [Ministry of the Economy](https://www.economie.gouv.fr/particuliers/impots-et-fiscalite/gerer-mes-autres-impots-et-taxes/tva-quels-sont-les-taux-de-votre-quotidien), [French Customs (PABLO)](https://www.douane.gouv.fr/en/fiche/tax-exemption-france-tourists-pablo) (2026-12-06) |
+| Italy | 22% | over €70, per invoice | [Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/web/english/nse/services/vat-mini-one-stop-shop/faq/vat-rates), [Italian Customs (ADM)](https://www.adm.gov.it/portale/en/rimborso-iva) |
+| Spain | 21% | no minimum | [Spanish Tax Agency: rates](https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/IVA/IVA_reperc/Tipos_IVA_2026.pdf), [refunds](https://sede.agenciatributaria.gob.es/Sede/viajeros-trabajadores-desplazados-fronterizos/devoluciones-iva-compras-viajeros/informacion-general-sobre-devolucion-iva-viajeros.html) |
+| Netherlands | 21% | €50, same shop, same day | [Government of the Netherlands](https://www.government.nl/themes/taxes-benefits-and-allowances/vat/vat-rates-and-exemptions), [Schiphol Airport](https://www.schiphol.nl/en/at-schiphol/services/tax-refund/) (airport operator, not a government page) |
+| Germany | 19% | €50, one purchase | [German Missions in the US](https://www.germany.info/us-en/service/09-taxes/vat-refund-906296), [German Customs](https://zoll.de/EN/Private-individuals/Travel/Leaving-Germany/Tax-free-shopping/tax-free-shopping.html) |
+| Japan | 10% | ¥5,000 before tax, same shop, same day | [National Tax Agency](https://www.nta.go.jp/english/taxes/consumption_tax/01.htm), [Japan Tourism Agency](https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html) |
+| South Korea | 10% | ₩15,000, per receipt | [National Tax Service](https://www.nts.go.kr/english/na/ntt/selectNttInfo.do?nttSn=78077&mi=10788), [VisitKorea](https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140736) |
+| Thailand | not verified yet: shown as **not calculated** | not verified yet | [Thai Revenue Department](https://vrtmap.rd.go.th/gps/en/Conditions.aspx) (to check) |
+
+- **Refund operator fees, 25–40% of the tax, every verified country.** This is a **team assumption**: refund operators don't publish their fees. It's informed by [GoodVAT's 30% estimate for France](https://goodvat.com/guides/eu-vat/vat-refund-france/) and traveler reports. Every result labels it as an assumption, and you can enter the shop's quoted refund instead.
+- **Rules that apply per receipt or per invoice** (Italy, South Korea): RefundRoute assumes everything from one shop is on one receipt, and says so in the result.
+- **Minimum age and length of stay are not checked.** Most countries' official pages don't state them, so every result tells you to check that country's rules. France's verified rules are quoted: 16 or older, staying under 6 months.
+- **Listed prices are assumed to include tax** in every country (an interpretation call listed in `MANUAL_CHECKS.md`), and the shop is assumed to offer tax-free sales. The checklist tells you to ask the shop.
+- **Exchange rates:** the latest ECB reference rate for EUR, JPY, KRW and THB via [Frankfurter](https://frankfurter.dev), cached for 1 hour. If the service is unavailable, the euro falls back to the stored ECB rate (1.0801, 2026-12-04). The yen, won and baht fallbacks aren't verified yet, so those countries show as not calculated until the service is back. A rate you enter on the review card overrides both.
 
 The exchange rate is the ECB's mid-market reference rate. What you actually pay depends on your card's conversion rate and any foreign transaction fee, which RefundRoute doesn't include; each result says so.
 
 **Product prices**, in order of preference:
 1. **Yours**, e.g. a quote from a sales associate (pick "Sales associate quote" on the review card).
-2. **The catalog** (`data/products.json`): a few items with prices checked by hand on the brands' official sites (Louis Vuitton Neverfull MM, Hermès Oran sandal); Chanel entries have no prices (Chanel doesn't sell the Classic Flap online, and price search finds only secondhand listings); they are kept for the size-question eval.
-3. **Live price search** via [PricesAPI](https://pricesapi.io), US and France in parallel (15–40 s). Resale listings are removed, the brand's own store is listed first, and every searched price is tagged **found online** with its seller and link. Results are cached for 24 hours, limited to 2 searches per message and 40 per day.
+2. **The catalog** (`data/products.json`): prices checked by hand on the brands' official sites, each country checked separately. Today that's the Louis Vuitton Neverfull MM and the Hermès Oran sandal, both for the US and France. The Chanel Classic Flap entries have no prices: Chanel doesn't sell it online, and price search finds only secondhand listings. They are kept for the size-question eval. Suggestions use only these checked prices.
+3. **Live price search** via [PricesAPI](https://pricesapi.io), a licensed API (no scraping). A trip check searches the US and the country you named. Cheapest places searches the US and all eight countries in parallel. The plan allows 6 searches a minute, so a search of all nine markets takes about 1–2 minutes. Resale listings, rentals and outlier prices are removed, and the brand's own store is listed first. Every searched price is tagged **found online** with its seller, link and date, and you must confirm it's the same item. Results are cached for 24 hours. The app allows 2 search calls per message and 40 market searches a day.
 
 ## Run locally
 
