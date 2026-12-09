@@ -497,8 +497,8 @@ def _headline(name: str, tax_word: str, us_total: Decimal, low: Decimal | None, 
 
 
 def round_down_nice(amount: Decimal) -> Decimal:
-    """Round down to two significant figures, for a headline people can take in at a glance:
-    906.40 -> 900, 948 -> 940, 1234 -> 1200, 57 -> 57. Never rounds up, so "over $X" stays true."""
+    """Round down to two significant figures: 906.40 -> 900, 948 -> 940, 1234 -> 1200, 57 -> 57.
+    Never rounds up, so "up to $X" stays true."""
     whole = int(amount)
     if whole < 100:
         return Decimal(whole)
@@ -506,25 +506,54 @@ def round_down_nice(amount: Decimal) -> Decimal:
     return Decimal(whole // step * step)
 
 
+def round_nice(amount: Decimal) -> Decimal:
+    """Round to the nearest two significant figures, for an "about $X" headline:
+    467.05 -> 470, 1234 -> 1200, 1250 -> 1300, 57.30 -> 57."""
+    whole = int(amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    if whole < 100:
+        return Decimal(whole)
+    step = Decimal(10) ** (len(str(whole)) - 2)
+    return (Decimal(whole) / step).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * step
+
+
+def midpoint(low: Decimal | None, high: Decimal | None) -> Decimal | None:
+    if low is None or high is None:
+        return None
+    return money((low + high) / 2)
+
+
+def _dollars(amount: Decimal) -> str:
+    return f"${abs(amount).quantize(Decimal('1'), rounding=ROUND_HALF_UP):,.0f}"
+
+
+def range_text(savings_low: Decimal, savings_high: Decimal) -> str:
+    """The exact range under the headline, in whole dollars: "Estimated range: save $452 to $484"."""
+    if savings_low == savings_high:
+        return ""
+    if savings_low >= 0:
+        return f"Estimated range: save {_dollars(savings_low)} to {_dollars(savings_high)}"
+    if savings_high <= 0:
+        return f"Estimated range: {_dollars(savings_high)} to {_dollars(savings_low)} more"
+    return f"Estimated range: {_dollars(savings_low)} more to {_dollars(savings_high)} saved"
+
+
 # Below this, a difference isn't worth a trip's worth of paperwork; the verdict calls it even.
 EVEN_USD = Decimal("10")
 
 
 def _verdict(savings_low: Decimal | None, savings_high: Decimal | None, where: str) -> Verdict:
-    """The guaranteed part of the saving (or extra cost), rounded down. The exact range stays in the headline."""
-
-    def over(amount: Decimal) -> str:
-        nice = round_down_nice(amount)
-        return f"over ${nice:,.0f}" if nice < money(amount) else f"${nice:,.0f}"
-
-    if savings_low is not None and savings_low >= EVEN_USD:
-        return Verdict(tone="save", text=f"Save {over(savings_low)} {where}")
-    if savings_high is not None and savings_high <= -EVEN_USD:
-        return Verdict(tone="more", text=f"Costs {over(-savings_high)} more {where}")
+    """The midpoint of the saving (or extra cost), rounded, with the exact range in small print under it."""
     if savings_low is not None and savings_high is not None:
-        if savings_low > -EVEN_USD and savings_high < EVEN_USD:
-            return Verdict(tone="even", text=f"About the same price {where}")
-        return Verdict(tone="even", text=f"Could go either way {where}")
+        mid, rng = midpoint(savings_low, savings_high), range_text(savings_low, savings_high)
+        if mid >= EVEN_USD:
+            return Verdict(tone="save", text=f"Save about ${round_nice(mid):,.0f} {where}", range_text=rng)
+        if mid <= -EVEN_USD:
+            return Verdict(tone="more", text=f"Costs about ${round_nice(-mid):,.0f} more {where}", range_text=rng)
+        return Verdict(tone="even", text=f"About the same price {where}", range_text=rng)
+    if savings_low is not None and savings_low >= EVEN_USD:  # only a floor on the saving
+        return Verdict(tone="save", text=f"Save at least ${round_down_nice(savings_low):,.0f} {where}")
+    if savings_high is not None and savings_high <= -EVEN_USD:
+        return Verdict(tone="more", text=f"Costs at least ${round_down_nice(-savings_high):,.0f} more {where}")
     if savings_high is not None and savings_high >= EVEN_USD:
         return Verdict(tone="unknown", text=f"Could save up to ${round_down_nice(savings_high):,.0f} {where}")
     return Verdict(tone="unknown", text="Not enough information to compare yet")
@@ -558,33 +587,47 @@ def _eligibility(p: ComparisonProposal, d: DestinationQuote, cp: CountryPolicy, 
     return checks
 
 
+# Short, concrete steps per destination (a document, a place, a deadline), each taken from that country's rule file
+# in data/rules/ (named in the comment). General advice ("ask the shop") is left out on purpose.
+DESTINATION_STEPS: dict[str, tuple[list[str], list[str]]] = {
+    "fr": (["Get the PABLO tax-free slip (bordereau), signed by you and the seller; show your passport."],  # fr-detaxe-pablo.md
+           ["Scan the slip at a PABLO kiosk before checking your bags, by the end of the third month after the month of purchase."]),
+    "it": (["Check your tax-free invoice shows its OTELLO request code."],  # it-vat-refund-adm.md
+           ["Get the customs visa as you leave the EU, by the end of the third month after the invoice date."]),
+    "es": (["Get the DER (electronic refund document) with your invoice; show your passport."],  # es-vat-refund-aeat.md
+           ["Validate the DER at a kiosk before leaving the EU, within three months of purchase."]),
+    "nl": (["Keep each invoice at €50 or more, VAT included."],  # nl-vat-export-decree.md
+           ["Get the export stamp (usually digital) before leaving the EU, by the end of the third month after the month of purchase."]),
+    "de": (["Ask for the export certificate (Ausfuhr- und Abnehmerbescheinigung); you pay full price and the shop refunds later."],  # de-tax-free-zoll.md
+           ["Have it stamped by EU exit customs with the goods in hand, by the end of the third month after the month of purchase.",
+            "Goods in checked bags: show them at the first EU airport, before check-in."]),
+    "jp": (["You pay the tax at the till; it's refunded after customs confirms the export."],  # jp-tax-free-jta.md
+           ["Within 90 days of purchase, show your passport at the tax-free terminal at departure, before boarding."]),
+    "kr": (["Spend at least ₩15,000 per receipt; keep the goods unopened and unused."],  # kr-tax-refund-visitkorea.md
+           ["Leave Korea within three months of purchase.",
+            "Show the goods and receipts to customs before checking the bag, then claim at the refund counter or kiosk."]),
+    "th": (["Get the P.P.10 form on the day you buy, with the original tax invoices attached."],  # th-vat-refund-rd.md
+           ["Show the goods and the P.P.10 to customs before check-in, within 60 days of purchase."]),
+}
+
+
 def _timeline(refund_status: str, cp: CountryPolicy, policy: Policy) -> list[ChecklistStage]:
-    """The to-do list in travel order. The destination steps are dropped when the refund doesn't apply."""
+    """A short checklist in travel order, only concrete steps from the rule sources: the destination's refund
+    steps (DESTINATION_STEPS) when a refund applies, then the US exemption and duty numbers
+    (us-cbp-returning-travelers.md, 19 CFR 148.33 and 148.101-102, with the verified numbers from policy.json)."""
     exemption = policy.get("us_returning_resident_exemption_usd")
+    band, rate = policy.get("us_flat_duty_band_usd"), policy.get("us_flat_duty_rate")
     stages = []
-    if refund_status not in ("not_eligible", "no_scheme"):
-        if cp.code == "fr":
-            minimum = cp.min_purchase()
-            shop = [
-                "Ask the shop before buying whether it offers tax-free (détaxe) sales, show your passport, and get the tax-free sales slip (bordereau) with the PABLO barcode, signed by you and the seller.",
-                (f"The same-shop, same-day total must be over {eur(minimum[0].value)}. " if minimum else "There is a minimum same-shop, same-day total. ")
-                + "Purchases in different shops can't be combined.",
-            ]
-            leaving = [
-                "Before checking your bags, scan the slip at the PABLO kiosk near the customs desk, and keep the item with you in case customs asks to see it.",
-                "Deadline: validate the slip before the end of the third month after the month you bought the item.",
-            ]
-        else:
-            shop = ["Ask before buying whether the shop offers tax-free shopping for tourists and what you need to show (usually your passport) and keep."]
-            leaving = ["Follow the shop's instructions for validating the tax-free purchase before you check your bags, and keep the item with you in case customs asks to see it."]
-        age, stay = cp.get("min_age"), cp.get("max_stay_months")
-        rules = f" (France: {age.value} or older, staying under {stay.value} months)" if cp.code == "fr" and age and stay else ""
-        shop.append(f"Before you shop, check {cp.name}'s traveler rules{rules}: Worldwise doesn't check minimum age or length of stay.")
-        stages += [ChecklistStage(stage="shop", title="In the shop", items=shop),
-                   ChecklistStage(stage="leaving", title=f"Leaving {cp.name}", items=leaving)]
-    stages.append(ChecklistStage(stage="arriving_us", title="Arriving in the US", items=[
-        "Declare everything you bought (Form 6059B or Mobile Passport Control) and keep receipts together in your carry-on.",
-        (f"The {usd(exemption.value)} duty-free exemption" if exemption else "The duty-free exemption")
-        + " requires at least 48 hours abroad, items that travel with you, and no exemption used in the past 30 days.",
-    ]))
+    steps = DESTINATION_STEPS.get(cp.code)
+    if steps and refund_status not in ("not_eligible", "no_scheme"):
+        shop, leaving = steps
+        stages += [ChecklistStage(stage="shop", title="In the shop", items=list(shop)),
+                   ChecklistStage(stage="leaving", title=f"Leaving {cp.name}", items=list(leaving))]
+    arriving = ["Declare everything on CBP Form 6059B or in Mobile Passport Control."]
+    arriving.append((f"The {usd(exemption.value)} duty-free exemption" if exemption else "The duty-free exemption")
+                    + " needs 48+ hours abroad and none used in the past 30 days.")
+    if exemption and band and rate:
+        arriving.append(f"Above that, a flat {pct(rate.value)} on the next {usd(band.value)}; beyond {usd(exemption.value + band.value)}, "
+                        "each item's own duty rate.")
+    stages.append(ChecklistStage(stage="arriving_us", title="Arriving in the US", items=arriving))
     return stages

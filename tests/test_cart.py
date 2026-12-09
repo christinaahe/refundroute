@@ -120,3 +120,13 @@ def test_big_trip_shows_savings_before_duty_above_the_band(policy):
     assert all(i.savings_low_usd is not None for i in r.items)
     assert r.verdict.tone == "save" and r.verdict.text.endswith("before extra duty")
     assert "Duty on the $2,200.00 above $1,800.00 is not included." in r.headline
+
+
+def test_plan_uses_the_midpoint_saving(policy):
+    # €200 at 1:1 with a 20–25 refund range: $175–$180 in Paris vs $178 at home. The low end says
+    # "costs $2 more", but the midpoint saves $0.50, so the plan (like the verdict) keeps it in Paris.
+    r = cart(policy, item(product_name="Scarf", us_price_usd="178", fr_price_eur="200"))
+    scarf = r.items[0]
+    assert scarf.savings_low_usd < 0 < scarf.savings_mid_usd
+    assert scarf.savings_mid_usd == (scarf.savings_low_usd + scarf.savings_high_usd) / 2
+    assert scarf.buy_in_france

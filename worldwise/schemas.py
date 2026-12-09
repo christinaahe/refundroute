@@ -183,10 +183,11 @@ class Citation(BaseModel):
 
 
 class Verdict(BaseModel):
-    """The one-glance answer at the top of the result: a rounded-down guaranteed saving."""
+    """The one-glance answer at the top of the result: the midpoint of the saving, rounded, with the range in small print."""
 
     tone: Literal["save", "more", "even", "unknown"]
-    text: str  # e.g. "Save over $900 in Paris"
+    text: str  # e.g. "Save about $470 in Paris"
+    range_text: str = ""  # e.g. "Estimated range: save $452 to $484"
 
 
 class EligibilityCheck(BaseModel):
@@ -240,6 +241,7 @@ class RankedRow(BaseModel):
     country_name: str
     savings_low_usd: Decimal | None
     savings_high_usd: Decimal | None
+    savings_mid_usd: Decimal | None = None  # midpoint of the range: what the UI shows and the ranking orders by
     percent_low: Decimal | None
     percent_high: Decimal | None
     reason: str = ""  # why a row is not ranked
@@ -249,11 +251,12 @@ class RankedRow(BaseModel):
 
 
 class RankingResult(BaseModel):
-    """Cheapest places: one item across several destinations, ordered by guaranteed saving."""
+    """Cheapest places: one item across several destinations, ordered by midpoint saving."""
 
     product_name: str
     us_total_usd: Decimal
     headline: str
+    verdict: Verdict
     top_n: int
     ranked: list[RankedRow]
     unranked: list[RankedRow]
@@ -288,6 +291,7 @@ class CartItemResult(BaseModel):
     duty_high_usd: Decimal | None
     savings_low_usd: Decimal | None
     savings_high_usd: Decimal | None
+    savings_mid_usd: Decimal | None = None
     buy_in_france: bool
     reason: str
 
@@ -312,6 +316,7 @@ class CartBrand(BaseModel):
     items: int
     savings_low_usd: Decimal | None
     savings_high_usd: Decimal | None
+    savings_mid_usd: Decimal | None = None
 
 
 class CartCustoms(BaseModel):
@@ -337,6 +342,7 @@ class CartResult(BaseModel):
     plan_fr_high_usd: Decimal | None
     savings_low_usd: Decimal | None
     savings_high_usd: Decimal | None
+    savings_mid_usd: Decimal | None = None
     not_included: list[str]
     assumptions: list[str]
     citations: list[Citation]

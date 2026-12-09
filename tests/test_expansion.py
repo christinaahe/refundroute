@@ -131,12 +131,15 @@ def test_refund_table_per_receipt_and_claim_minimum(policy_raw):
 # --- ranking ---
 
 
-def test_ranking_by_guaranteed_saving(policy):
+def test_ranking_by_midpoint_saving(policy):
     results = [result_for(policy, d) for d in (FR, IT, JP, TH, ES)]
     ranking = rank_places(results)
     order = [row.country for row in ranking.ranked]
-    lows = [row.savings_low_usd for row in ranking.ranked]
-    assert lows == sorted(lows, reverse=True)
+    mids = [row.savings_mid_usd for row in ranking.ranked]
+    assert mids == sorted(mids, reverse=True)
+    assert all(row.savings_mid_usd == (row.savings_low_usd + row.savings_high_usd) / 2 for row in ranking.ranked)
+    best = ranking.ranked[0]
+    assert ranking.verdict.tone == "save" and ranking.verdict.text.endswith(f"in {best.country_name}")
     assert "es" not in order and any(row.country == "es" and row.rank is None for row in ranking.unranked)
     assert ranking.ranked[0].rank == 1 and ranking.ranked[0].percent_low is not None
 
@@ -166,7 +169,8 @@ def test_full_and_before_duty_rows_rank_together(policy):
 
 def test_nothing_rankable_headline(policy_raw):
     r = result_for(Policy(policy_raw), ES)
-    assert rank_places([r]).ranked == [] and "nothing is ranked" in rank_places([r]).headline
+    ranking = rank_places([r])
+    assert ranking.ranked == [] and "nothing is ranked" in ranking.headline and ranking.verdict.tone == "unknown"
 
 
 # --- approval: several destinations, per-row listing ticks ---

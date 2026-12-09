@@ -7,7 +7,8 @@ A cart is not just single comparisons added up, because two rules work across it
 - the US duty-free exemption ($800) and the 3% flat-rate band cover the whole trip.
 
 The plan decides, for each item, whether to buy it in France or at home, to maximize the
-guaranteed saving (the low end of every range, as in the single-item verdict). Moving an
+expected saving (the midpoint of every range, as in the single-item verdict and the ranking;
+changed 2026-12-09, Gaby, was the low end). A refund with no known upper end counts at its low end. Moving an
 item home can drop its shop below the minimum, so moves are tried one at a time and the best
 one is kept until no move helps (greedy; carts are small).
 
@@ -21,7 +22,7 @@ from decimal import Decimal
 
 from pydantic import ValidationError
 
-from worldwise.calculator import ZERO, CalculationError, calculate, flat_rate_duty, money, span, usd, eur, _verdict
+from worldwise.calculator import ZERO, CalculationError, calculate, flat_rate_duty, midpoint, money, round_nice, usd, eur, _verdict
 from worldwise.fx import FxQuote
 from worldwise.fx import fallback as fx_fallback
 from worldwise.policy import Policy
@@ -87,6 +88,11 @@ class _Line:
     fr_usd: Decimal
     refund_low: Decimal
     refund_high: Decimal | None
+
+    @property
+    def refund_mid(self) -> Decimal:
+        """The refund the plan counts on: the midpoint, or the low end if the top is unknown."""
+        return self.refund_low if self.refund_high is None else (self.refund_low + self.refund_high) / 2
 
 
 def validate(request: CartRequest, policy: Policy) -> tuple[list[ComparisonProposal], list[str]]:
@@ -180,7 +186,7 @@ def build(request: CartRequest, proposals: list[ComparisonProposal], policy: Pol
                            above_band_usd=money(max(ZERO, above)))
 
     def evaluate(plan: set[int]):
-        """Price the plan: (lines per item, customs, guaranteed saving used to compare plans)."""
+        """Price the plan: (lines per item, customs, expected (midpoint) saving used to compare plans)."""
         in_france = [it for it in items if it.index in plan]
         groups: dict[str, list[_Item]] = {}
         for it in in_france:
@@ -189,9 +195,9 @@ def build(request: CartRequest, proposals: list[ComparisonProposal], policy: Pol
         for group in groups.values():
             lines |= price_in_france(group, shop_total(group))
         duty = customs(in_france)
-        guaranteed = sum((it.us_total - lines[it.index].fr_usd + lines[it.index].refund_low for it in in_france), ZERO)
-        guaranteed -= duty.duty_high_usd if duty.duty_high_usd is not None else duty.duty_low_usd
-        return lines, duty, guaranteed
+        expected = sum((it.us_total - lines[it.index].fr_usd + lines[it.index].refund_mid for it in in_france), ZERO)
+        expected -= duty.duty_high_usd if duty.duty_high_usd is not None else duty.duty_low_usd
+        return lines, duty, expected
 
     # Greedy plan: start with everything in France; move home whichever item helps most.
     plan = {it.index for it in items}
@@ -224,7 +230,7 @@ def build(request: CartRequest, proposals: list[ComparisonProposal], policy: Pol
             index=it.index, product_name=it.proposal.product_name, brand=it.brand, store=it.store,
             fr_price_eur=it.price_eur, fr_price_usd=line.fr_usd, us_total_usd=it.us_total,
             refund_low_usd=line.refund_low, refund_high_usd=line.refund_high, duty_low_usd=d_low, duty_high_usd=d_high,
-            savings_low_usd=s_low, savings_high_usd=s_high, buy_in_france=it.index in plan,
+            savings_low_usd=s_low, savings_high_usd=s_high, savings_mid_usd=_mid(s_low, s_high), buy_in_france=it.index in plan,
             reason=_reason(it.index in plan, s_low, s_high),
         ))
 
@@ -262,7 +268,7 @@ def build(request: CartRequest, proposals: list[ComparisonProposal], policy: Pol
                 "confirmed how tariffs in force after July 24, 2026 treat it. Check CBP before relying on the duty estimate."
             )
     assumptions.append(
-        "The plan buys an item in Paris only if that raises your guaranteed saving (the low end of each range), "
+        "The plan buys an item in Paris only if that raises your expected saving (the middle of each range), "
         "counting each shop's minimum and the shared customs exemption. Everything from one shop is assumed to be bought in a single visit, "
         "because the minimum is per shop, per day: purchases split across days don't add up."
     )
@@ -274,7 +280,7 @@ def build(request: CartRequest, proposals: list[ComparisonProposal], policy: Pol
         where = {"partial": "before extra duty", "not_calculated": "before customs duty"}.get(duty.status, "by shopping in Paris")
         verdict = _verdict(savings_low, savings_high, where=where)
         home = len(items) - len(plan)
-        cost = f"about {span(plan_fr_low, plan_fr_high)}" if plan_fr_low is not None else f"at most {usd(plan_fr_high)}"
+        cost = f"about {_about(midpoint(plan_fr_low, plan_fr_high))}" if plan_fr_low is not None else f"at most {usd(plan_fr_high)}"
         headline = (
             f"Buy {len(plan)} of {len(items)} item(s) in Paris" + (f" and {home} at home" if home else "")
             + f". In Paris they cost {cost} after refunds and the duty we can estimate, vs {usd(plan_us)} at home."
@@ -289,7 +295,7 @@ def build(request: CartRequest, proposals: list[ComparisonProposal], policy: Pol
     return CartResult(
         verdict=verdict, headline=headline, items=results, stores=stores, brands=brands, customs=duty,
         plan_us_total_usd=plan_us, plan_fr_low_usd=plan_fr_low, plan_fr_high_usd=plan_fr_high,
-        savings_low_usd=savings_low, savings_high_usd=savings_high,
+        savings_low_usd=savings_low, savings_high_usd=savings_high, savings_mid_usd=_mid(savings_low, savings_high),
         not_included=not_included, assumptions=assumptions, citations=list(citations.values()),
     )
 
@@ -308,14 +314,24 @@ def _split(total: Decimal, group: list[_Item]) -> dict[int, Decimal]:
     return out
 
 
+def _mid(low: Decimal | None, high: Decimal | None) -> Decimal | None:
+    """Midpoint of a saving range; a saving with no known top counts at its low end (as in the plan)."""
+    return low if high is None else midpoint(low, high)
+
+
+def _about(amount: Decimal) -> str:
+    return f"${round_nice(amount):,.0f}"
+
+
 def _reason(in_france: bool, low: Decimal | None, high: Decimal | None) -> str:
+    mid = _mid(low, high)
     if in_france:
-        if low is not None and low > 0:
-            return f"Saves at least {usd(low)} in Paris."
-        return "Worth buying in Paris as part of the cart (it helps a shop reach the minimum, or the saving depends on the refund)."
-    if high is not None and high <= 0:
-        return f"Cheaper at home by at least {usd(-high)}."
-    return "Buying it at home leaves you better off overall (duty, or the saving depends on a refund that isn't certain)."
+        if mid is not None and mid > 0:
+            return f"Saves about {_about(mid)} in Paris."
+        return "Worth buying in Paris as part of the cart (it helps a shop reach the minimum)."
+    if mid is not None and mid <= 0:
+        return f"Cheaper at home by about {_about(-mid)}."
+    return "Buying it at home leaves you better off overall (it adds duty for the rest of the trip)."
 
 
 def _meets(total: Decimal, minimum) -> bool:
@@ -352,7 +368,7 @@ def _stores(items, plan, lines, minimum, price_in_france, shop_answer, shop_tota
             store.refund_if_qualified_high_usd = None if None in highs else sum(highs, ZERO)
             store.note = (
                 f"{eur(store.short_by_eur)} short of the {eur(minimum[0].value)} minimum. Spending that much more here in the same visit "
-                f"would get about {span(store.refund_if_qualified_low_usd, store.refund_if_qualified_high_usd)} back on these items."
+                f"would get about {_about(_mid(store.refund_if_qualified_low_usd, store.refund_if_qualified_high_usd))} back on these items."
             )
         out.append(store)
     return out
@@ -366,9 +382,9 @@ def _brands(results: list[CartItemResult]) -> list[CartBrand]:
     out = []
     for brand, rs in groups.items():
         lows, highs = [r.savings_low_usd for r in rs], [r.savings_high_usd for r in rs]
-        out.append(CartBrand(brand=brand, items=len(rs), savings_low_usd=None if None in lows else sum(lows, ZERO),
-                             savings_high_usd=None if None in highs else sum(highs, ZERO)))
-    return sorted(out, key=lambda b: -(b.savings_low_usd if b.savings_low_usd is not None else Decimal("-1e9")))
+        low, high = None if None in lows else sum(lows, ZERO), None if None in highs else sum(highs, ZERO)
+        out.append(CartBrand(brand=brand, items=len(rs), savings_low_usd=low, savings_high_usd=high, savings_mid_usd=_mid(low, high)))
+    return sorted(out, key=lambda b: -(b.savings_mid_usd if b.savings_mid_usd is not None else Decimal("-1e9")))
 
 
 def analyze(request: CartRequest, policy: Policy, fx_quote: FxQuote | None) -> tuple[CartResult | None, list[str]]:

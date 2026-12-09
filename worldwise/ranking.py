@@ -1,8 +1,8 @@
-"""Order comparison results by guaranteed saving (CLAUDE.md §5, Ranking). Pure; no arithmetic beyond ordering and percentages.
+"""Order comparison results by midpoint saving (CLAUDE.md §5, Ranking). Pure; no arithmetic beyond ordering, midpoints and percentages.
 
 A row is rankable only if both ends of its savings range are known. Rankable rows are ordered by
-the low end (the saving you can count on), then the high end, then country code, so the order is
-stable. Rows with anything "not calculated" are listed after, never ranked on a guess.
+the midpoint of the range (the number the page shows; decided 2026-12-09, Gaby), then the low end,
+then country code, so the order is stable. Rows with anything "not calculated" are listed after, never ranked on a guess.
 
 One exception (decided 2026-12-07): the US duty on value above the flat-rate band depends on the item's
 tariff code, which Worldwise does not classify. A row whose only unknown is that duty is ranked on its
@@ -12,7 +12,8 @@ same rate in every destination, so it can change the order only between near-tie
 
 from decimal import ROUND_HALF_UP, Decimal
 
-from worldwise.schemas import ComparisonResult, RankedRow, RankingResult
+from worldwise.calculator import EVEN_USD, _verdict, midpoint, round_nice
+from worldwise.schemas import ComparisonResult, RankedRow, RankingResult, Verdict
 
 TOP_PLACES = 5
 
@@ -28,7 +29,7 @@ def _reason(r: ComparisonResult) -> str:
 
 
 def _sort_key(row: RankedRow):
-    return (-row.savings_low_usd, -row.savings_high_usd, row.country)
+    return (-row.savings_mid_usd, -row.savings_low_usd, row.country)
 
 
 def to_row(r: ComparisonResult) -> RankedRow:
@@ -42,6 +43,7 @@ def to_row(r: ComparisonResult) -> RankedRow:
         country_name=r.country_name,
         savings_low_usd=low,
         savings_high_usd=high,
+        savings_mid_usd=midpoint(low, high),
         percent_low=_percent(low, r.us_total_usd),
         percent_high=_percent(high, r.us_total_usd),
         reason="" if rankable else _reason(r),
@@ -70,15 +72,17 @@ def rank_places(results: list[ComparisonResult], top_n: int = TOP_PLACES, skippe
     first = results[0]  # callers pass at least one calculated result
     if shown:
         best = shown[0]
-        if best.savings_low_usd > 0:
-            headline = f"Cheapest: {best.country_name}, saving at least ${best.savings_low_usd:,.2f} vs the US (${first.us_total_usd:,.2f})."
-        elif best.savings_high_usd > 0:
-            headline = f"No destination is surely cheaper; {best.country_name} could save up to ${best.savings_high_usd:,.2f} vs the US (${first.us_total_usd:,.2f})."
+        where = f"in {best.country_name}"
+        if best.savings_mid_usd <= -EVEN_USD:
+            verdict = Verdict(tone="more", text="Cheapest at home in the US",
+                              range_text=f"The best place abroad, {best.country_name}, costs about ${round_nice(-best.savings_mid_usd):,.0f} more")
         else:
-            headline = f"The US (${first.us_total_usd:,.2f}) is cheaper than every destination we could fully estimate."
+            verdict = _verdict(best.savings_low_usd, best.savings_high_usd, where=where)
+        headline = f"Cheapest of {len(rankable)} places compared: {best.country_name}, vs ${first.us_total_usd:,.2f} in the US."
     else:
+        verdict = Verdict(tone="unknown", text="Not enough information to rank")
         headline = "No destination could be fully estimated, so nothing is ranked. See what's missing for each below."
     if any(row.before_duty for row in shown):
         headline += BEFORE_DUTY_NOTE
-    return RankingResult(product_name=first.product_name, us_total_usd=first.us_total_usd, headline=headline,
+    return RankingResult(product_name=first.product_name, us_total_usd=first.us_total_usd, headline=headline, verdict=verdict,
                          top_n=top_n, ranked=shown, unranked=rest + unranked)  # rows past the top N keep their rank number
