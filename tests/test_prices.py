@@ -187,7 +187,7 @@ def test_mismatched_listing_rejected(policy):
     b = box(policy)
     b.run("search_prices", {"brand": "Longchamp", "query_us": "Longchamp Le Pliage tote", "query_fr": "Longchamp Le Pliage sac"})
     fr = next(o for o in b.offers_seen if o["market"] == "fr")
-    b.user_text += " $185 in NYC."
+    b.user_text += " $185 in NYC, size L."
     p = make_proposal(product_name="Longchamp Le Pliage Original L tote", us_price_usd="185",
                       fr_price_eur=str(fr["price"]), fr_price_basis="price_search", fr_price_url=fr["url"])
     out = json.loads(b.run("propose_comparison", p))
@@ -238,3 +238,11 @@ def test_letter_sizes_compared_only_when_the_item_names_one():
     assert not variant_mismatch(large, "Longchamp Women's Le Pliage Tote")          # "Women's" is not size S
     # An item with no size named: a listing's size option is not a different model.
     assert not variant_mismatch("Zara straight-fit blazer", "Zara - Straight-Fit Blazer - Mid-Green - XS")
+
+
+def test_fixture_with_keyword_is_used_only_for_matching_queries():
+    fetch = prices.fixture_fetch(FIXTURES)
+    heels = fetch("Louis Vuitton women's heels pumps", "us")["data"]["products"]
+    bags = fetch("Louis Vuitton Neverfull MM", "us")["data"]["products"]
+    assert any("Pump" in (p.get("title") or p.get("product_title") or "") for p in heels)
+    assert heels != bags

@@ -336,6 +336,7 @@ def test_cheapest_places_leaves_out_unusable_countries(policy):
     # One good row (the user's Paris price), one listing for a different model, one with no price at all:
     # the bad rows are left out and named, instead of the whole comparison being rejected.
     box = _cheapest_box(policy)
+    box.user_text += " The large one."
     p = make_proposal(product_name="Longchamp Le Pliage Original large tote")
     p["destinations"] += [{"country": "it", "offer_id": "it1"}, {"country": "es"}]
     out = json.loads(box.run("propose_comparison", p))
@@ -360,3 +361,14 @@ def test_no_card_text_names_the_us_listing_problem():
     text = no_card_text([{"name": "propose_comparison", "result": json.dumps({"status": "invalid", "errors": [err]})}])
     assert "Le Pliage One tote" in text and "US price" in text
     assert no_card_text([]) == NO_CARD_TEXT
+
+
+def test_model_sold_in_sizes_needs_a_size_from_the_user(policy):
+    box = toolbox(policy)
+    box.user_message = box.user_text = "I'm in NYC. The Chanel Classic Flap is $3,000 in New York and €2,500 in Paris."
+    out = json.loads(box.run("propose_comparison", make_proposal(product_name="Chanel Classic Flap Medium/Large")))
+    assert out["status"] == "invalid" and "which size" in out["errors"][0]
+    box2 = toolbox(policy)
+    box2.user_message = box2.user_text = "I'm in NYC. The medium Chanel Classic Flap is $3,000 in New York and €2,500 in Paris."
+    out = json.loads(box2.run("propose_comparison", make_proposal(product_name="Chanel Classic Flap Medium/Large")))
+    assert out["status"] == "pending_user_approval", out

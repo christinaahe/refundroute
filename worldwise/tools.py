@@ -288,7 +288,7 @@ class Toolbox:
                                     + ["No destination has a usable price. Show the user the candidates and ask, or ask for prices."])
             proposal.destinations = kept
 
-        errors = (self._scope_errors(proposal) + self._tax_errors(proposal)
+        errors = (self._size_errors(proposal) + self._scope_errors(proposal) + self._tax_errors(proposal)
                   + self._price_search_errors(proposal) + self._user_price_errors(proposal))
         if errors:
             return self._reject(errors)
@@ -310,6 +310,15 @@ class Toolbox:
             return [f"{d.country}: price_provenance is 'price_search' but price_basis is not 'price_search'."]
         if d.price_local not in numbers_in(self.user_text):
             return [f"{d.country}: price_local {d.price_local} is not a price the user gave."]
+        return []
+
+    def _size_errors(self, p) -> list[str]:
+        """A model sold in several sizes needs a size the user gave (the model must not pick one)."""
+        name = p.product_name.lower()
+        for model, sizes in MODELS_WITH_SIZES.items():
+            if model in name and not (_markers(self.user_text) & sizes):
+                return [f"The {model.title()} comes in several sizes and the user hasn't said which. Do not propose or pick "
+                        f"one: ask which size they want."]
         return []
 
     def _scope_errors(self, p) -> list[str]:
@@ -487,6 +496,13 @@ OTHER_DESTINATIONS = {
     "canada", "toronto", "mexico", "portugal", "lisbon", "greece", "athens", "austria", "vienna", "belgium", "brussels",
 }
 
+# Models sold in several sizes: a proposal needs a size word from the user (any of these markers).
+MODELS_WITH_SIZES = {
+    "neverfull": {"pm", "mm", "gm", "bb"},
+    "classic flap": {"mini", "s", "m", "l", "jumbo", "maxi"},
+    "le pliage": {"xs", "s", "m", "l", "xl", "mini"},
+}
+
 # Words that mark a different model or size line. French synonyms map to the English word.
 VARIANT_MARKERS = {"one", "original", "lv8", "easyon", "flyease", "travel", "mini", "nano", "pm", "mm", "gm", "bb",
                    "jumbo", "maxi", "high", "mid", "low", "kids", "toddler", "personalizable"}
@@ -501,7 +517,7 @@ SIZE_SYNONYMS = {"small": "s", "medium": "m", "large": "l", "petit": "s", "moyen
 
 def _markers(text: str) -> set[str]:
     text = re.sub(r"\b(extra[\s-]?large|x-large)\b", " xl ", text.lower())
-    text = re.sub(r"['’]s\b", " ", text)  # "Women's" is not size S
+    text = re.sub(r"['’](s|m|re|ll|ve|d|t)\b", " ", text)  # "Women's", "I'm" are not sizes S or M
     text = re.sub(r"one[\s-]size|taille unique|\bmid-?green\b|\bmid-?grey\b|\bmid-?blue\b", " ", text)
     text = re.sub(r"\bmon monogram\b", " personalizable ", text)  # LV's personalised line is a different product
     words = {SIZE_SYNONYMS.get(w, MARKER_SYNONYMS.get(w, w)) for w in re.findall(r"[a-z0-9]+", text)}

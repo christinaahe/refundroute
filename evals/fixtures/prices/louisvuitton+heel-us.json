@@ -1,0 +1,160 @@
+{
+ "success": true,
+ "data": {
+  "query": "Louis Vuitton women's heels",
+  "market": "us",
+  "products": [
+   {
+    "position": 1,
+    "pid": 174805800,
+    "cluster_id": "2092218364876493107",
+    "catalog_id": "6433609959609502417",
+    "title": "LOUIS VUITTON Gala Pump",
+    "image": "https://img.buywisely.io/products/b0676cfc759386276d5e05fba045da52224b3245c6f66f18f77a6654ff524229.webp",
+    "headline_price": 1210,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Louis Vuitton",
+    "multi_store": true,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "position": 1,
+      "seller": "Louis Vuitton",
+      "seller_url": "https://us.louisvuitton.com",
+      "price": 1210,
+      "currency": "USD",
+      "product_title": "LOUIS VUITTON Gala Pump Black. Size 41.0",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $30",
+      "shipping": 30,
+      "url": "https://us.louisvuitton.com/eng-us/products/gala-pump-nvprod6330023v/1AHKJW"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "174805800",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 174805799,
+    "cluster_id": "8064518979760742755",
+    "catalog_id": "3539125725889424725",
+    "title": "LOUIS VUITTON Gala Slingback Pump",
+    "image": "https://img.buywisely.io/products/73bb5972776d66c63959ab0ae3c282aac0f45676cfd23297d213a0ff0581a6b3.webp",
+    "headline_price": 1940,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Louis Vuitton",
+    "multi_store": false,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "position": 1,
+      "seller": "Louis Vuitton",
+      "seller_url": "https://us.louisvuitton.com",
+      "price": 1940,
+      "currency": "USD",
+      "product_title": "LOUIS VUITTON Gala Slingback Pump Silver. Size 36.0",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $30",
+      "shipping": 30,
+      "url": "https://us.louisvuitton.com/eng-us/products/gala-slingback-pump-nvprod7110088v/1AJPVT"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "174805799",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 174805801,
+    "cluster_id": "11203429294644420070",
+    "catalog_id": "18227692591411989011",
+    "title": "LOUIS VUITTON Legacy Slingback Pump",
+    "image": "https://img.buywisely.io/products/7a731cab3e6c6bbc1e527a7172cf720f94b370d59d2578274f4b9d73bf487ea6.webp",
+    "headline_price": 1240,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Louis Vuitton",
+    "multi_store": false,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "position": 1,
+      "seller": "Louis Vuitton",
+      "seller_url": "https://us.louisvuitton.com",
+      "price": 1240,
+      "currency": "USD",
+      "product_title": "LOUIS VUITTON Legacy Slingback Pump Black. Size 35.0",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $30",
+      "shipping": 30,
+      "url": "https://us.louisvuitton.com/eng-us/products/legacy-slingback-pump-nvprod6130051v/1AHLCN"
+     },
+     {
+      "position": 2,
+      "seller": "Elouraz",
+      "seller_url": "https://elouraz-store.myshopify.com",
+      "price": 1240,
+      "currency": "USD",
+      "product_title": "Legacy Slingback Pump",
+      "stock_status": "In stock",
+      "delivery_info": "Free delivery",
+      "shipping": 0,
+      "url": "https://elouraz-store.myshopify.com/products/1ahlcn"
+     },
+     {
+      "position": 3,
+      "seller": "Poshmark",
+      "seller_url": "https://poshmark.com",
+      "price": 1645,
+      "currency": "USD",
+      "product_title": "Louis Vuitton Shoes | Louis Vuitton Lv Legacy Pumps Black Heels | Color: Black/Brown | Size: 35eu | Collectoredit_'s Closet",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $6.49",
+      "shipping": 6.49,
+      "url": "https://poshmark.com/listing/Louis-Vuitton-LV-Legacy-Pumps-Black-Heels-6b08a3f0721f58a545601b32"
+     }
+    ],
+    "offerCount": 3,
+    "product_ref": {
+     "id": "174805801",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 12307,
+  "raw_count": 40,
+  "gid_bearing_count": 3,
+  "discover_ms": 2132,
+  "products_ms": 9867,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-10T02:38:21.232Z",
+  "schedule_state": "cap_reached"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

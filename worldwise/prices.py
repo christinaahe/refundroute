@@ -246,11 +246,15 @@ def fixture_fetch(directory: Path):
     """For evals: serve recorded live responses instead of calling the API.
 
     Files are named <brandslug>-<market>.json (e.g. zara-fr.json); a query containing the brand gets that file.
+    <brandslug>+<keyword>-<market>.json (e.g. louisvuitton+heel-us.json) is used only when the query also contains
+    the keyword, and is tried before the brand's plain file.
     """
     def fetch(query: str, market: str) -> dict:
         q = _slug(query)
-        for path in sorted(directory.glob(f"*-{market}.json")):
-            if _slug(path.stem.rsplit("-", 1)[0]) in q:
+        paths = sorted(directory.glob(f"*-{market}.json"), key=lambda p: ("+" not in p.stem, p.stem))
+        for path in paths:
+            brand, _, keyword = path.stem.rsplit("-", 1)[0].partition("+")
+            if _slug(brand) in q and _slug(keyword) in q:
                 return json.loads(path.read_text())
         return {"data": {"products": []}}
     return fetch

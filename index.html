@@ -1192,25 +1192,21 @@ function chartGroup(lines, total) {
     if (lo === null && hi === null) { row.unknownAt = at; return row; }
     if (i === 0) { row.segs.push({ from: 0, to: lo, style: "solid" }); at = lo; return row; }
     if (lo === 0 && hi === 0) { row.tickAt = at; return row; }  // e.g. no duty owed
-    // A change: the certain part (closest to zero) first, then the range or the open end.
-    let near, far;
-    if (lo !== null && hi !== null) [near, far] = Math.abs(lo) <= Math.abs(hi) ? [lo, hi] : [hi, lo];
-    else { near = lo ?? hi; far = null; }
-    if (near !== 0) row.segs.push({ from: at, to: at + near, style: "solid" });
-    if (far === null) row.segs.push({ from: at + near, open: true, style: "open" });
-    else if (far !== near) row.segs.push({ from: at + near, to: at + far, style: "range" });
-    at += near;
+    // A change drawn at its midpoint estimate (the exact range is in the amount column). If one end is
+    // unknown there is no midpoint: draw the known end and a faded open tip.
+    const step = lo !== null && hi !== null ? (lo + hi) / 2 : (lo ?? hi);
+    if (step !== 0) row.segs.push({ from: at, to: at + step, style: "solid" });
+    if (lo === null || hi === null) row.segs.push({ from: at + step, open: true, style: "open" });
+    at += step;
     return row;
   });
   const lo = num(total.low), hi = num(total.high);
   const t = { label: total.label, kind: "total", amount: amountHtml(total.low, total.high), segs: [], total: true };
   if (lo === null && hi === null) t.unknownAt = 0;
-  else if (lo === null) t.segs.push({ from: 0, to: hi, style: "range" });
-  else {
-    t.segs.push({ from: 0, to: lo, style: "solid" });
-    if (hi === null) t.segs.push({ from: lo, open: true, style: "open" });
-    else if (hi !== lo) t.segs.push({ from: lo, to: hi, style: "range" });
-  }
+  else if (lo === null || hi === null) {
+    t.segs.push({ from: 0, to: lo ?? hi, style: "solid" });
+    t.segs.push({ from: lo ?? hi, open: true, style: "open" });
+  } else t.segs.push({ from: 0, to: (lo + hi) / 2, style: "solid" });  // the midpoint estimate
   rows.push(t);
   return rows;
 }
@@ -1242,7 +1238,7 @@ function waterfall(r) {
   const body = groups.map(g => `<div class="wf-group"><span>${g.title}</span></div>`
     + g.rows.map(row => rowHtml(row, g.us)).join("")).join("");
   const legend = [...used].filter(k => KIND_LEGEND[k]).map(k => `<span><i style="--c:${KIND_COLOR[k]}"></i>${KIND_LEGEND[k]}</span>`).join("")
-    + (styles.has("range") ? `<span><i class="range"></i>Range</span>` : "")
+    + `<span class="legend-note">Bars show the middle of each estimate; the exact range is next to it.</span>`
     + (styles.has("open") ? `<span><i class="open"></i>Not fully estimated</span>` : "");
   return body + `<div class="legend">${legend}</div>`;
 }
@@ -1419,7 +1415,7 @@ async function renderCart() {
       <div class="errors"><p><strong>The cart can't be calculated:</strong></p><ul class="compact">${errs.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul></div>
       ${cartList(null)}<div class="row-actions"><button class="secondary" type="button" data-clear>Empty the cart</button></div></div>`;
   } else {
-    el.innerHTML = cartView(data.cart, last);
+    el.innerHTML = cartView(data.cart);
   }
   el.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => { cart.splice(Number(b.dataset.remove), 1); saveCart(); }));
   el.querySelector("[data-clear]")?.addEventListener("click", () => { if (confirm("Remove every item from the trip cart?")) { cart = []; saveCart(); } });
@@ -1447,13 +1443,13 @@ function cartList(c) {
 function savingBar(lo, hi, max) {
   const pc = (v) => `${(100 * Math.max(0, Number(v)) / max).toFixed(2)}%`;
   if (hi === null && lo === null) return "";
-  const l = lo === null ? 0 : Math.max(0, Number(lo)), h = hi === null ? l : Number(hi);
-  return `<div class="sbar">${l > 0 ? `<span class="seg" style="left:0;width:${pc(l)};--c:var(--save)"></span>` : ""}
-    ${h > l ? `<span class="seg range" style="left:${pc(l)};width:${pc(h - l)};--c:var(--save)"></span>` : ""}
-    ${hi === null ? `<span class="seg open" style="left:${pc(l)};width:8%;--c:var(--save)"></span>` : ""}</div>`;
+  // The midpoint saving (the exact range is printed with the amount); an open end gets a faded tip.
+  const l = lo === null ? 0 : Math.max(0, Number(lo)), m = lo !== null && hi !== null ? Math.max(0, (Number(lo) + Number(hi)) / 2) : l;
+  return `<div class="sbar">${m > 0 ? `<span class="seg" style="left:0;width:${pc(m)};--c:var(--save)"></span>` : ""}
+    ${hi === null ? `<span class="seg open" style="left:${pc(m)};width:8%;--c:var(--save)"></span>` : ""}</div>`;
 }
 
-function cartView(c, last) {
+function cartView(c) {
   const rank = (r) => r.savings_mid_usd === null || r.savings_mid_usd === undefined ? -1e9 : Number(r.savings_mid_usd);
   const paris = c.items.filter(r => r.buy_in_france).sort((a, b) => rank(b) - rank(a));
   const home = c.items.filter(r => !r.buy_in_france);

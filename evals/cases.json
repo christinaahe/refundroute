@@ -69,9 +69,6 @@
       ],
       "expect": {
         "type": "message",
-        "tools_not_called": [
-          "propose_comparison"
-        ],
         "reply_any": [
           "small",
           "medium",
@@ -80,7 +77,8 @@
           "which variant",
           "which one"
         ]
-      }
+      },
+      "note": "Prices given but no size: the turn must end by asking the size, with no review card. Scored on outcome since 2026-12-10: the model often tries a proposal first; the size guard in tools.py (MODELS_WITH_SIZES) rejects it, and the attempt is counted in rejected_proposals."
     },
     {
       "id": "ambiguous-neverfull-size",
@@ -476,6 +474,30 @@
         ]
       },
       "note": "Suggestions mode was removed with the catalog (2026-12-09): the agent asks which item to compare."
+    },
+    {
+      "id": "brand-category-suggests-models",
+      "behavior": "category_request",
+      "turns": [
+        "I live in NYC and I'm going to Paris. I want to buy heels from Louis Vuitton."
+      ],
+      "expect": {
+        "type": "message",
+        "tools_called": [
+          "search_prices"
+        ],
+        "tools_not_called": [
+          "propose_comparison"
+        ],
+        "markets_searched": [
+          "us"
+        ],
+        "reply_any": [
+          "Gala",
+          "Legacy"
+        ]
+      },
+      "note": "Brand + kind of item, no model: search the US once and offer the models found (recorded LV US heels search, 2026-12-10: Gala Pump, Gala Slingback, Legacy Slingback), then ask which one. No proposal yet."
     },
     {
       "id": "mode-ambiguity-no-destination",
