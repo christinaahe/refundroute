@@ -323,3 +323,11 @@ def test_other_le_pliage_lines_and_aggregators_are_not_the_original():
         assert variant_mismatch(original, title), title
     assert not variant_mismatch(original, "Longchamp Le Pliage Original Tote Bag L")
     assert prices.classify({"seller": "Lyst.com FR", "product_title": "Longchamp Le Pliage Original L"}, "Longchamp") == "resale"
+
+
+def test_a_pouch_or_wallet_is_not_the_handbag():
+    from worldwise.tools import variant_mismatch
+    bag = "Longchamp Le Pliage Original L handbag"
+    assert variant_mismatch(bag, "LONGCHAMP Pochette 'Le Pliage Original'")
+    assert variant_mismatch(bag, "Longchamp Le Pliage Original wallet")
+    assert not variant_mismatch("Longchamp Le Pliage Original pouch", "LONGCHAMP Pochette 'Le Pliage Original'")

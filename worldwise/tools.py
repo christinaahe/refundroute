@@ -648,9 +648,13 @@ MODELS_WITH_SIZES = {
 VARIANT_MARKERS = {"one", "original", "lv8", "easyon", "flyease", "travel", "mini", "nano", "pm", "mm", "gm", "bb",
                    "jumbo", "maxi", "high", "mid", "low", "kids", "toddler", "personalizable",
                    # Longchamp Le Pliage lines other than the Original (seen in live searches, 2026-12-10)
-                   "energy", "filet", "club", "xtra", "neo", "cuir"}
+                   "energy", "filet", "club", "xtra", "neo", "cuir",
+                   # Small leather goods: a pouch or wallet isn't the handbag of the same line (and vice versa)
+                   "pouch", "wallet", "cardholder", "keyring"}
 MARKER_SYNONYMS = {"voyage": "travel", "enfant": "kids", "haute": "high", "basse": "low",
-                   "personnalisable": "personalizable", "personalisable": "personalizable", "customizable": "personalizable"}
+                   "personnalisable": "personalizable", "personalisable": "personalizable", "customizable": "personalizable",
+                   "pochette": "pouch", "trousse": "pouch", "portefeuille": "wallet", "geldbörse": "wallet", "portafoglio": "wallet",
+                   "keychain": "keyring", "porte-cles": "keyring"}
 
 
 # Letter sizes (Longchamp's S/M/L/XL, clothing sizes). Compared only when the item itself names a size.
