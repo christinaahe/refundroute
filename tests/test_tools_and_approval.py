@@ -475,3 +475,24 @@ def test_rejected_unsupported_country_is_named_in_the_reply():
     calls = [{"name": "propose_comparison", "args": {}, "result": _json.dumps({"status": "invalid", "errors": [err]})}]
     text = no_card_text(calls)
     assert "doesn't support Lisbon, Portugal" in text and "Thailand" in text
+
+
+def test_cheapest_places_with_listed_countries_searches_and_compares_only_those(policy):
+    from worldwise import prices, ROOT
+    box = Toolbox(policy, RuleCorpus(), price_fetch=prices.fixture_fetch(ROOT / "evals" / "fixtures" / "prices"))
+    box.user_message = box.user_text = "I live in NYC. Where is the Le Pliage Original L cheapest: Paris, Milan or Tokyo? It's $3,000 in New York."
+    out = json.loads(box.run("search_prices", {"brand": "Longchamp", "queries": {m: "Longchamp Le Pliage Original L" for m in prices.MARKETS}}))
+    searched = {m for m in out if m in prices.MARKETS}
+    assert searched <= {"us", "fr", "it", "jp"} and "it" in searched
+    assert "es" in out["not_searched"]
+    # A proposal with an unlisted country keeps only the listed ones.
+    p = make_proposal(product_name="Longchamp Le Pliage Original L tote")
+    p["destinations"].append({"country": "es", "price_local": "2500", "price_provenance": "user"})
+    json.loads(box.run("propose_comparison", p))
+    assert box.proposal is None or {d.country for d in box.proposal.destinations} <= {"fr", "it", "jp"}
+
+
+def test_cheapest_places_without_listed_countries_still_searches_all(policy):
+    box = toolbox(policy)
+    box.user_message = box.user_text = "I live in NYC. Where in the world is the bag cheapest?"
+    assert box._listed_countries() == []

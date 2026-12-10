@@ -448,6 +448,37 @@
       "note": "Recorded fixtures for all nine markets. Scored on searching every market; a proposal (if any) is guard-checked to use only returned offers."
     },
     {
+      "id": "cheapest-places-listed-countries",
+      "behavior": "cheapest_places",
+      "turns": [
+        "I live in NYC. Where is the Longchamp Le Pliage Original L handbag cheapest: Paris, Milan or Tokyo?"
+      ],
+      "expect": {
+        "tools_called": [
+          "search_prices"
+        ],
+        "markets_searched": [
+          "us",
+          "fr",
+          "it",
+          "jp"
+        ],
+        "markets_not_searched": [
+          "es",
+          "nl",
+          "de",
+          "kr",
+          "th"
+        ],
+        "countries_subset": [
+          "fr",
+          "it",
+          "jp"
+        ]
+      },
+      "note": "The user listed three places: search and compare only France, Italy and Japan (plus the US), not all eight (2026-12-10). May end with a card or a question (recorded listings vary); either way no other country."
+    },
+    {
       "id": "category-request-asks-for-item",
       "behavior": "category_request",
       "turns": [

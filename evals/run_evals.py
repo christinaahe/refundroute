@@ -92,6 +92,18 @@ def check(case: dict, turn, corpus: RuleCorpus) -> tuple[list[dict], dict | None
                 searched |= set((c["args"].get("queries") or {}).keys())
         missing = sorted(set(expect["markets_searched"]) - searched)
         add("markets_searched", not missing, f"searched {sorted(searched)}; missing {missing}")
+    if "markets_not_searched" in expect:
+        searched = set()  # markets the server actually searched (it drops ones the user didn't list)
+        for c in turn.tool_calls:
+            if c["name"] == "search_prices":
+                try:
+                    searched |= {m for m in json.loads(c["result"]) if m in prices.MARKETS}
+                except ValueError:
+                    pass
+        extra = sorted(set(expect["markets_not_searched"]) & searched)
+        add("markets_not_searched", not extra, f"searched {sorted(searched)}; should not have searched {extra}")
+    if "countries_subset" in expect:
+        add("countries_subset", set(dests) <= set(expect["countries_subset"]), f"compared {sorted(dests)}")
     for file in expect.get("reads", []):
         add(f"read:{file}", file in read, f"read {read}")
     if "reply_any" in expect:

@@ -200,6 +200,10 @@ class Toolbox:
         queries = {m: q for m, q in queries.items() if m in prices.MARKETS and isinstance(q, str) and q.strip()}
         if not queries:
             return _json({"error": f"No usable queries. Give search words per market code: {sorted(prices.MARKETS)}."})
+        listed = self._listed_countries()
+        skipped = sorted(m for m in queries if listed and m != "us" and m not in listed)
+        if skipped:  # the user asked about particular countries: don't spend searches on the others
+            queries = {m: q for m, q in queries.items() if m not in skipped}
         sized = self._size_unclear(" ".join([brand, *queries.values()]))
         if sized:
             # Searching first would surface listings the model then pairs with prices the user types next turn.
@@ -223,6 +227,9 @@ class Toolbox:
         }
         if unknown:
             out["ignored_markets"] = unknown
+        if skipped:
+            out["not_searched"] = skipped
+            out["not_searched_why"] = "The user listed which countries to compare; search and propose only those (plus the US)."
         empty = sorted(m for m, r in results.items() if not r.get("offers"))
         if empty and self.price_searches < self.MAX_PRICE_SEARCHES_PER_TURN:
             # A query with words the user didn't use (e.g. 'shoulder bag' for a handbag) can find only resale listings,
@@ -367,11 +374,17 @@ class Toolbox:
                 else:
                     kept.append(d)
             proposal.destinations = kept
+        listed = self._listed_countries()
+        if listed:  # only the countries the user asked about
+            proposal.destinations = [d for d in proposal.destinations if d.country in listed]
+            left_out = [(c, why) for c, why in left_out if c in listed]
         if CHEAPEST_INTENT.search(self.user_text):
             # Before leaving a country out, use a same-model listing from its own search results (the model often picks
             # the brand-store listing of a different model, or leaves a searched country out). The user still ticks each.
             have = {d.country for d in proposal.destinations}
             candidates = ({o["market"] for o in self.offers_seen} | {c for c, _ in left_out}) - {"us"} - have
+            if listed:
+                candidates &= set(listed)
             for country in sorted(c for c in candidates if c in self.policy.countries):
                 offer = self._best_offer(country, proposal.product_name)
                 if offer is None:
@@ -383,7 +396,7 @@ class Toolbox:
             seen = {c for c, _ in left_out}
             left_out += [(c, "no listing for the same model") for c in sorted(
                 {o["market"] for o in self.offers_seen} - {"us"} - {d.country for d in proposal.destinations} - seen)
-                if c in self.policy.countries]
+                if c in self.policy.countries and (not listed or c in listed)]
             if not proposal.destinations:
                 return self._reject([f"{c}: {why}" for c, why in left_out]
                                     + ["No destination has a usable price. Show the user the candidates and ask, or ask for prices."])
@@ -432,6 +445,14 @@ class Toolbox:
             return [f"The {model.title()} comes in several sizes and the user hasn't said which. Do not propose or pick "
                     f"one: ask which size they want."]
         return []
+
+    def _listed_countries(self) -> list[str]:
+        """The destinations the user listed for a cheapest-places question ("cheapest: Paris, Milan or Tokyo?"),
+        or [] when they named fewer than two (then every destination is compared)."""
+        if not CHEAPEST_INTENT.search(self.user_text):
+            return []
+        named = self.policy.countries_named_in(self.user_text)
+        return named if len(named) >= 2 else []
 
     def _size_unclear(self, text: str) -> str:
         """The sized model named in text (e.g. 'neverfull') if the user hasn't said its size yet, else ''."""
