@@ -215,7 +215,7 @@ def test_real_policy_new_fx_fallbacks_unverified(real_policy):
 
 
 def test_real_policy_verification_state(real_policy):
-    # Christina verified these on 2026-12-08; Thailand is still waiting for her check.
+    # Christina verified these on 2026-12-08, and Thailand on 2026-12-10.
     for code in ("it", "es", "nl", "de", "jp", "kr"):
         c = real_policy.country(code)
         assert c.get("vat_rate") and c.flag("refund_available") and c.min_purchase()
@@ -223,7 +223,7 @@ def test_real_policy_verification_state(real_policy):
         assert fees[0].basis == "assumption" and (fees[0].value, fees[1].value) == (Decimal("0.25"), Decimal("0.40"))
     th = real_policy.country("th")
     assert th.fee_share() is None  # Thailand uses its official refund table instead
-    assert th.refund_for(Decimal("100000")) is None and th.min_claim_total() is None  # not yet verified
+    assert th.refund_for(Decimal("100000")).value > 0 and th.min_claim_total().value == Decimal("2000")
 
 
 # --- price search: many markets, throttle ---

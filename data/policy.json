@@ -662,48 +662,48 @@
         "value": "0.07",
         "source": "https://www.rd.go.th/english/6043.html",
         "source_title": "Thai Revenue Department: Value Added Tax (updated 23.11.2020)",
-        "checked": "2026-12-08",
+        "checked": "2026-12-10",
         "verified": false,
         "rule": "Standard VAT/consumption tax rate that applies to clothing, shoes and bags (share, e.g. 0.2).",
-        "note": "Filled by Claude on 2026-12-08 from the official page (see docs/expansion/VAT_SOURCES.md). A person must open the source and set verified (rule 7)."
+        "note": "Not used: Thailand's refund comes from the official refund table (refund_schedule), not from a VAT rate (team decision, Christina, 2026-12-10)."
       },
       "refund_available": {
         "value": true,
         "source": "https://vrtmap.rd.go.th/gps/en/HowToClaimVRT.aspx",
         "source_title": "Thai Revenue Department: How to claim VAT Refund for Tourists",
-        "checked": "2026-12-08",
-        "verified": false,
+        "checked": "2026-12-10",
+        "verified": true,
         "rule": "true if non-resident tourists can get the tax back on goods they take home; false if no such scheme exists.",
-        "note": "Filled by Claude on 2026-12-08 from the official page (see docs/expansion/VAT_SOURCES.md). A person must open the source and set verified (rule 7). Applies to non-Thai nationals leaving from an international airport, buying at shops with the 'VAT REFUND FOR TOURISTS' sign."
+        "verified_by": "Christina"
       },
       "refund_mechanism": {
         "value": "refund_after_export",
         "source": "https://vrtmap.rd.go.th/gps/en/Conditions.aspx",
         "source_title": "Thai Revenue Department: VAT Refund for Tourists, conditions",
-        "checked": "2026-12-08",
-        "verified": false,
+        "checked": "2026-12-10",
+        "verified": true,
         "rule": "The shop fills in form P.P.10 on the purchase day; customs inspects the goods before check-in; the refund is claimed at the airport VAT refund office.",
-        "note": "Filled by Claude on 2026-12-08 from the official page (see docs/expansion/VAT_SOURCES.md). A person must open the source and set verified (rule 7)."
+        "verified_by": "Christina"
       },
       "min_purchase_local": {
         "value": "2000",
         "source": "https://vrtmap.rd.go.th/gps/en/Conditions.aspx",
         "source_title": "Thai Revenue Department: VAT Refund for Tourists, conditions",
-        "checked": "2026-12-08",
-        "verified": false,
+        "checked": "2026-12-10",
+        "verified": true,
         "rule": "At least this amount including VAT, from each supplier, per day.",
         "comparison": "at_least",
         "scope": "same shop, same day",
-        "note": "Filled by Claude on 2026-12-08 from the official page (see docs/expansion/VAT_SOURCES.md). A person must open the source and set verified (rule 7)."
+        "verified_by": "Christina"
       },
       "min_claim_total_local": {
-        "value": "5000",
+        "value": "2000",
         "rule": "Minimum total for one refund claim, counting every shop (each shop's receipts must also meet min_purchase_local).",
-        "source": null,
-        "source_title": null,
-        "checked": null,
-        "verified": false,
-        "note": "From Christina, 2026-12-08: 'a minimum 5,000 baht spend to claim anything at all'. Needs an official link. The Revenue Department's Reasons page (https://vrtmap.rd.go.th/gps/en/Reasons.aspx) lists 'Total value of the goods claimed for refund is less than 2,000 baht' as a rejection reason, so check which applies."
+        "source": "https://vrtweb.rd.go.th/81.html",
+        "source_title": "Thai Revenue Department: VAT Refund for Tourists",
+        "checked": "2026-12-10",
+        "verified": true,
+        "verified_by": "Christina"
       },
       "min_age": {
         "value": null,
@@ -1057,9 +1057,9 @@
         "above_share_of_price": "0.061",
         "source": "https://vrtmap.rd.go.th/gps/en/NewFee.aspx",
         "source_title": "Thai Revenue Department: VAT Refund Table (Thailand), effective September 2013",
-        "checked": "2026-12-08",
-        "verified": false,
-        "note": "Transcribed by Claude on 2026-12-08 from the Revenue Department's 'VAT REFUND TABLE (THAILAND)' image that Christina supplied (the official PDFs linked from the fee page are scans). A person must compare each tier with the table and set verified. Used instead of fee_share when verified."
+        "checked": "2026-12-10",
+        "verified": true,
+        "verified_by": "Christina"
       }
     }
   }

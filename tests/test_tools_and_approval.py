@@ -408,3 +408,46 @@ def test_browse_models_refuses_when_the_user_gave_prices(policy):
     box.user_message = "Hermès Oran sandals are $1,000 here and €850 in Paris. Compare them for me."
     out = json.loads(box.run("browse_models", {"brand": "Hermès", "item_type": "sandals"}))
     assert "error" in out and box.price_searches == 0
+
+
+def test_add_a_country_searches_it_and_keeps_only_the_same_model(policy):
+    from worldwise import prices, ROOT
+    box = Toolbox(policy, RuleCorpus(), price_fetch=prices.fixture_fetch(ROOT / "evals" / "fixtures" / "prices"))
+    out = box.search_country("Longchamp", "Longchamp Le Pliage Original L handbag", "it")
+    assert out["status"] == "ok" and out["listings"]
+    titles = [l["title"] for l in out["listings"]]
+    assert not any(" One" in t or t.startswith("M ") for t in titles)          # different models / sizes dropped
+    assert all(l["offer_id"] in {o["offer_id"] for o in box.offers_seen} for l in out["listings"])
+    assert box.search_country("Longchamp", "Le Pliage", "us")["status"] == "error"   # not a destination
+
+
+def test_card_with_an_added_searched_country_can_be_approved(policy):
+    from worldwise import prices, ROOT
+    box = Toolbox(policy, RuleCorpus(), price_fetch=prices.fixture_fetch(ROOT / "evals" / "fixtures" / "prices"))
+    listing = box.search_country("Longchamp", "Longchamp Le Pliage Original L handbag", "it")["listings"][0]
+    p = make_proposal(product_name="Longchamp Le Pliage Original L handbag")
+    p["destinations"].append({"country": "it", "price_local": listing["price"], "price_basis": "price_search",
+                              "price_url": listing["url"], "price_provenance": "price_search", "price_listing": listing,
+                              "listing_confirmed": True})
+    res, errors, _ = approve(p, policy)
+    assert not errors and res["kind"] == "ranking"
+
+
+def test_cheapest_places_uses_a_same_model_listing_instead_of_dropping_a_country(policy):
+    # The model picked the brand-store listing of a different model in France ("One") and left Italy out; the
+    # search found the right model in both, so both are filled in rather than dropped.
+    box = toolbox(policy)
+    box.user_message = box.user_text = "I live in NYC. Where is the large Le Pliage Original cheapest? It's $3,000 in New York."
+    box.offers_seen.extend([
+        {"offer_id": "fr1", "market": "fr", "price": 115, "url": "https://lc.fr/one", "title": "Sac Le Pliage One", "kind": "official", "seller": "Longchamp France", "currency": "EUR"},
+        {"offer_id": "fr2", "market": "fr", "price": 135, "url": "https://r.fr/orig", "title": "Le Pliage Original Tote Bag L", "kind": "retailer", "seller": "Shop", "currency": "EUR"},
+        {"offer_id": "it3", "market": "it", "price": 135, "url": "https://r.it/orig", "title": "Longchamp Le Pliage Original Tote Bag L", "kind": "retailer", "seller": "Spinnaker", "currency": "EUR"},
+        {"offer_id": "jp4", "market": "jp", "price": 9000, "url": "https://r.jp/one", "title": "Le Pliage One L", "kind": "retailer", "seller": "JP", "currency": "JPY"},
+    ])
+    p = make_proposal(product_name="Longchamp Le Pliage Original L tote")
+    p["destinations"] = [{"country": "fr", "offer_id": "fr1"}, {"country": "es"}]
+    out = json.loads(box.run("propose_comparison", p))
+    assert out["status"] == "pending_user_approval", out
+    got = {d.country: d.price_url for d in box.proposal.destinations}
+    assert got == {"fr": "https://r.fr/orig", "it": "https://r.it/orig"}
+    assert "jp" in out["left_out"] and "es" in out["left_out"]

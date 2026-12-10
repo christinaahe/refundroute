@@ -28,6 +28,13 @@ class ChatRequest(BaseModel):
     session_id: str | None = None
 
 
+class SearchCountryRequest(BaseModel):
+    session_id: str | None = None
+    brand: str = ""
+    product_name: str
+    country: str
+
+
 class ApproveRequest(BaseModel):
     proposal: dict
     session_id: str | None = None
@@ -67,6 +74,15 @@ def chat(request: ChatRequest) -> dict:
     # Operational metrics only; no message text (CLAUDE.md §4).
     log.info("turn type=%s tools=%s tokens=%s latency=%ss", turn.type, [c["name"] for c in turn.tool_calls], turn.usage, turn.latency_s)
     return {"session_id": session_id, **asdict(turn)}
+
+
+@app.post("/api/search_country")
+def search_country(request: SearchCountryRequest) -> dict:
+    """Review card "Add a country": one live search for the item in that country (counts toward the search limits)."""
+    session_id = request.session_id if request.session_id in agent.sessions else agent.new_session()
+    out = agent.search_country(session_id, request.brand, request.product_name, request.country)
+    log.info("search_country country=%s listings=%s", request.country, len(out.get("listings", [])))
+    return out
 
 
 @app.post("/api/approve")

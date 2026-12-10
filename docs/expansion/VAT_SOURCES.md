@@ -66,17 +66,17 @@ Germany and Thailand replaced the UK and Switzerland because their numbers have 
 | de | Germany | ✅ verified 2026-12-08 (Christina): VAT 19% ([German Missions in the US](https://www.germany.info/us-en/service/09-taxes/vat-refund-906296)); over €50 incl. VAT per delivery (Zoll) | – |
 | jp | Japan | ✅ verified 2026-12-08 (Christina): VAT 10%; at least ¥5,000 **before tax** same shop same day | – |
 | kr | South Korea | ✅ verified 2026-12-08 (Christina): VAT 10%; at least ₩15,000 per receipt. Refund mechanism left empty (not used in the calculation) | – |
-| th | Thailand | filled, **not verified**: official refund table (79 tiers, applied per receipt; doesn't need the 7% rate); at least ฿2,000 same shop same day; new: at least **฿5,000 per claim** (from Christina; no official link yet, and the RD Reasons page says 2,000 baht) | Christina confirms the table, the ฿2,000 and refund-exists entries, and gives a link for ฿5,000 |
+| th | Thailand | **✅ Verified (Christina, 2026-12-10)**: official refund table (79 tiers, applied per receipt); at least ฿2,000 same shop same day; at least ฿2,000 per claim ([RD](https://vrtweb.rd.go.th/81.html); an earlier ฿5,000 figure was wrong). The 7% VAT rate is not used (left unverified): the refund comes only from the table. |
 
-The fee ranges are already approved (team assumption, `verified: true`). Thailand's entries are still `verified: false`, so it shows "not calculated" until they're confirmed.
+The fee ranges are already approved (team assumption, `verified: true`). All eight destinations are verified (Thailand on 2026-12-10).
 
 Minimum age and maximum stay are empty for every new destination (no official page found states them); since 2026-12-08 they aren't checked for any country (the result tells the traveler to check them). Germany and Thailand instead set an export deadline (3 months, 60 days), which the calculator doesn't model. The THB fallback exchange rate (`fx_usd_per_thb`, 0.029533 on 2026-12-08) is also unverified.
 
 ## 6. Still needs verification (checklist)
 
-**Still to verify (Thailand only):**
-- [ ] The 79-tier refund table (`refund_schedule`) against the table image; refund exists; refund after export; at least ฿2,000 per shop per day.
-- [ ] The ฿5,000 minimum per claim (`min_claim_total_local`): an official link. The Revenue Department's [Reasons page](https://vrtmap.rd.go.th/gps/en/Reasons.aspx) says claims under **2,000** baht are rejected.
+**Thailand (done 2026-12-10, Christina):**
+- [x] The 79-tier refund table (`refund_schedule`) against the table image; refund exists; refund after export; at least ฿2,000 per shop per day.
+- [x] Minimum per claim (`min_claim_total_local`): ฿2,000, per the [Revenue Department](https://vrtweb.rd.go.th/81.html) (the ฿5,000 figure was wrong).
 - [ ] Optional: the fallback exchange rates (`fx_usd_per_jpy`, `_krw`, `_thb`). Used only if the live rate service is down.
 
 **Optional, for stronger sources:**
@@ -90,4 +90,4 @@ Minimum age and maximum stay are empty for every new destination (no official pa
 - [x] Japan's before-tax minimum: the calculator converts (`measured: excl_tax`).
 - [x] Minimum age and maximum stay: not checked for any country; each result tells the traveler to check them.
 - [x] Italy, Spain, Netherlands, Germany, Japan, South Korea: verified by Christina (2026-12-08).
-- [x] Thailand: the official refund table replaces a fee estimate and is applied per receipt; a claim under ฿5,000 total (all shops) gets nothing, so a single shop under that shows the refund's low end as 0.
+- [x] Thailand: the official refund table replaces a fee estimate and is applied per receipt; a claim under ฿2,000 total (all shops) gets nothing, so a single shop under that shows the refund's low end as 0.

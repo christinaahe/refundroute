@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from worldwise import prices
 from worldwise.policy import Policy
 from worldwise.rules import RuleCorpus
-from worldwise.schemas import COUNTRY_CODES, PRICE_BASES, PROPOSAL_FIELDS, ComparisonProposal
+from worldwise.schemas import COUNTRY_CODES, PRICE_BASES, PROPOSAL_FIELDS, ComparisonProposal, DestinationQuote
 
 
 def _fn(name: str, description: str, properties: dict, required: list[str]) -> dict:
@@ -147,6 +147,7 @@ class Toolbox:
         self.offers_seen = offers_seen if offers_seen is not None else []
         self.price_searches = 0
         self.rejected_proposals = 0
+        self.proposal_meta: dict = {}
         self.user_message = ""  # this turn's user text, set by the agent
         self.user_text = ""  # everything the user has typed this session, set by the agent
         self.files_read: list[dict] = []
@@ -265,6 +266,32 @@ class Toolbox:
                     f"may be resellers, so prices may differ from {brand}'s). Then: " + note)
         return _json({"query": query, "from_brand_store": from_brand_store, "models": models, "note": note})
 
+    def search_country(self, brand: str, product_name: str, country: str) -> dict:
+        """For the review card's "Add a country" (not a model tool): one search in that market for the item, keeping only
+        listings that could be the same model. The offers are recorded like the agent's, so the card shows them the same way."""
+        if country not in prices.MARKETS or country == "us":
+            return {"status": "error", "message": f"Not a destination market: {country}."}
+        query = product_name if brand.lower() in product_name.lower() else f"{brand} {product_name}".strip()
+        kwargs = {"fetch": self.price_fetch} if self.price_fetch else {}
+        result = prices.search_many(brand or product_name.split()[0], {country: query}, **kwargs).get(country, {})
+        if result.get("error"):
+            return {"status": "unavailable", "message": "Price search isn't available right now: type a price you've seen."}
+        listings = []
+        for offer in result.get("offers", []):
+            if variant_mismatch(product_name, offer.get("title") or ""):
+                continue
+            offer["offer_id"] = f"{country}{len(self.offers_seen) + 1}"
+            self.offers_seen.append({**offer, "market": country, "found_at": result.get("found_at")})
+            listing = {k: offer.get(k) for k in ("offer_id", "seller", "kind", "title", "url", "price", "currency")}
+            listing["found_at"] = result.get("found_at")
+            warning = variant_unconfirmed(product_name, offer.get("title") or "")
+            if warning:
+                listing["warning"] = warning
+            listings.append(listing)
+            if len(listings) == 5:
+                break
+        return {"status": "ok", "listings": listings}
+
     def _tool_list_rules(self) -> str:
         return _json({"files": self.corpus.list()})
 
@@ -329,10 +356,27 @@ class Toolbox:
                     left_out.append((d.country, "its listing looks like a different model" if "different model" in errs[0] else errs[0]))
                 else:
                     kept.append(d)
-            if not kept:
+            proposal.destinations = kept
+        if CHEAPEST_INTENT.search(self.user_text):
+            # Before leaving a country out, use a same-model listing from its own search results (the model often picks
+            # the brand-store listing of a different model, or leaves a searched country out). The user still ticks each.
+            have = {d.country for d in proposal.destinations}
+            candidates = ({o["market"] for o in self.offers_seen} | {c for c, _ in left_out}) - {"us"} - have
+            for country in sorted(c for c in candidates if c in self.policy.countries):
+                offer = self._best_offer(country, proposal.product_name)
+                if offer is None:
+                    continue
+                proposal.destinations.append(DestinationQuote(
+                    country=country, price_local=Decimal(str(offer["price"])), price_basis="price_search",
+                    price_url=offer["url"], price_provenance="price_search"))
+                left_out = [(c, why) for c, why in left_out if c != country]
+            seen = {c for c, _ in left_out}
+            left_out += [(c, "no listing for the same model") for c in sorted(
+                {o["market"] for o in self.offers_seen} - {"us"} - {d.country for d in proposal.destinations} - seen)
+                if c in self.policy.countries]
+            if not proposal.destinations:
                 return self._reject([f"{c}: {why}" for c, why in left_out]
                                     + ["No destination has a usable price. Show the user the candidates and ask, or ask for prices."])
-            proposal.destinations = kept
 
         errors = (self._size_errors(proposal) + self._scope_errors(proposal) + self._tax_errors(proposal)
                   + self._price_search_errors(proposal) + self._user_price_errors(proposal))
@@ -343,7 +387,19 @@ class Toolbox:
         if left_out:
             names = "; ".join(f"{self.policy.country(c).name if c in self.policy.countries else c} ({why})" for c, why in left_out)
             note += f" Left out: {names}. Tell the user in one sentence which countries were left out and why."
+        # For the review card: a cheapest-places card can add countries back (each added one is searched).
+        self.proposal_meta = {"cheapest": bool(CHEAPEST_INTENT.search(self.user_text)), "left_out": [c for c, _ in left_out]}
         return _json({"status": "pending_user_approval", "note": note, "left_out": [c for c, _ in left_out]})
+
+    def _best_offer(self, market: str, product_name: str) -> dict | None:
+        """The listing in that market most likely to be the same model: brand store first, then titles naming every
+        model word, then search order. None if every listing names a different model."""
+        fits = [(i, o) for i, o in enumerate(self.offers_seen)
+                if o["market"] == market and o.get("url") and not variant_mismatch(product_name, o.get("title") or "")]
+        if not fits:
+            return None
+        fits.sort(key=lambda io: (io[1].get("kind") != "official", bool(variant_unconfirmed(product_name, io[1].get("title") or "")), io[0]))
+        return fits[0][1]
 
     def _destination_errors(self, p: ComparisonProposal, d) -> list[str]:
         """The checks that concern one destination's price only (used to leave out a bad row in cheapest places)."""

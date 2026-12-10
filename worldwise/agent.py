@@ -128,6 +128,7 @@ class TurnResult:
     citations: list[dict] = field(default_factory=list)
     usage: dict = field(default_factory=lambda: {"prompt_tokens": 0, "completion_tokens": 0, "model_calls": 0})
     latency_s: float = 0.0
+    meta: dict = field(default_factory=dict)  # for the review card: {"cheapest": bool, "left_out": [country codes]}
 
 
 class Agent:
@@ -153,6 +154,11 @@ class Agent:
         """Tell the model what happened outside the chat (e.g. the user approved and saw a result)."""
         if session_id in self.sessions:
             self.sessions[session_id].append({"role": "user", "content": f"[app note] {text}"})
+
+    def search_country(self, session_id: str, brand: str, product_name: str, country: str) -> dict:
+        """The review card's "Add a country": search that market for the item (no model call)."""
+        toolbox = Toolbox(self.policy, self.corpus, self.price_fetch, self.offers_seen.setdefault(session_id, []))
+        return toolbox.search_country(brand, product_name, country)
 
     def run_turn(self, session_id: str, message: str) -> TurnResult:
         messages = self.sessions.setdefault(session_id, [{"role": "system", "content": SYSTEM_PROMPT}])
@@ -189,6 +195,7 @@ class Agent:
                     result.type = "proposal"
                     result.proposal = toolbox.proposal.model_dump(mode="json")
                     result.proposal_kind = toolbox.proposal_kind
+                    result.meta = toolbox.proposal_meta
                     result.text = reply.content or "Here's what I'll compare. Check each field, answer the questions, and approve."
                     messages.append({"role": "assistant", "content": result.text})
                     break

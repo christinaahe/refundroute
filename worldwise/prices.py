@@ -56,6 +56,7 @@ RESALE_SELLERS = {
     "hewi", "shopshops", "urban exchange", "goods luxury", "keeks designer", "lost designer",
     # Pre-owned luxury dealers seen in a US "Chanel bag" search, 2026-12-10.
     "the rare look", "luxedh", "lola saratoga", "affordable luxury", "madison and 5th", "shopmadisonand5th", "poshbag", "bam luxury", "allu公式",
+    "etsy",  # vintage and handmade: a luxury item there is secondhand (seen in an Italy Le Pliage search, 2026-12-10)
     "959 deluxe", "atoutluxe", "a retro tale", "reloved again", "luxclusif", "joli closet", "jebwa",
 }
 RESALE_WORDS = re.compile(

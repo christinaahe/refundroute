@@ -700,7 +700,7 @@ async function send(text) {
     const data = await r.json();
     sessionId = data.session_id;
     addMessage("bot", data.text, { citations: data.citations, toolCalls: data.tool_calls, error: data.type === "error" });
-    if (data.type === "proposal") showReview(data.proposal, data.proposal_kind);
+    if (data.type === "proposal") showReview(data.proposal, data.proposal_kind, data.meta);
   } catch (e) {
     addMessage("bot", "Could not reach the server: " + e.message, { error: true });
   } finally {
@@ -782,12 +782,14 @@ const countryName = (code) => (config.countries?.[code]?.name) || code.toUpperCa
 const countryCur = (code) => (config.countries?.[code]?.currency) || "";
 
 let multiCountry = false;
-function showReview(p, kind = "comparison") {
+let leftOut = [];  // countries the agent left out of a cheapest-places card (no listing for the same model)
+function showReview(p, kind = "comparison", meta = {}) {
   proposalKind = kind || "comparison";
   proposal = { ...p, provenance: { ...(p.provenance || {}) } };
   if (proposalKind === "comparison") proposal.destinations = (p.destinations || []).map(d => ({ ...d, listing_confirmed: null }));
-  // "Add a country" only for a several-country comparison (cheapest places), not a trip check of the one country named.
-  multiCountry = (p.destinations || []).length > 1;
+  // "Add a country" only for a cheapest-places comparison (even if one country survived the search), not a trip check.
+  multiCountry = (p.destinations || []).length > 1 || !!meta?.cheapest;
+  leftOut = meta?.left_out || [];
   proposal.us_listing_confirmed = null;
   $("result").classList.add("hidden");
   $("review-errors").innerHTML = "";
@@ -854,6 +856,12 @@ function renderDestinations() {
       grid.appendChild(wrap);
     });
     row.appendChild(grid);
+    if (d.searching) row.insertAdjacentHTML("beforeend", `<p class="note">Searching shops in ${escapeHtml(countryName(d.country))} for this item… (can take up to a minute)</p>`);
+    if (d.search_note) row.insertAdjacentHTML("beforeend", `<p class="note">${escapeHtml(d.search_note)}</p>`);
+    if (d.alts && d.alts.length > 1) {
+      row.insertAdjacentHTML("beforeend", `<label class="field">Other listings found<select data-alt="${i}">${d.alts.map((l, j) =>
+        `<option value="${j}" ${d.price_url === l.url ? "selected" : ""}>${escapeHtml(`${l.seller || "Seller"}: ${l.title || ""}`.slice(0, 90))} (${escapeHtml(String(l.price))} ${escapeHtml(l.currency || "")})</option>`).join("")}</select></label>`);
+    }
     if (d.price_listing) {
       grid.querySelector(`[data-field="d${i}.price_local"]`).insertAdjacentHTML("beforeend", listingHtml(d.price_listing, `d${i}`));
       grid.insertAdjacentHTML("beforeend", confirmHtml(`d${i}-confirm`, countryName(d.country)));
@@ -861,18 +869,47 @@ function renderDestinations() {
     }
     box.appendChild(row);
   });
+  box.querySelectorAll("[data-alt]").forEach(sel => sel.addEventListener("change", () => {
+    const d = proposal.destinations[Number(sel.dataset.alt)];
+    useListing(d, d.alts[Number(sel.value)]);
+    renderDestinations(); renderQuestions();
+  }));
   box.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
     proposal.destinations.splice(Number(b.dataset.remove), 1);
     renderDestinations(); renderQuestions(); showTrip(proposal.destinations.map(d => d.country));
   }));
   const used = new Set(proposal.destinations.map(d => d.country));
   const free = Object.keys(config.countries || {}).filter(c => !used.has(c));
-  $("dest-add").innerHTML = multiCountry && free.length ? `<select id="dest-add-select">${free.map(c => `<option value="${c}">${escapeHtml(countryName(c))}</option>`).join("")}</select>
+  const missing = leftOut.filter(c => !used.has(c));
+  $("dest-add").innerHTML = multiCountry && free.length ? `${missing.length ? `<p class="note" style="flex-basis:100%;margin:0">Left out (no listing for the same model found): ${missing.map(c => escapeHtml(countryName(c))).join(", ")}. Add one to search it again.</p>` : ""}
+    <select id="dest-add-select">${free.map(c => `<option value="${c}">${escapeHtml(countryName(c))}</option>`).join("")}</select>
     <button type="button" class="secondary" id="dest-add-btn">Add a country</button>` : "";
-  $("dest-add-btn")?.addEventListener("click", () => {
-    proposal.destinations.push({ country: $("dest-add-select").value, price_local: "", price_provenance: "user" });
-    renderDestinations(); renderQuestions(); showTrip(proposal.destinations.map(d => d.country));
-  });
+  $("dest-add-btn")?.addEventListener("click", () => addCountry($("dest-add-select").value));
+}
+
+function useListing(d, l) {
+  Object.assign(d, { price_local: l.price, price_basis: "price_search", price_url: l.url, price_provenance: "price_search", price_listing: l, listing_confirmed: null });
+}
+
+// "Add a country" on a cheapest-places card: search that country for the item and fill in the best listing (the user
+// still ticks that it's the same item), or say none matched so the user can type a price.
+async function addCountry(code) {
+  const d = { country: code, price_local: "", price_provenance: "user", searching: true };
+  proposal.destinations.push(d);
+  renderDestinations(); renderQuestions(); showTrip(proposal.destinations.map(x => x.country));
+  let data;
+  try {
+    const r = await fetch("/api/search_country", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, brand: proposal.brand || "", product_name: proposal.product_name || "", country: code }) });
+    data = await r.json();
+  } catch (e) {
+    data = { status: "unavailable", message: "Price search isn't available right now: type a price you've seen." };
+  }
+  delete d.searching;
+  if (!proposal.destinations.includes(d)) return;  // removed while searching
+  if (data.status === "ok" && data.listings?.length) { d.alts = data.listings; useListing(d, data.listings[0]); }
+  else d.search_note = data.status === "ok" ? `No listing for the same model was found in ${countryName(code)}: type a price you've seen, or remove it.` : (data.message || "The search failed: type a price you've seen.");
+  renderDestinations(); renderQuestions();
 }
 
 // Fields the server needs before it will calculate (schemas.py). The tax location and rate are each
@@ -1035,6 +1072,7 @@ function payload() {
   if (out.destinations) {
     out.destinations = out.destinations.map(d => {
       const c = { ...d };
+      delete c.searching; delete c.search_note; delete c.alts;  // card-only state
       for (const k of ["price_basis", "price_url", "same_store_total_local", "quoted_refund_local", "usd_per_unit"]) c[k] = blankToNull(c[k]);
       // Not editable on the card: drop a value that isn't positive rather than fail validation the user can't fix.
       for (const k of ["same_store_total_local", "quoted_refund_local", "usd_per_unit"]) if (c[k] !== null && !(Number(c[k]) > 0)) c[k] = null;
