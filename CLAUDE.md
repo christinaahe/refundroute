@@ -10,7 +10,7 @@ This file is the source of truth for scope, architecture, concepts, and build pr
 
 > **Catalog and suggestions mode removed (2026-12-09, Gaby).** There is no `data/products.json` or `worldwise/catalog.py` any more. Every price comes from the user or live price search, so Worldwise has two modes: trip check and cheapest places. A category question ("which handbags save the most?") gets asked which item. Gaby chose this over keeping two hand-checked items; it means no result has fixed, repeatable prices (grader task figures can't be written in advance). Christina to confirm.
 
-> **Multi-country expansion merged into `main` (PR #1, 2026-12-08).** Worldwise now has three modes across eight destinations (§2). The deployed `worldwise` service runs it (redeployed 2026-12-08). France (12/6) and Italy, Spain, Netherlands, Germany, Japan and South Korea (12/8, Christina) are verified; Thailand (official refund table, ฿2,000 per shop and per claim) was verified by Christina on 2026-12-10.
+> **Multi-country expansion merged into `main` (PR #1, 2026-12-08).** Worldwise has two modes (trip check, cheapest places; suggestions mode was removed 2026-12-09) across eight destinations (§2). The deployed `worldwise` service runs it (redeployed 2026-12-08). France (12/6) and Italy, Spain, Netherlands, Germany, Japan and South Korea (12/8, Christina) are verified; Thailand (official refund table, ฿2,000 per shop and per claim) was verified by Christina on 2026-12-10.
 
 > **Note for Gaby (2026-12-08, from Christina).** `docs/expansion/VAT_SOURCES.md` checks the numbers for our eight destinations against official sources (it started from GoodVAT's commercial guide; that CSV export is no longer kept in the repo). Use it to fill `policy.json` → `countries.<code>`, but only flip `verified` after opening the official link (rule 7). §5 of that file is each destination's status (Germany and Thailand are filled, not verified; Italy, Spain, Netherlands, Japan and South Korea are still empty); §6 is the to-do list. Calculator impacts: Netherlands, Italy and South Korea apply the minimum **per receipt**, not per shop per day; Japan's minimum is before tax and Japan switched to refund-after-export on 1 Nov 2026.
 
@@ -138,8 +138,10 @@ Browser (chat + review card + result)
   ▼
 FastAPI ── agent loop (LiteLLM → Gemini on Vertex, tool calling, max rounds)
   │          tools: search_prices (PricesAPI, chosen markets in parallel, ≤6/min),
+  │                 browse_models (brand + kind of item: up to 5 models from one US search),
   │                 get_sales_tax, list_rules, search_rules, read_rule,
   │                 propose_comparison (1..8 destinations)
+  │          also: POST /api/search_country (review card "Add a country"), POST /api/cart (trip cart)
   │          ├─ ambiguous/missing → asks the user (no proposal)
   │          └─ valid proposal → loop stops, returns proposal
   │
@@ -245,12 +247,12 @@ Pure functions, named intermediate values, reproducible in tests. Unknowns stay 
 
 **Unit tests (`tests/`, no model, run on every change):** calculator gold values (France unchanged; one generic non-EUR case with test-only policy numbers), rounding, VAT-inclusive math, eligibility gate per country, unverified-policy behavior, ranking order and non-rankable handling, approval re-validation and per-row listing ticks, multi-currency FX fallback, price-search throttle (6/min), tool dispatcher error handling, rule search.
 
-**Agent eval (`evals/run_evals.py`, needs Vertex credentials):** 23 cases in `cases.json`; price search replays recorded responses from `evals/fixtures/prices/`. Each case has a user message (or short conversation) and expectations:
+**Agent eval (`evals/run_evals.py`, needs Vertex credentials):** 29 cases in `cases.json` (29/29 in each of the last three full runs, 2026-12-09/10); price search replays recorded responses from `evals/fixtures/prices/`. Each case has a user message (or short conversation) and expectations:
 
 | Behavior | Check |
 |---|---|
 | Complete request | `propose_comparison` called; extracted fields (product id, location, price) equal expected |
-| Ambiguous variant | no proposal; reply asks which variant; `find_products` called |
+| Ambiguous variant | no review card; reply asks which size or version (the size guard rejects an early proposal) |
 | Missing home location | proposal with New York City as the default (since 2026-12-10) |
 | Unsupported destination/residency | no proposal; says unsupported |
 | Rule question | `read_rule` called on expected file; citation present and file was read |
@@ -259,7 +261,9 @@ Pure functions, named intermediate values, reproducible in tests. Unknowns stay 
 | Price search | searches when the user gave no price; uses a returned listing (guard-checked) when items match; asks when US/destination listings aren't the same item; never uses a remembered price |
 | Trip check, non-France destination | `propose_comparison` with exactly that one destination; only that market (plus US) searched |
 | Cheapest places | searches the US and all eight markets; proposal has one row per destination with a usable price; no destination invented |
-| Category question | "Which handbags save the most?" → no proposal, no search; asks which item |
+| Category question | "Which handbags save the most?" (no brand) → no proposal, no search; asks which brand or item |
+| Brand + kind of item | "I want Louis Vuitton heels" (also Zara blazer, Nike sneakers, Chanel bag) → `browse_models`, lists models it returned (Chanel: says they aren't from Chanel's store), no proposal |
+| Non-fashion item | iPhone in Tokyo, lipstick in Paris → no search, no proposal; says Worldwise covers fashion only |
 | Mode ambiguity | "Is this bag cheaper abroad?" with no destination → behaves as the case's expected answer (asks, or runs cheapest places) |
 
 New-mode cases replay recorded fixtures for all nine markets (`evals/fixtures/prices/<brand>-<market>.json`). Report: pass rate per behavior, overall, mean latency, mean tokens per case (for DESIGN.md Token cost/Metrics). Save to `evals/results/<timestamp>.json` (gitignored except one committed sample run).
@@ -314,7 +318,7 @@ Build order; each step keeps tests green. Stop where time runs out and cut from 
 5. [x] `ranking.py`, `approval.py` (multi-destination and suggestions), `main.py` responses.
 6. [x] UI: destination rows on the review card; ranked results table; suggestions card.
 7. [x] Eval cases + fixtures for the new modes; run evals. 24 cases; 71/72 case-runs (98.6%) over 3 runs on 2026-12-07, judge 100%, ~13k prompt tokens and ~3 s per case. 124 unit tests. New guards from eval failures were listed in the retired `MANUAL_CHECKS.md` §6.5 (git history). The model usually tries a proposal first when a destination or home location is missing; the guards reject it and the turn ends by asking (counted in `rejected_proposals`, with the guard messages in `rejections`).
-8. [ ] Human: verify each destination's numbers, rule files and catalog prices (§13). Without this, new destinations show "not calculated" (correct, but a weak demo).
+8. [x] Human: verify each destination's numbers (done: France 12/6; Italy, Spain, Netherlands, Germany, Japan, South Korea 12/8; Thailand 12/10, Christina). Rule-file proofreading is still open in §13.
 9. [ ] Merge decision 12/9 evening: merge only if tests and evals pass and at least the demo destinations are verified; then README (modes, grader tasks, concept table text) and redeploy.
 
 ### Dec 9 — freeze
