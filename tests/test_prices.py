@@ -185,9 +185,9 @@ def test_listing_that_only_omits_a_model_word_is_a_warning_not_a_mismatch():
 
 def test_mismatched_listing_rejected(policy):
     b = box(policy)
+    b.user_text += " $185 in NYC, size L."  # a size first: no search for a sized model without one
     b.run("search_prices", {"brand": "Longchamp", "query_us": "Longchamp Le Pliage tote", "query_fr": "Longchamp Le Pliage sac"})
     fr = next(o for o in b.offers_seen if o["market"] == "fr")
-    b.user_text += " $185 in NYC, size L."
     p = make_proposal(product_name="Longchamp Le Pliage Original L tote", us_price_usd="185",
                       fr_price_eur=str(fr["price"]), fr_price_basis="price_search", fr_price_url=fr["url"])
     out = json.loads(b.run("propose_comparison", p))
@@ -286,3 +286,30 @@ def test_browse_refused_when_the_user_named_a_model():
     msg = "i live in nyc and im going to paris. are the miu miu logo sunglasses cheaper in paris?"
     assert named_model_words(msg, "Miu Miu", "logo sunglasses") == ["logo"]
     assert named_model_words(msg, "Miu Miu", "sunglasses") == ["logo"]
+
+
+def test_no_search_before_the_size_of_a_sized_model_is_known(policy):
+    # Live 2026-12-10 (grader task 1): searching 'Neverfull' before asking the size surfaced a €1,550 listing,
+    # which the model then attached to the €1,550 the user typed next turn.
+    b = Toolbox(policy, RuleCorpus(), price_fetch=prices.fixture_fetch(FIXTURES))
+    b.user_text = "How much is the Louis Vuitton Neverfull in Paris vs New York City?"
+    out = json.loads(b.run("search_prices", {"brand": "Louis Vuitton", "queries": {"us": "Louis Vuitton Neverfull", "fr": "Louis Vuitton Neverfull"}}))
+    assert "sizes" in out["error"] and b.price_searches == 0
+    b.user_text += " The MM."
+    out = json.loads(b.run("search_prices", {"brand": "Louis Vuitton", "queries": {"us": "Louis Vuitton Neverfull MM", "fr": "Louis Vuitton Neverfull MM"}}))
+    assert "error" not in out and b.price_searches == 1
+
+
+def test_a_listing_at_the_price_the_user_typed_stays_the_users_price(policy):
+    b = box(policy)
+    offer = zara_us_offer(b)
+    fr = next(o for o in b.offers_seen if o["market"] == "fr")
+    b.user_text = f"I live in NYC. It's ${offer['price']} here and €{fr['price']} in Paris."
+    p = make_proposal(product_name="Zara straight-fit blazer with shoulder pads, mid-green", us_offer_id=offer["offer_id"],
+                      provenance={"us_price_usd": "price_search"})
+    p["destinations"][0] = {"country": "fr", "offer_id": fr["offer_id"], "price_provenance": "price_search"}
+    out = json.loads(b.run("propose_comparison", p))
+    assert out["status"] == "pending_user_approval", out
+    assert b.proposal.provenance["us_price_usd"] == "user" and b.proposal.us_price_basis != "price_search"
+    d = b.proposal.destinations[0]
+    assert d.price_provenance == "user" and d.price_basis != "price_search" and d.price_local == Decimal(str(fr["price"]))

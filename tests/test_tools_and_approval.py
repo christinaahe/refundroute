@@ -463,3 +463,15 @@ def test_unstated_home_defaults_to_nyc(policy):
     # Another place the model assumed is still rejected (only NYC is the default).
     p = make_proposal(us_tax_location="Chicago", provenance={"us_price_usd": "user", "fr_price_eur": "user", "us_tax_location": "default"})
     assert json.loads(box.run("propose_comparison", p))["status"] == "invalid"
+
+
+def test_rejected_unsupported_country_is_named_in_the_reply():
+    # Eval 2026-12-10: the guard rejected Lisbon, the model's reply still talked about a card, and the generic
+    # fallback asked the user to "confirm the exact item" instead of saying Portugal isn't covered.
+    import json as _json
+    from worldwise.agent import no_card_text
+    err = ("The user is asking about lisbon, portugal, which Worldwise doesn't support (supported: France, Italy, Spain, "
+           "Netherlands, Germany, Japan, South Korea, Thailand). Do not propose; tell the user it isn't supported yet.")
+    calls = [{"name": "propose_comparison", "args": {}, "result": _json.dumps({"status": "invalid", "errors": [err]})}]
+    text = no_card_text(calls)
+    assert "doesn't support Lisbon, Portugal" in text and "Thailand" in text

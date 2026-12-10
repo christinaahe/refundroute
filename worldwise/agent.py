@@ -209,7 +209,7 @@ class Agent:
             result.text = f"Model call failed: {type(e).__name__}: {str(e)[:300]}. You can still fill in the comparison by hand."
             result.type = "error"
 
-        if result.type == "message" and _claims_card(result.text) and any(
+        if result.type == "message" and (_claims_card(result.text) or not result.text.strip()) and any(
                 c["name"].startswith("propose_") and '"status": "invalid"' in c["result"] for c in result.tool_calls):
             # The proposal was rejected, so there is no card: don't let the reply say there is one.
             result.text = no_card_text(result.tool_calls)
@@ -233,6 +233,10 @@ def no_card_text(tool_calls: list[dict]) -> str:
                 errors += json.loads(c["result"]).get("errors", [])
             except ValueError:
                 pass
+    unsupported = next((m for e in errors if (m := re.search(r"asking about (.+?), which Worldwise doesn't support \(supported: (.+?)\)", e))), None)
+    if unsupported:
+        return (f"Worldwise doesn't support {unsupported.group(1).title()} yet, so I can't compare it there. "
+                f"It covers {unsupported.group(2)}.")
     us = [m.group(1) for e in errors if (m := re.match(r"The us listing '(.+?)' looks like a different model from '(.+?)'", e))]
     product = next((m.group(1) for e in errors if (m := re.search(r"looks like a different model from '(.+?)'", e))), None)
     if us and product:

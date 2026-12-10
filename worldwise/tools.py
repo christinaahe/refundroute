@@ -200,6 +200,11 @@ class Toolbox:
         queries = {m: q for m, q in queries.items() if m in prices.MARKETS and isinstance(q, str) and q.strip()}
         if not queries:
             return _json({"error": f"No usable queries. Give search words per market code: {sorted(prices.MARKETS)}."})
+        sized = self._size_unclear(" ".join([brand, *queries.values()]))
+        if sized:
+            # Searching first would surface listings the model then pairs with prices the user types next turn.
+            return _json({"error": f"The {sized.title()} comes in several sizes and the user hasn't said which. Don't search "
+                                   "yet: ask which size they want (list the sizes you know) and stop."})
         self.price_searches += 1
         kwargs = {"fetch": self.price_fetch} if self.price_fetch else {}
         results = prices.search_many(brand, queries, **kwargs)
@@ -422,12 +427,19 @@ class Toolbox:
 
     def _size_errors(self, p) -> list[str]:
         """A model sold in several sizes needs a size the user gave (the model must not pick one)."""
-        name = p.product_name.lower()
-        for model, sizes in MODELS_WITH_SIZES.items():
-            if model in name and not (_markers(self.user_text) & sizes):
-                return [f"The {model.title()} comes in several sizes and the user hasn't said which. Do not propose or pick "
-                        f"one: ask which size they want."]
+        model = self._size_unclear(p.product_name)
+        if model:
+            return [f"The {model.title()} comes in several sizes and the user hasn't said which. Do not propose or pick "
+                    f"one: ask which size they want."]
         return []
+
+    def _size_unclear(self, text: str) -> str:
+        """The sized model named in text (e.g. 'neverfull') if the user hasn't said its size yet, else ''."""
+        text = text.lower()
+        for model, sizes in MODELS_WITH_SIZES.items():
+            if model in text and not (_markers(self.user_text) & sizes):
+                return model
+        return ""
 
     def _scope_errors(self, p) -> list[str]:
         """Refuse unsupported destinations; in a trip check, compare only the destination the user named."""
@@ -459,6 +471,14 @@ class Toolbox:
             offer = self._offer(offer_id, "us")
             if offer is None:
                 errors.append(f"us_offer_id '{offer_id}' is not a us offer from search_prices.")
+            elif Decimal(str(offer["price"])) in amounts_in_currency(self.user_text, "USD"):
+                # The user typed this price: theirs wins over a listing that happens to match it.
+                fields["us_price_usd"] = offer["price"]
+                if fields.get("us_price_basis") == "price_search":
+                    fields["us_price_basis"] = None
+                fields.pop("us_price_url", None)
+                if isinstance(fields.get("provenance"), dict):
+                    fields["provenance"]["us_price_usd"] = "user"
             else:
                 fields["us_price_usd"] = offer["price"]
                 fields["us_price_basis"] = "price_search"
@@ -482,6 +502,13 @@ class Toolbox:
                     errors.append(f"offer_id '{offer_id}' is not a {country} offer from search_prices.")
                 continue
             dest["price_local"] = offer["price"]
+            currency = self.policy.country(country).currency if country in self.policy.countries else ""
+            if Decimal(str(offer["price"])) in amounts_in_currency(self.user_text, currency):
+                dest["price_provenance"] = "user"  # the user typed this price: theirs wins over the matching listing
+                if dest.get("price_basis") == "price_search":
+                    dest["price_basis"] = None
+                dest.pop("price_url", None)
+                continue
             dest["price_basis"] = "price_search"
             dest["price_url"] = offer["url"]
             dest["price_provenance"] = "price_search"
@@ -590,8 +617,9 @@ class Toolbox:
         if p.us_tax_mode == "location" and p.us_tax_location and self.policy.sales_tax(p.us_tax_location) \
                 and not self.policy.mentioned_in(p.us_tax_location, self.user_text) and not default_nyc:
             return [
-                f"The user never said they live or shop in '{p.us_tax_location}'. Do not assume a home location: "
-                "ask where in the US they would buy it (for the sales tax), or their tax rate."
+                f"The user never said they live or shop in '{p.us_tax_location}'. If they didn't say where in the US they'd buy, "
+                f"propose again now with us_tax_location '{DEFAULT_US_LOCATION}' and provenance 'default' for us_tax_location "
+                "(the only location you may assume); don't ask. Otherwise use the place they named."
             ]
         if p.us_tax_mode == "location" and self.policy.sales_tax(p.us_tax_location or "") is None:
             return [

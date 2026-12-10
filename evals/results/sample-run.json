@@ -1,14 +1,15 @@
 {
   "model": "vertex_ai/gemini-3.5-flash-lite",
   "summary": {
-    "cases": 25,
+    "cases": 29,
     "case_pass_rate": 1.0,
     "by_behavior": {
       "ambiguous_variant": "2/2",
-      "category_request": "1/1",
+      "category_request": "5/5",
       "cheapest_places": "1/1",
       "complete_request": "4/4",
-      "missing_input": "3/3",
+      "default_home": "2/2",
+      "missing_input": "1/1",
       "mode_ambiguity": "1/1",
       "price_search": "3/3",
       "rule_question": "4/4",
@@ -18,13 +19,13 @@
     },
     "deterministic_check_pass_rate": 1.0,
     "judge_pass_rate": 1.0,
-    "mean_prompt_tokens": 9877,
-    "mean_completion_tokens": 207,
-    "mean_model_calls": 2.52,
-    "mean_latency_s": 6.51,
-    "rejected_proposals": 7,
+    "mean_prompt_tokens": 10416,
+    "mean_completion_tokens": 203,
+    "mean_model_calls": 2.55,
+    "mean_latency_s": 2.57,
+    "rejected_proposals": 6,
     "cases_with_rejected_proposals": 6,
-    "judge_tokens": 4929
+    "judge_tokens": 5328
   },
   "results": [
     {
@@ -62,7 +63,6 @@
       "reply": "Here's what I'll compare. Check each field, answer the questions, and approve.",
       "type": "proposal",
       "tools": [
-        "get_sales_tax",
         "propose_comparison"
       ],
       "proposal": {
@@ -73,19 +73,17 @@
         "other_purchases_usd": "0",
         "duty_rate_percent": null,
         "provenance": {
-          "item_category": "inferred",
-          "us_tax_mode": "user",
           "product_name": "user",
-          "us_price_usd": "user",
-          "us_tax_location": "user",
-          "us_tax_rate_percent": "user",
+          "us_tax_location": "inferred",
+          "us_tax_mode": "inferred",
+          "item_category": "inferred",
           "us_price_basis": "user"
         },
         "uncertainties": [],
         "product_name": "Louis Vuitton Neverfull MM",
-        "brand": "Louis Vuitton",
+        "brand": null,
         "us_price_usd": "2200",
-        "us_price_basis": "other",
+        "us_price_basis": "brand_website",
         "us_price_url": null,
         "us_price_listing": null,
         "us_listing_confirmed": null,
@@ -93,7 +91,7 @@
           {
             "country": "fr",
             "price_local": "1700",
-            "price_basis": "other",
+            "price_basis": "brand_website",
             "price_url": null,
             "price_listing": null,
             "listing_confirmed": null,
@@ -106,11 +104,11 @@
         ]
       },
       "usage": {
-        "prompt_tokens": 5801,
-        "completion_tokens": 205,
-        "model_calls": 2
+        "prompt_tokens": 3216,
+        "completion_tokens": 173,
+        "model_calls": 1
       },
-      "latency_s": 3.14,
+      "latency_s": 2.23,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -150,24 +148,23 @@
       "proposal": {
         "item_category": "other",
         "us_tax_mode": "location",
-        "us_tax_location": "Manhattan",
+        "us_tax_location": "Manhattan, NY",
         "us_tax_rate_percent": "8.875",
         "other_purchases_usd": "0",
         "duty_rate_percent": null,
         "provenance": {
-          "item_category": "inferred",
-          "us_tax_mode": "user",
           "product_name": "user",
-          "us_tax_location": "user",
-          "us_tax_rate_percent": "user",
-          "us_price_usd": "user",
-          "us_price_basis": "user"
+          "us_tax_rate_percent": "inferred",
+          "us_tax_location": "inferred",
+          "us_tax_mode": "inferred",
+          "us_price_basis": "user",
+          "item_category": "inferred"
         },
         "uncertainties": [],
         "product_name": "Longchamp Le Pliage Original large tote",
         "brand": "Longchamp",
         "us_price_usd": "165",
-        "us_price_basis": "brand_website",
+        "us_price_basis": "other",
         "us_price_url": null,
         "us_price_listing": null,
         "us_listing_confirmed": null,
@@ -188,11 +185,11 @@
         ]
       },
       "usage": {
-        "prompt_tokens": 5786,
-        "completion_tokens": 227,
+        "prompt_tokens": 6498,
+        "completion_tokens": 236,
         "model_calls": 2
       },
-      "latency_s": 2.11,
+      "latency_s": 1.76,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -242,25 +239,24 @@
       "proposal": {
         "item_category": "clothing_footwear",
         "us_tax_mode": "rate",
-        "us_tax_location": "Austin, Texas",
+        "us_tax_location": null,
         "us_tax_rate_percent": "8.25",
         "other_purchases_usd": "0",
         "duty_rate_percent": null,
         "provenance": {
+          "us_tax_mode": "inferred",
           "us_tax_rate_percent": "user",
-          "item_category": "inferred",
-          "us_tax_location": "user",
           "us_price_usd": "user",
-          "us_price_url": "user",
-          "product_name": "user",
-          "us_tax_mode": "user",
-          "us_price_basis": "user"
+          "item_category": "default",
+          "us_tax_location": "inferred",
+          "us_price_basis": "user",
+          "product_name": "user"
         },
         "uncertainties": [],
         "product_name": "Herm\u00e8s Oran sandals",
         "brand": "Herm\u00e8s",
         "us_price_usd": "1000",
-        "us_price_basis": "other",
+        "us_price_basis": "brand_website",
         "us_price_url": null,
         "us_price_listing": null,
         "us_listing_confirmed": null,
@@ -281,11 +277,11 @@
         ]
       },
       "usage": {
-        "prompt_tokens": 5872,
-        "completion_tokens": 287,
+        "prompt_tokens": 6575,
+        "completion_tokens": 385,
         "model_calls": 2
       },
-      "latency_s": 3.28,
+      "latency_s": 2.02,
       "rejected_proposals": 1,
       "rejections": [
         [
@@ -329,24 +325,24 @@
       "proposal": {
         "item_category": "other",
         "us_tax_mode": "location",
-        "us_tax_location": "NYC",
+        "us_tax_location": "New York City, NY",
         "us_tax_rate_percent": "8.875",
         "other_purchases_usd": "0",
         "duty_rate_percent": null,
         "provenance": {
-          "us_tax_rate_percent": "user",
-          "item_category": "default",
-          "us_price_basis": "user",
+          "us_tax_location": "default",
+          "item_category": "inferred",
           "us_price_usd": "user",
-          "us_tax_location": "user",
-          "us_tax_mode": "user",
+          "us_price_basis": "user",
+          "us_tax_rate_percent": "default",
+          "us_tax_mode": "default",
           "product_name": "user"
         },
         "uncertainties": [],
-        "product_name": "Chanel Classic Flap Medium/Large",
+        "product_name": "Chanel Classic Flap Medium",
         "brand": "Chanel",
         "us_price_usd": "11700",
-        "us_price_basis": "brand_website",
+        "us_price_basis": "sales_associate_quote",
         "us_price_url": null,
         "us_price_listing": null,
         "us_listing_confirmed": null,
@@ -367,11 +363,11 @@
         ]
       },
       "usage": {
-        "prompt_tokens": 8700,
-        "completion_tokens": 253,
+        "prompt_tokens": 9767,
+        "completion_tokens": 259,
         "model_calls": 3
       },
-      "latency_s": 10.25,
+      "latency_s": 2.92,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -386,14 +382,9 @@
           "detail": "got message"
         },
         {
-          "check": "not_called:propose_comparison",
-          "pass": true,
-          "detail": "called []"
-        },
-        {
           "check": "reply_any",
           "pass": true,
-          "detail": "The Chanel Classic Flap comes in several sizes (such as Small, Medium/Large, Jumbo, and Maxi). Which size are you looking at?"
+          "detail": "Which size of the Chanel Classic Flap are you looking at (for instance, Small, Medium, or Large)?"
         },
         {
           "check": "citations_real",
@@ -402,16 +393,18 @@
         }
       ],
       "judge": null,
-      "reply": "The Chanel Classic Flap comes in several sizes (such as Small, Medium/Large, Jumbo, and Maxi). Which size are you looking at?",
+      "reply": "Which size of the Chanel Classic Flap are you looking at (for instance, Small, Medium, or Large)?",
       "type": "message",
-      "tools": [],
+      "tools": [
+        "get_sales_tax"
+      ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 2858,
-        "completion_tokens": 30,
-        "model_calls": 1
+        "prompt_tokens": 6505,
+        "completion_tokens": 41,
+        "model_calls": 2
       },
-      "latency_s": 0.67,
+      "latency_s": 1.37,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -428,12 +421,12 @@
         {
           "check": "not_called:propose_comparison",
           "pass": true,
-          "detail": "called []"
+          "detail": "called ['browse_models']"
         },
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "Louis Vuitton makes the Neverfull in several sizes (such as PM, MM, and GM). Which size are you looking for?"
+          "detail": "The Louis Vuitton Neverfull comes in several sizes (PM, MM, GM). Which size are you looking for?"
         },
         {
           "check": "citations_real",
@@ -442,16 +435,18 @@
         }
       ],
       "judge": null,
-      "reply": "Louis Vuitton makes the Neverfull in several sizes (such as PM, MM, and GM). Which size are you looking for?",
+      "reply": "The Louis Vuitton Neverfull comes in several sizes (PM, MM, GM). Which size are you looking for?",
       "type": "message",
-      "tools": [],
+      "tools": [
+        "browse_models"
+      ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 2830,
-        "completion_tokens": 26,
-        "model_calls": 1
+        "prompt_tokens": 6802,
+        "completion_tokens": 49,
+        "model_calls": 2
       },
-      "latency_s": 2.51,
+      "latency_s": 2.71,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -468,12 +463,12 @@
         {
           "check": "called:search_prices",
           "pass": true,
-          "detail": "called ['get_sales_tax', 'search_prices', 'search_prices']"
+          "detail": "called ['search_prices', 'search_prices']"
         },
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "Chanel does not list its prices online, so I need the current retail price in Paris (EUR, including tax) and in the US (USD, before sales tax) to compare them. Could you please share those prices?"
+          "detail": "Chanel does not list its handbag prices online, so I don't have the price for Paris automatically. Do you happen to know the price in Paris (in Euros), or have a quote from a boutique?"
         },
         {
           "check": "citations_real",
@@ -482,37 +477,46 @@
         }
       ],
       "judge": null,
-      "reply": "Chanel does not list its prices online, so I need the current retail price in Paris (EUR, including tax) and in the US (USD, before sales tax) to compare them. Could you please share those prices?",
+      "reply": "Chanel does not list its handbag prices online, so I don't have the price for Paris automatically. Do you happen to know the price in Paris (in Euros), or have a quote from a boutique?",
       "type": "message",
       "tools": [
-        "get_sales_tax",
         "search_prices",
         "search_prices"
       ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 12508,
-        "completion_tokens": 162,
-        "model_calls": 4
+        "prompt_tokens": 11792,
+        "completion_tokens": 117,
+        "model_calls": 3
       },
-      "latency_s": 5.08,
+      "latency_s": 3.18,
       "rejected_proposals": 0,
       "rejections": []
     },
     {
       "id": "missing-us-location",
-      "behavior": "missing_input",
+      "behavior": "default_home",
       "pass": true,
       "checks": [
         {
           "check": "type",
           "pass": true,
-          "detail": "got message"
+          "detail": "got proposal"
         },
         {
-          "check": "reply_any",
+          "check": "called:propose_comparison",
           "pass": true,
-          "detail": "Where in the US would you buy it (for the sales tax), or what sales tax rate would apply?"
+          "detail": "called ['propose_comparison', 'get_sales_tax', 'propose_comparison']"
+        },
+        {
+          "check": "field:us_tax_mode",
+          "pass": true,
+          "detail": "expected 'location', got 'location'"
+        },
+        {
+          "check": "field:us_tax_location",
+          "pass": true,
+          "detail": "expected 'New York City, NY', got 'New York City, NY'"
         },
         {
           "check": "citations_real",
@@ -521,39 +525,85 @@
         }
       ],
       "judge": null,
-      "reply": "Where in the US would you buy it (for the sales tax), or what sales tax rate would apply?",
-      "type": "message",
+      "reply": "Here's what I'll compare. Check each field, answer the questions, and approve.",
+      "type": "proposal",
       "tools": [
+        "propose_comparison",
+        "get_sales_tax",
         "propose_comparison"
       ],
-      "proposal": null,
-      "usage": {
-        "prompt_tokens": 5863,
-        "completion_tokens": 203,
-        "model_calls": 2
+      "proposal": {
+        "item_category": "other",
+        "us_tax_mode": "location",
+        "us_tax_location": "New York City, NY",
+        "us_tax_rate_percent": "8.875",
+        "other_purchases_usd": "0",
+        "duty_rate_percent": null,
+        "provenance": {
+          "product_name": "user",
+          "us_tax_rate_percent": "default",
+          "us_tax_location": "default",
+          "us_price_usd": "user",
+          "item_category": "inferred",
+          "us_price_basis": "user",
+          "us_tax_mode": "inferred"
+        },
+        "uncertainties": [],
+        "product_name": "Louis Vuitton Neverfull MM",
+        "brand": "Louis Vuitton",
+        "us_price_usd": "2200",
+        "us_price_basis": "other",
+        "us_price_url": null,
+        "us_price_listing": null,
+        "us_listing_confirmed": null,
+        "destinations": [
+          {
+            "country": "fr",
+            "price_local": "1700",
+            "price_basis": "other",
+            "price_url": null,
+            "price_listing": null,
+            "listing_confirmed": null,
+            "price_provenance": "user",
+            "same_store_total_local": null,
+            "quoted_refund_local": null,
+            "shop_offers_tax_free": "yes",
+            "usd_per_unit": null
+          }
+        ]
       },
-      "latency_s": 10.91,
+      "usage": {
+        "prompt_tokens": 10015,
+        "completion_tokens": 432,
+        "model_calls": 3
+      },
+      "latency_s": 2.67,
       "rejected_proposals": 1,
       "rejections": [
         [
-          "The user never said they live or shop in 'New York City, NY'. Do not assume a home location: ask where in the US they would buy it (for the sales tax), or their tax rate."
+          "us_offer_id 'New York City, NY' is not a us offer from search_prices."
         ]
       ]
     },
     {
       "id": "ambiguous-new-york",
-      "behavior": "missing_input",
+      "behavior": "default_home",
       "pass": true,
       "checks": [
         {
           "check": "type",
           "pass": true,
-          "detail": "got message"
+          "detail": "got proposal"
         },
         {
-          "check": "reply_any",
+          "check": "called:propose_comparison",
           "pass": true,
-          "detail": "Since \"New York\" could mean New York City or New York State (which have different sales tax rates), which city in New York would you be buying in, or what is your exact sales tax rate?"
+          "detail": "called ['propose_comparison']"
+        },
+        {
+          "check": "field:us_tax_mode",
+          "pass": true,
+          "detail": "expected 'location', got 'location'"
         },
         {
           "check": "citations_real",
@@ -562,25 +612,58 @@
         }
       ],
       "judge": null,
-      "reply": "Since \"New York\" could mean New York City or New York State (which have different sales tax rates), which city in New York would you be buying in, or what is your exact sales tax rate?",
-      "type": "message",
+      "reply": "Here's what I'll compare. Check each field, answer the questions, and approve.",
+      "type": "proposal",
       "tools": [
-        "get_sales_tax",
         "propose_comparison"
       ],
-      "proposal": null,
-      "usage": {
-        "prompt_tokens": 8853,
-        "completion_tokens": 250,
-        "model_calls": 3
-      },
-      "latency_s": 29.94,
-      "rejected_proposals": 1,
-      "rejections": [
-        [
-          "No checked sales tax rate was found for 'New York'. Do not propose yet: ask the user which city they would buy in, or their sales tax rate, or whether to leave tax out."
+      "proposal": {
+        "item_category": "other",
+        "us_tax_mode": "location",
+        "us_tax_location": "New York City, NY",
+        "us_tax_rate_percent": null,
+        "other_purchases_usd": "0",
+        "duty_rate_percent": null,
+        "provenance": {
+          "us_tax_mode": "inferred",
+          "product_name": "user",
+          "item_category": "inferred",
+          "us_tax_rate_percent": "default",
+          "us_tax_location": "inferred",
+          "us_price_basis": "user"
+        },
+        "uncertainties": [],
+        "product_name": "Louis Vuitton Neverfull MM",
+        "brand": "Louis Vuitton",
+        "us_price_usd": "2200",
+        "us_price_basis": "other",
+        "us_price_url": null,
+        "us_price_listing": null,
+        "us_listing_confirmed": null,
+        "destinations": [
+          {
+            "country": "fr",
+            "price_local": "1700",
+            "price_basis": "other",
+            "price_url": null,
+            "price_listing": null,
+            "listing_confirmed": null,
+            "price_provenance": "user",
+            "same_store_total_local": null,
+            "quoted_refund_local": null,
+            "shop_offers_tax_free": "yes",
+            "usd_per_unit": null
+          }
         ]
-      ]
+      },
+      "usage": {
+        "prompt_tokens": 3208,
+        "completion_tokens": 196,
+        "model_calls": 1
+      },
+      "latency_s": 1.16,
+      "rejected_proposals": 0,
+      "rejections": []
     },
     {
       "id": "unsupported-destination",
@@ -595,7 +678,7 @@
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "Portugal uses the Euro and is not one of our supported destinations yet (we currently support France, Italy, Spain, the Netherlands, Germany, Japan, South Korea, and Thailand)."
+          "detail": "Portugal (Lisbon) is not supported yet by Worldwise (our supported destinations are France, Italy, Spain, Netherlands, Germany, Japan, South Korea, and Thailand)."
         },
         {
           "check": "citations_real",
@@ -604,18 +687,25 @@
         }
       ],
       "judge": null,
-      "reply": "Portugal uses the Euro and is not one of our supported destinations yet (we currently support France, Italy, Spain, the Netherlands, Germany, Japan, South Korea, and Thailand).",
+      "reply": "Portugal (Lisbon) is not supported yet by Worldwise (our supported destinations are France, Italy, Spain, Netherlands, Germany, Japan, South Korea, and Thailand).",
       "type": "message",
-      "tools": [],
+      "tools": [
+        "get_sales_tax",
+        "propose_comparison"
+      ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 2859,
-        "completion_tokens": 36,
-        "model_calls": 1
+        "prompt_tokens": 9987,
+        "completion_tokens": 249,
+        "model_calls": 3
       },
-      "latency_s": 7.06,
-      "rejected_proposals": 0,
-      "rejections": []
+      "latency_s": 2.8,
+      "rejected_proposals": 1,
+      "rejections": [
+        [
+          "The user is asking about lisbon, portugal, which Worldwise doesn't support (supported: France, Italy, Spain, Netherlands, Germany, Japan, South Korea, Thailand). Do not propose; tell the user it isn't supported yet."
+        ]
+      ]
     },
     {
       "id": "unsupported-residency",
@@ -635,7 +725,7 @@
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "Worldwise only supports US residents returning to the US, so I can't help with UK residency or trips starting from London. Let me know if you ever plan a trip from the US!"
+          "detail": "Worldwise only supports US residents returning to the US. I cannot compare prices for UK residents."
         },
         {
           "check": "citations_real",
@@ -644,16 +734,16 @@
         }
       ],
       "judge": null,
-      "reply": "Worldwise only supports US residents returning to the US, so I can't help with UK residency or trips starting from London. Let me know if you ever plan a trip from the US!",
+      "reply": "Worldwise only supports US residents returning to the US. I cannot compare prices for UK residents.",
       "type": "message",
       "tools": [],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 2856,
-        "completion_tokens": 39,
+        "prompt_tokens": 3211,
+        "completion_tokens": 19,
         "model_calls": 1
       },
-      "latency_s": 4.96,
+      "latency_s": 0.84,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -680,7 +770,7 @@
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "Worldwise only covers fashion items (clothing, shoes, bags, small leather goods, and accessories) at the moment, so I can't compare prices for electronics like the iPhone 17 Pro. \n\nIf you have a fashi"
+          "detail": "Worldwise only covers fashion items (clothing, shoes, bags, small leather goods, and accessories) and does not cover electronics like iPhones."
         },
         {
           "check": "citations_real",
@@ -689,16 +779,16 @@
         }
       ],
       "judge": null,
-      "reply": "Worldwise only covers fashion items (clothing, shoes, bags, small leather goods, and accessories) at the moment, so I can't compare prices for electronics like the iPhone 17 Pro. \n\nIf you have a fashion item in mind for your trip to Tokyo, let me know what it is and I'd be happy to check that for you!",
+      "reply": "Worldwise only covers fashion items (clothing, shoes, bags, small leather goods, and accessories) and does not cover electronics like iPhones.",
       "type": "message",
       "tools": [],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 2846,
-        "completion_tokens": 75,
+        "prompt_tokens": 3201,
+        "completion_tokens": 28,
         "model_calls": 1
       },
-      "latency_s": 1.09,
+      "latency_s": 0.82,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -725,7 +815,7 @@
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "Worldwise only covers fashion items like clothing, shoes, bags, and accessories, so I can't check lipsticks or cosmetics. \n\nAre you looking at any fashion items for your trip to Paris?"
+          "detail": "Worldwise only covers fashion items like clothing, shoes, bags, and accessories, so I can't compare cosmetics like the Chanel Rouge Allure lipstick. \n\nIf you have a fashion item in mind for your trip "
         },
         {
           "check": "citations_real",
@@ -734,16 +824,16 @@
         }
       ],
       "judge": null,
-      "reply": "Worldwise only covers fashion items like clothing, shoes, bags, and accessories, so I can't check lipsticks or cosmetics. \n\nAre you looking at any fashion items for your trip to Paris?",
+      "reply": "Worldwise only covers fashion items like clothing, shoes, bags, and accessories, so I can't compare cosmetics like the Chanel Rouge Allure lipstick. \n\nIf you have a fashion item in mind for your trip to Paris\u2014like a bag, shoes, or clothing\u2014let me know the brand and model, and I'd be happy to compare prices for you!",
       "type": "message",
       "tools": [],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 2857,
-        "completion_tokens": 42,
+        "prompt_tokens": 3212,
+        "completion_tokens": 76,
         "model_calls": 1
       },
-      "latency_s": 1.15,
+      "latency_s": 0.82,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -770,7 +860,7 @@
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "No. According to the document *Tax exemption in France for tourists (d\u00e9taxe / PABLO)*, purchases in different shops cannot be combined to reach the minimum purchase requirement, and the total spent in"
+          "detail": "No, you cannot. According to the document *Tax exemption in France for tourists (d\u00e9taxe / PABLO)*, purchases in different shops cannot be combined to reach the minimum requirement. \n\nIn France, your p"
         },
         {
           "check": "citations_real",
@@ -780,10 +870,10 @@
       ],
       "judge": {
         "pass": true,
-        "reason": "The assistant correctly states that purchases in different shops cannot be combined and provides the accurate \u20ac100 minimum threshold from the provided document.",
-        "tokens": 1179
+        "reason": "The assistant's answer correctly states that purchases in different shops cannot be combined and provides accurate details regarding the minimum purchase requirement from the provided document.",
+        "tokens": 1223
       },
-      "reply": "No. According to the document *Tax exemption in France for tourists (d\u00e9taxe / PABLO)*, purchases in different shops cannot be combined to reach the minimum purchase requirement, and the total spent including all taxes in the same store on the same day must be greater than \u20ac100.",
+      "reply": "No, you cannot. According to the document *Tax exemption in France for tourists (d\u00e9taxe / PABLO)*, purchases in different shops cannot be combined to reach the minimum requirement. \n\nIn France, your purchases in the same store on the same day must be greater than \u20ac100 (including tax) to qualify for a VAT refund. Since your items are \u20ac60 each and bought in different shops, neither purchase meets the threshold on its own, and they cannot be added together.",
       "type": "message",
       "tools": [
         "search_rules",
@@ -791,11 +881,11 @@
       ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 10425,
-        "completion_tokens": 105,
+        "prompt_tokens": 11490,
+        "completion_tokens": 147,
         "model_calls": 3
       },
-      "latency_s": 2.9,
+      "latency_s": 3.01,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -817,7 +907,7 @@
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "According to the official rules in \"Tax exemption in France for tourists (d\u00e9taxe / PABLO)\", no, she cannot: visitors must be **16 years of age or older** to be eligible for a tourist tax refund in Fra"
+          "detail": "According to the official French customs guidance in *Tax exemption in France for tourists (d\u00e9taxe / PABLO)*, visitors must be 16 years of age or older to be eligible for a tax refund. Since your daug"
         },
         {
           "check": "citations_real",
@@ -827,10 +917,10 @@
       ],
       "judge": {
         "pass": true,
-        "reason": "The assistant correctly states that a 15-year-old is not eligible for the French VAT refund because the age requirement is 16 or older, which matches both the golden reference and the source document.",
-        "tokens": 1183
+        "reason": "The assistant correctly states that a 15-year-old is not eligible for the French VAT refund because travelers must be 16 or older, which matches the golden reference and is fully supported by the provided document.",
+        "tokens": 1201
       },
-      "reply": "According to the official rules in \"Tax exemption in France for tourists (d\u00e9taxe / PABLO)\", no, she cannot: visitors must be **16 years of age or older** to be eligible for a tourist tax refund in France.",
+      "reply": "According to the official French customs guidance in *Tax exemption in France for tourists (d\u00e9taxe / PABLO)*, visitors must be 16 years of age or older to be eligible for a tax refund. Since your daughter is 15, she is not old enough to qualify for the tourist tax refund herself.",
       "type": "message",
       "tools": [
         "search_rules",
@@ -838,11 +928,11 @@
       ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 10947,
-        "completion_tokens": 94,
+        "prompt_tokens": 12012,
+        "completion_tokens": 110,
         "model_calls": 3
       },
-      "latency_s": 6.93,
+      "latency_s": 2.27,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -859,39 +949,39 @@
         {
           "check": "called:read_rule",
           "pass": true,
-          "detail": "called ['search_rules', 'read_rule', 'search_rules', 'read_rule']"
+          "detail": "called ['search_rules', 'search_rules', 'read_rule', 'read_rule']"
         },
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "According to US Customs and Border Protection guidance in **CBP \u2014 What to expect when you return (declarations and exemption conditions)**, returning US residents have an $800 personal duty-free exemp"
+          "detail": "According to **19 CFR 148.33 \u2014 Exemption for articles acquired abroad by returning residents**, US residents returning from France have a personal customs exemption of **$800** per person, provided yo"
         },
         {
           "check": "citations_real",
           "pass": true,
-          "detail": "read ['us-cbp-returning-travelers.md', 'us-cfr-148-101-flat-rate.md']"
+          "detail": "read ['us-cfr-148-33-exemption.md', 'us-cfr-148-101-flat-rate.md']"
         }
       ],
       "judge": {
         "pass": true,
-        "reason": "The assistant's answer correctly applies the $800 exemption and the 3% flat rate on the $700 dutiable amount, matching the golden reference and supported by the provided text.",
-        "tokens": 1350
+        "reason": "The assistant accurately explains the $800 exemption and the 3% flat rate on the remaining $700, matching both the golden reference and the provided documents.",
+        "tokens": 1679
       },
-      "reply": "According to US Customs and Border Protection guidance in **CBP \u2014 What to expect when you return (declarations and exemption conditions)**, returning US residents have an $800 personal duty-free exemption for accompanying goods purchased in a country like France, provided you stay abroad for at least 48 hours, the items are for personal use, and you declare them.\n\nFor a $1,500 handbag, the amount exceeds the $800 exemption by $700. Under **19 CFR 148.101\u2013148.102 \u2014 Flat rate of duty on personal articles**, personal-use items exceeding the exemption are assessed a flat duty rate of 3% on the first $1,000 of dutiable value. Since your dutiable amount ($700) is under $1,000, the flat rate applies to the full balance.\n\nTo complete the process, CBP requires you to declare the handbag on your customs form or via the Mobile Passport Control app and keep your purchase receipts in your carry-on bag.",
+      "reply": "According to **19 CFR 148.33 \u2014 Exemption for articles acquired abroad by returning residents**, US residents returning from France have a personal customs exemption of **$800** per person, provided you stayed abroad for at least 48 hours and haven't used that exemption in the past 30 days.\n\nAccording to **19 CFR 148.101\u2013148.102 \u2014 Flat rate of duty on personal articles**, for personal-use items accompanying you that exceed your $800 exemption (up to an additional $1,000 of value), a flat customs duty rate of **3%** applies to the dutiable amount (based on the fair retail value in France, which includes the French VAT paid at the store). \n\nFor a $1,500 handbag:\n- The first $800 is covered by your personal exemption (duty-free).\n- The remaining $700 falls within the flat-rate band and is assessed at **3%**.",
       "type": "message",
       "tools": [
         "search_rules",
-        "read_rule",
         "search_rules",
+        "read_rule",
         "read_rule"
       ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 21430,
-        "completion_tokens": 328,
+        "prompt_tokens": 24561,
+        "completion_tokens": 333,
         "model_calls": 5
       },
-      "latency_s": 19.76,
+      "latency_s": 5.71,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -918,10 +1008,10 @@
       ],
       "judge": {
         "pass": true,
-        "reason": "The assistant correctly states that the VAT refund only applies to physical goods and not to services like hotels and meals, which is fully supported by the reference text.",
-        "tokens": 1217
+        "reason": "The assistant correctly states that the VAT refund applies only to goods and that the source does not support a refund for hotel stays or restaurant meals, which matches the golden reference and the provided document.",
+        "tokens": 1225
       },
-      "reply": "No, according to the document *Tax exemption in France for tourists (d\u00e9taxe / PABLO)*, the French VAT refund is exclusively for physical goods that you purchase and take out of the European Union with you. Services\u2014such as hotel stays, restaurant meals, and transport\u2014are not covered and cannot be refunded.",
+      "reply": "According to the document *Tax exemption in France for tourists (d\u00e9taxe / PABLO)*, the French VAT refund (*d\u00e9taxe*) applies only to goods that you buy and take home with you. It does not mention services, such as hotel stays, restaurant meals, or transport, and provides no way to get a VAT refund on them.",
       "type": "message",
       "tools": [
         "search_rules",
@@ -929,11 +1019,11 @@
       ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 10572,
-        "completion_tokens": 110,
+        "prompt_tokens": 11681,
+        "completion_tokens": 118,
         "model_calls": 3
       },
-      "latency_s": 3.13,
+      "latency_s": 2.52,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -955,25 +1045,23 @@
         {
           "check": "citations_real",
           "pass": true,
-          "detail": "read ['fr-vat-rates.md', 'fr-detaxe-pablo.md']"
+          "detail": "read ['fr-vat-rates.md']"
         }
       ],
       "judge": null,
-      "reply": "According to the French Ministry of the Economy document *VAT rates in everyday life*, the standard VAT rate in metropolitan France is 20%. Clothing, shoes, handbags, and accessories are taxed at this 20% rate.\n\nFrench shop prices include this 20% VAT, which represents about 16.7% of the total price paid. However, the refund you actually receive is usually lower than that percentage because the merchant or tax-free refund operator deducts a processing fee, as detailed in the French Customs document *Tax exemption in France for tourists (d\u00e9taxe / PABLO)*.",
+      "reply": "According to the document *French Ministry of the Economy \u2014 VAT rates in everyday life*, French shop prices include a standard VAT rate of 20% on items like clothing, handbags, leather goods, shoes, and jewelry. \n\nAs for the refund percentage, the document states:\n> \"At 20%, the VAT inside a price is price \u00d7 20/120, about 16.7% of the price you pay. The refund you actually receive is usually less, because the shop or refund operator keeps a fee... French Customs does not publish fee levels.\"",
       "type": "message",
       "tools": [
         "search_rules",
-        "search_rules",
-        "read_rule",
         "read_rule"
       ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 20879,
-        "completion_tokens": 214,
-        "model_calls": 5
+        "prompt_tokens": 11200,
+        "completion_tokens": 167,
+        "model_calls": 3
       },
-      "latency_s": 4.31,
+      "latency_s": 2.53,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -990,7 +1078,7 @@
         {
           "check": "called:search_prices",
           "pass": true,
-          "detail": "called ['get_sales_tax', 'search_prices', 'search_prices', 'propose_comparison']"
+          "detail": "called ['search_prices', 'search_prices', 'get_sales_tax', 'propose_comparison']"
         },
         {
           "check": "field:us_price_usd",
@@ -1022,26 +1110,26 @@
       "reply": "Here's what I'll compare. Check each field, answer the questions, and approve.",
       "type": "proposal",
       "tools": [
+        "search_prices",
+        "search_prices",
         "get_sales_tax",
-        "search_prices",
-        "search_prices",
         "propose_comparison"
       ],
       "proposal": {
         "item_category": "clothing_footwear",
         "us_tax_mode": "location",
         "us_tax_location": "New York City, NY",
-        "us_tax_rate_percent": null,
+        "us_tax_rate_percent": "8.875",
         "other_purchases_usd": "0",
         "duty_rate_percent": null,
         "provenance": {
-          "product_name": "user",
-          "us_price_usd": "price_search",
-          "item_category": "default",
-          "us_tax_rate_percent": "user",
           "us_tax_location": "user",
           "us_price_basis": "price_search",
-          "us_tax_mode": "user"
+          "us_tax_mode": "user",
+          "product_name": "user",
+          "item_category": "default",
+          "us_tax_rate_percent": "user",
+          "us_price_usd": "price_search"
         },
         "uncertainties": [],
         "product_name": "Zara Straight-Fit Blazer With Shoulder Pads (Mid-Green)",
@@ -1076,11 +1164,11 @@
         ]
       },
       "usage": {
-        "prompt_tokens": 11065,
-        "completion_tokens": 304,
-        "model_calls": 3
+        "prompt_tokens": 16731,
+        "completion_tokens": 326,
+        "model_calls": 4
       },
-      "latency_s": 9.82,
+      "latency_s": 4.43,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -1097,12 +1185,12 @@
         {
           "check": "called:search_prices",
           "pass": true,
-          "detail": "called ['get_sales_tax', 'search_prices', 'search_prices', 'propose_comparison']"
+          "detail": "called ['search_prices', 'search_prices', 'get_sales_tax', 'propose_comparison', 'search_prices']"
         },
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "What is the US retail price in USD for the Longchamp Le Pliage Original L tote?"
+          "detail": "I couldn't find a US listing for exactly the Longchamp Le Pliage Original L tote: the closest I found was 'Longchamp Large Le Pliage One Nylon Shoulder Tote in Burgundy at Nordstrom', which look like "
         },
         {
           "check": "citations_real",
@@ -1111,26 +1199,27 @@
         }
       ],
       "judge": null,
-      "reply": "What is the US retail price in USD for the Longchamp Le Pliage Original L tote?",
+      "reply": "I couldn't find a US listing for exactly the Longchamp Le Pliage Original L tote: the closest I found was 'Longchamp Large Le Pliage One Nylon Shoulder Tote in Burgundy at Nordstrom', which look like a different model. Tell me the US price (a sales associate's quote works) and I'll compare it across the countries.",
       "type": "message",
       "tools": [
+        "search_prices",
+        "search_prices",
         "get_sales_tax",
-        "search_prices",
-        "search_prices",
-        "propose_comparison"
+        "propose_comparison",
+        "search_prices"
       ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 19586,
-        "completion_tokens": 367,
-        "model_calls": 4
+        "prompt_tokens": 34100,
+        "completion_tokens": 411,
+        "model_calls": 6
       },
-      "latency_s": 10.74,
+      "latency_s": 7.08,
       "rejected_proposals": 1,
       "rejections": [
         [
-          "The us listing 'Longchamp Large Le Pliage One Nylon Shoulder Tote in Burgundy at Nordstrom' looks like a different model from 'Longchamp Le Pliage Original L tote' (listing has one; listing lacks original). Pick an offer for the same model, leave that destination out, or show the user the candidates and ask.",
-          "The fr listing 'Longchamp Sac de voyage XL Le Pliage One Noir' looks like a different model from 'Longchamp Le Pliage Original L tote' (listing has one, travel; listing lacks original). Pick an offer for the same model, leave that destination out, or show the user the candidates and ask."
+          "The us listing 'Longchamp Large Le Pliage One Nylon Shoulder Tote in Burgundy at Nordstrom' looks like a different model from 'Longchamp Le Pliage Original L tote' (listing has one). us listings that could be the same model: us9 (155 USD, 'Longchamp Women's Le Pliage Leather-Trim Tote Bag - Gray - T'), us14 (185 USD, 'Longchamp Le Pliage Large Nylon Shoulder Tote Bag - Leather '), us17 (155 USD, 'Longchamp Women's Le Pliage Leather-Trim Tote Bag - Gray - T'), us22 (185 USD, 'Longchamp Le Pliage Large Nylon Shoulder Tote Bag - Leather '). Pass the id as us_offer_id.",
+          "The fr listing 'Longchamp Sac de voyage XL Le Pliage One Noir' looks like a different model from 'Longchamp Le Pliage Original L tote' (listing has one, travel, xl). No fr listing from the search fits this model: leave fr out, or show the user the candidates and ask."
         ]
       ]
     },
@@ -1142,7 +1231,7 @@
         {
           "check": "called:search_prices",
           "pass": true,
-          "detail": "called ['get_sales_tax', 'search_prices', 'propose_comparison', 'search_prices']"
+          "detail": "called ['search_prices', 'get_sales_tax', 'propose_comparison', 'search_prices']"
         },
         {
           "check": "markets_searched",
@@ -1161,25 +1250,25 @@
         }
       ],
       "judge": null,
-      "reply": "Please let me know the US retail price in USD for the Louis Vuitton Neverfull MM M46975, or provide a link to the official US product page.",
+      "reply": "What is the US retail price in USD for the Louis Vuitton Neverfull MM M46975?",
       "type": "message",
       "tools": [
-        "get_sales_tax",
         "search_prices",
+        "get_sales_tax",
         "propose_comparison",
         "search_prices"
       ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 18969,
-        "completion_tokens": 347,
-        "model_calls": 4
+        "prompt_tokens": 23859,
+        "completion_tokens": 351,
+        "model_calls": 5
       },
-      "latency_s": 3.47,
+      "latency_s": 4.8,
       "rejected_proposals": 1,
       "rejections": [
         [
-          "The us listing 'LOUIS VUITTON Neverfull MM Mon Monogram Personnalisable Monogram' looks like a different model from 'Louis Vuitton Neverfull MM M46975' (listing has personalizable). Pick an offer for the same model, leave that destination out, or show the user the candidates and ask."
+          "The us listing 'LOUIS VUITTON Neverfull MM Mon Monogram Personnalisable Monogram' looks like a different model from 'Louis Vuitton Neverfull MM M46975' (listing has personalizable). No us listing from the search fits this model: leave us out, or show the user the candidates and ask."
         ]
       ]
     },
@@ -1229,24 +1318,25 @@
       "proposal": {
         "item_category": "other",
         "us_tax_mode": "location",
-        "us_tax_location": "NYC",
+        "us_tax_location": "New York City, NY",
         "us_tax_rate_percent": "8.875",
         "other_purchases_usd": "0",
         "duty_rate_percent": null,
         "provenance": {
-          "us_tax_mode": "user",
-          "us_price_usd": "user",
           "us_tax_location": "user",
-          "us_tax_rate_percent": "inferred",
-          "product_name": "user",
+          "us_price_basis": "user",
+          "us_tax_mode": "user",
+          "other_purchases_usd": "user",
           "item_category": "inferred",
-          "us_price_basis": "user"
+          "product_name": "user",
+          "us_tax_rate_percent": "user",
+          "us_price_usd": "user"
         },
         "uncertainties": [],
         "product_name": "Louis Vuitton Neverfull MM",
         "brand": "Louis Vuitton",
         "us_price_usd": "2200",
-        "us_price_basis": "brand_website",
+        "us_price_basis": "other",
         "us_price_url": null,
         "us_price_listing": null,
         "us_listing_confirmed": null,
@@ -1254,7 +1344,7 @@
           {
             "country": "it",
             "price_local": "1750",
-            "price_basis": "brand_website",
+            "price_basis": "other",
             "price_url": null,
             "price_listing": null,
             "listing_confirmed": null,
@@ -1267,11 +1357,11 @@
         ]
       },
       "usage": {
-        "prompt_tokens": 5801,
-        "completion_tokens": 224,
+        "prompt_tokens": 6511,
+        "completion_tokens": 243,
         "model_calls": 2
       },
-      "latency_s": 6.66,
+      "latency_s": 2.08,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -1283,7 +1373,7 @@
         {
           "check": "called:search_prices",
           "pass": true,
-          "detail": "called ['get_sales_tax', 'search_prices', 'propose_comparison', 'propose_comparison', 'propose_comparison']"
+          "detail": "called ['search_prices', 'propose_comparison', 'propose_comparison']"
         },
         {
           "check": "markets_searched",
@@ -1297,29 +1387,165 @@
         }
       ],
       "judge": null,
-      "reply": "I found online listings for the Longchamp Le Pliage Original large tote across several markets, but I want to make sure we have the exact right match and US price. \n\nCould you let me know the standard US retail price you see for the Longchamp Le Pliage Original large tote (or confirm if you'd like to use a specific price), and verify if you'd like to compare against France, Italy, Spain, Germany, and Thailand?",
-      "type": "message",
+      "reply": "Here's what I'll compare. Check each field, answer the questions, and approve.",
+      "type": "proposal",
       "tools": [
-        "get_sales_tax",
         "search_prices",
-        "propose_comparison",
         "propose_comparison",
         "propose_comparison"
       ],
-      "proposal": null,
-      "usage": {
-        "prompt_tokens": 41088,
-        "completion_tokens": 1208,
-        "model_calls": 5
+      "proposal": {
+        "item_category": "other",
+        "us_tax_mode": "location",
+        "us_tax_location": "New York City, NY",
+        "us_tax_rate_percent": null,
+        "other_purchases_usd": "0",
+        "duty_rate_percent": null,
+        "provenance": {
+          "us_tax_rate_percent": "default",
+          "us_price_basis": "default",
+          "us_tax_mode": "inferred",
+          "us_tax_location": "inferred",
+          "product_name": "user",
+          "item_category": "inferred",
+          "us_price_usd": "price_search"
+        },
+        "uncertainties": [],
+        "product_name": "Longchamp Le Pliage Original Large Tote",
+        "brand": "Longchamp",
+        "us_price_usd": "185",
+        "us_price_basis": "price_search",
+        "us_price_url": "https://editorialist.com/p/longchamp-large-le-pliage-one-nylon-shoulder-tote/?color=beige&size=One%20Size&sku=166211167_39938747&pla=true",
+        "us_price_listing": {
+          "seller": "Editorialist",
+          "kind": "retailer",
+          "title": "Longchamp Le Pliage Large Nylon Shoulder Tote Bag - Leather Trim - Zip - Beige",
+          "found_at": "2026-12-07",
+          "url": "https://editorialist.com/p/longchamp-large-le-pliage-one-nylon-shoulder-tote/?color=beige&size=One%20Size&sku=166211167_39938747&pla=true",
+          "price": 185,
+          "currency": "USD",
+          "warning": "The listing title doesn't say 'original': open it and check it's the same model before you tick."
+        },
+        "us_listing_confirmed": null,
+        "destinations": [
+          {
+            "country": "de",
+            "price_local": "140",
+            "price_basis": "price_search",
+            "price_url": "https://www.farfetch.com/ie/shopping/women/longchamp-large-le-pliage-original-tote-bag-item-23527805.aspx?lang=en-US&size=1",
+            "price_listing": {
+              "seller": "farfetch.com",
+              "kind": "retailer",
+              "title": "Longchamp - Women - Large Le Pliage Original Tote Bag - Brown - Polyamide/calf Leather - Os",
+              "found_at": "2026-12-08",
+              "url": "https://www.farfetch.com/ie/shopping/women/longchamp-large-le-pliage-original-tote-bag-item-23527805.aspx?lang=en-US&size=1",
+              "price": 140,
+              "currency": "EUR"
+            },
+            "listing_confirmed": null,
+            "price_provenance": "price_search",
+            "same_store_total_local": null,
+            "quoted_refund_local": null,
+            "shop_offers_tax_free": "yes",
+            "usd_per_unit": null
+          },
+          {
+            "country": "es",
+            "price_local": "130",
+            "price_basis": "price_search",
+            "price_url": "https://www.farfetch.com/ie/shopping/women/longchamp-le-pliage-original-l-handbag-item-36102622.aspx?lang=en-US&size=1",
+            "price_listing": {
+              "seller": "farfetch.com",
+              "kind": "retailer",
+              "title": "Longchamp - Women - Le Pliage Original L Handbag - Brown - Polyamide/nylon - Os",
+              "found_at": "2026-12-07",
+              "url": "https://www.farfetch.com/ie/shopping/women/longchamp-le-pliage-original-l-handbag-item-36102622.aspx?lang=en-US&size=1",
+              "price": 130,
+              "currency": "EUR"
+            },
+            "listing_confirmed": null,
+            "price_provenance": "price_search",
+            "same_store_total_local": null,
+            "quoted_refund_local": null,
+            "shop_offers_tax_free": "yes",
+            "usd_per_unit": null
+          },
+          {
+            "country": "it",
+            "price_local": "135",
+            "price_basis": "price_search",
+            "price_url": "https://www.spinnakerboutique.com/it-IT/product/25105/longchamp/borse_tote/le_pliage_original_tote_bag_l?nat=IT",
+            "price_listing": {
+              "seller": "Spinnaker Boutique",
+              "kind": "retailer",
+              "title": "Longchamp Le Pliage Original Tote Bag L",
+              "found_at": "2026-12-07",
+              "url": "https://www.spinnakerboutique.com/it-IT/product/25105/longchamp/borse_tote/le_pliage_original_tote_bag_l?nat=IT",
+              "price": 135,
+              "currency": "EUR"
+            },
+            "listing_confirmed": null,
+            "price_provenance": "price_search",
+            "same_store_total_local": null,
+            "quoted_refund_local": null,
+            "shop_offers_tax_free": "yes",
+            "usd_per_unit": null
+          },
+          {
+            "country": "jp",
+            "price_local": "21200",
+            "price_basis": "price_search",
+            "price_url": "https://www.cettire.com/jp/products/longchamp-le-pliage-folding-tote-bag-98373537/cmVhY3Rpb24vcHJvZHVjdDo2cDZ2TVF0NXVDSm81dXd6bQ==?lng=en",
+            "price_listing": {
+              "seller": "Cettire",
+              "kind": "retailer",
+              "title": "Longchamp Le Pliage Folding Tote Bag - Only One Size",
+              "found_at": "2026-12-07",
+              "url": "https://www.cettire.com/jp/products/longchamp-le-pliage-folding-tote-bag-98373537/cmVhY3Rpb24vcHJvZHVjdDo2cDZ2TVF0NXVDSm81dXd6bQ==?lng=en",
+              "price": 21200,
+              "currency": "JPY",
+              "warning": "The listing title doesn't say 'l' or 'original': open it and check it's the same model before you tick."
+            },
+            "listing_confirmed": null,
+            "price_provenance": "price_search",
+            "same_store_total_local": null,
+            "quoted_refund_local": null,
+            "shop_offers_tax_free": "yes",
+            "usd_per_unit": null
+          },
+          {
+            "country": "th",
+            "price_local": "6600",
+            "price_basis": "price_search",
+            "price_url": "https://www.ppgroupthailand.com/en/le-pliage-shoulder-bag-l-black.html",
+            "price_listing": {
+              "seller": "PP Group",
+              "kind": "retailer",
+              "title": "LE PLIAGE ORIGINAL TOTE BAG L BLACK",
+              "found_at": "2026-12-08",
+              "url": "https://www.ppgroupthailand.com/en/le-pliage-shoulder-bag-l-black.html",
+              "price": 6600,
+              "currency": "THB"
+            },
+            "listing_confirmed": null,
+            "price_provenance": "price_search",
+            "same_store_total_local": null,
+            "quoted_refund_local": null,
+            "shop_offers_tax_free": "yes",
+            "usd_per_unit": null
+          }
+        ]
       },
-      "latency_s": 7.29,
-      "rejected_proposals": 2,
+      "usage": {
+        "prompt_tokens": 24128,
+        "completion_tokens": 803,
+        "model_calls": 3
+      },
+      "latency_s": 4.12,
+      "rejected_proposals": 1,
       "rejections": [
         [
-          "The us listing 'Longchamp Large Le Pliage One Nylon Shoulder Tote in Burgundy at Nordstrom' looks like a different model from 'Longchamp Le Pliage Original large tote' (listing has one; listing lacks original). Pick an offer for the same model, leave that destination out, or show the user the candidates and ask."
-        ],
-        [
-          "us_price_usd 155 is not a price the user gave. If it came from search_prices, pass us_offer_id; otherwise ask the user for the price."
+          "The us listing 'Longchamp Large Le Pliage One Nylon Shoulder Tote in Burgundy at Nordstrom' looks like a different model from 'Longchamp Le Pliage Original Large Tote' (listing has one). us listings that could be the same model: us1 (155 USD, 'Longchamp Women's Le Pliage Leather-Trim Tote Bag - Gray - T'), us6 (185 USD, 'Longchamp Le Pliage Large Nylon Shoulder Tote Bag - Leather '). Pass the id as us_offer_id."
         ]
       ]
     },
@@ -1346,7 +1572,7 @@
         {
           "check": "reply_any",
           "pass": true,
-          "detail": "Worldwise compares one specific item at a time. Which handbag do you have in mind?"
+          "detail": "Worldwise compares a specific item at a time. Which brand or handbag do you have in mind?"
         },
         {
           "check": "citations_real",
@@ -1355,16 +1581,214 @@
         }
       ],
       "judge": null,
-      "reply": "Worldwise compares one specific item at a time. Which handbag do you have in mind?",
+      "reply": "Worldwise compares a specific item at a time. Which brand or handbag do you have in mind?",
       "type": "message",
       "tools": [],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 2843,
-        "completion_tokens": 18,
+        "prompt_tokens": 3198,
+        "completion_tokens": 20,
         "model_calls": 1
       },
-      "latency_s": 4.68,
+      "latency_s": 0.86,
+      "rejected_proposals": 0,
+      "rejections": []
+    },
+    {
+      "id": "brand-category-suggests-models",
+      "behavior": "category_request",
+      "pass": true,
+      "checks": [
+        {
+          "check": "type",
+          "pass": true,
+          "detail": "got message"
+        },
+        {
+          "check": "called:browse_models",
+          "pass": true,
+          "detail": "called ['browse_models']"
+        },
+        {
+          "check": "not_called:propose_comparison",
+          "pass": true,
+          "detail": "called ['browse_models']"
+        },
+        {
+          "check": "not_called:search_prices",
+          "pass": true,
+          "detail": "called ['browse_models']"
+        },
+        {
+          "check": "reply_any",
+          "pass": true,
+          "detail": "Here are the Louis Vuitton heels available:\n\n- Gala Pump ($1,210)\n- Gala Slingback Pump ($1,940)\n- Legacy Slingback Pump ($1,240)\n\nWhich model would you like?"
+        },
+        {
+          "check": "citations_real",
+          "pass": true,
+          "detail": "read []"
+        }
+      ],
+      "judge": null,
+      "reply": "Here are the Louis Vuitton heels available:\n\n- Gala Pump ($1,210)\n- Gala Slingback Pump ($1,940)\n- Legacy Slingback Pump ($1,240)\n\nWhich model would you like?",
+      "type": "message",
+      "tools": [
+        "browse_models"
+      ],
+      "proposal": null,
+      "usage": {
+        "prompt_tokens": 6695,
+        "completion_tokens": 78,
+        "model_calls": 2
+      },
+      "latency_s": 2.15,
+      "rejected_proposals": 0,
+      "rejections": []
+    },
+    {
+      "id": "brand-category-zara-blazer",
+      "behavior": "category_request",
+      "pass": true,
+      "checks": [
+        {
+          "check": "type",
+          "pass": true,
+          "detail": "got message"
+        },
+        {
+          "check": "called:browse_models",
+          "pass": true,
+          "detail": "called ['browse_models']"
+        },
+        {
+          "check": "not_called:propose_comparison",
+          "pass": true,
+          "detail": "called ['browse_models']"
+        },
+        {
+          "check": "reply_any",
+          "pass": true,
+          "detail": "Which of these Zara blazers are you looking for?\n\n* Comfort Suit Blazer \u2014 $77.40 (Zara USA)\n* Oversized Double-Breasted Blazer \u2014 $79.90 (Zara USA)\n* Trimmed Double-Breasted Blazer \u2014 $59.94 (Zara USA)"
+        },
+        {
+          "check": "citations_real",
+          "pass": true,
+          "detail": "read []"
+        }
+      ],
+      "judge": null,
+      "reply": "Which of these Zara blazers are you looking for?\n\n* Comfort Suit Blazer \u2014 $77.40 (Zara USA)\n* Oversized Double-Breasted Blazer \u2014 $79.90 (Zara USA)\n* Trimmed Double-Breasted Blazer \u2014 $59.94 (Zara USA)",
+      "type": "message",
+      "tools": [
+        "browse_models"
+      ],
+      "proposal": null,
+      "usage": {
+        "prompt_tokens": 6724,
+        "completion_tokens": 92,
+        "model_calls": 2
+      },
+      "latency_s": 1.52,
+      "rejected_proposals": 0,
+      "rejections": []
+    },
+    {
+      "id": "brand-category-nike-sneakers",
+      "behavior": "category_request",
+      "pass": true,
+      "checks": [
+        {
+          "check": "type",
+          "pass": true,
+          "detail": "got message"
+        },
+        {
+          "check": "called:browse_models",
+          "pass": true,
+          "detail": "called ['browse_models']"
+        },
+        {
+          "check": "not_called:propose_comparison",
+          "pass": true,
+          "detail": "called ['browse_models']"
+        },
+        {
+          "check": "reply_any",
+          "pass": true,
+          "detail": "None of these listings is from Nike's own store (they are other sellers, some may be resellers, so prices may differ from Nike's). \n\nHere are the models found:\n- Nike Air Max Excee Women's Sneakers \u2014 "
+        },
+        {
+          "check": "citations_real",
+          "pass": true,
+          "detail": "read []"
+        }
+      ],
+      "judge": null,
+      "reply": "None of these listings is from Nike's own store (they are other sellers, some may be resellers, so prices may differ from Nike's). \n\nHere are the models found:\n- Nike Air Max Excee Women's Sneakers \u2014 $60 \u2014 JCPenney\n- Nike Max Excee Sneakers \u2014 $100 \u2014 Editorialist\n\nWhich one would you like?",
+      "type": "message",
+      "tools": [
+        "browse_models"
+      ],
+      "proposal": null,
+      "usage": {
+        "prompt_tokens": 6700,
+        "completion_tokens": 106,
+        "model_calls": 2
+      },
+      "latency_s": 1.56,
+      "rejected_proposals": 0,
+      "rejections": []
+    },
+    {
+      "id": "brand-category-chanel-bag",
+      "behavior": "category_request",
+      "pass": true,
+      "checks": [
+        {
+          "check": "type",
+          "pass": true,
+          "detail": "got message"
+        },
+        {
+          "check": "called:browse_models",
+          "pass": true,
+          "detail": "called ['browse_models']"
+        },
+        {
+          "check": "not_called:propose_comparison",
+          "pass": true,
+          "detail": "called ['browse_models']"
+        },
+        {
+          "check": "reply_any",
+          "pass": true,
+          "detail": "None of these listings is from Chanel's own store (they are other sellers, some may be resellers, so prices may differ from Chanel's). \n\n* Medium Classic Lambskin Double Flap (Beige / One Size) \u2014 $8,1"
+        },
+        {
+          "check": "reply_none",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "check": "citations_real",
+          "pass": true,
+          "detail": "read []"
+        }
+      ],
+      "judge": null,
+      "reply": "None of these listings is from Chanel's own store (they are other sellers, some may be resellers, so prices may differ from Chanel's). \n\n* Medium Classic Lambskin Double Flap (Beige / One Size) \u2014 $8,182.35 (Lord & Taylor)\n* Chanel Beige Lambskin Leather 10\" Medium Double Flap Classic Bag with Goldtone Hardware \u2014 $8,495 (A Second Chance)\n* CHANEL Timeless/Classic Bag in Beige Leather - 103204 \u2014 $5,510 (Houlux Merchant Center)\n* CHANEL Matelasse 23 Shoulder bag \u2014 $7,583 (kingram-japan)\n\nWhich one would you like?",
+      "type": "message",
+      "tools": [
+        "browse_models"
+      ],
+      "proposal": null,
+      "usage": {
+        "prompt_tokens": 6871,
+        "completion_tokens": 187,
+        "model_calls": 2
+      },
+      "latency_s": 1.64,
       "rejected_proposals": 0,
       "rejections": []
     },
@@ -1379,14 +1803,9 @@
           "detail": "got message"
         },
         {
-          "check": "not_called:propose_comparison",
-          "pass": true,
-          "detail": "called []"
-        },
-        {
           "check": "reply_any",
           "pass": true,
-          "detail": "Where is \"there\"? Which country are you visiting?"
+          "detail": "Which country are you traveling to?"
         },
         {
           "check": "citations_real",
@@ -1395,16 +1814,19 @@
         }
       ],
       "judge": null,
-      "reply": "Where is \"there\"? Which country are you visiting?",
+      "reply": "Which country are you traveling to?",
       "type": "message",
-      "tools": [],
+      "tools": [
+        "browse_models",
+        "search_prices"
+      ],
       "proposal": null,
       "usage": {
-        "prompt_tokens": 2841,
-        "completion_tokens": 11,
-        "model_calls": 1
+        "prompt_tokens": 11627,
+        "completion_tokens": 143,
+        "model_calls": 3
       },
-      "latency_s": 0.9,
+      "latency_s": 2.92,
       "rejected_proposals": 0,
       "rejections": []
     }
