@@ -253,3 +253,10 @@ def test_browse_fixture_does_not_capture_specific_searches():
     browse = fetch("Zara blazer", "us")["data"]["products"]
     specific = fetch("Zara straight-fit blazer with shoulder pads mid-green", "us")["data"]["products"]
     assert browse != specific
+
+
+def test_quoted_size_is_not_taken_for_a_contraction():
+    from worldwise.tools import variant_mismatch, _markers
+    assert "m" in _markers("LONGCHAMP Sac porté épaule 'M Le Pliage Original'")
+    assert variant_mismatch("Longchamp Le Pliage Original L handbag", "LONGCHAMP Sac porté épaule 'M Le Pliage Original'")
+    assert "m" not in _markers("I'm in NYC") and "s" not in _markers("Women's tote")

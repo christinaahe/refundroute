@@ -288,9 +288,9 @@ class Toolbox:
             if warning:
                 listing["warning"] = warning
             listings.append(listing)
-            if len(listings) == 5:
-                break
-        return {"status": "ok", "listings": listings}
+        # Best first: the brand's own store, then titles naming every model word, then the lowest price.
+        listings.sort(key=lambda l: (l.get("kind") != "official", "warning" in l, Decimal(str(l.get("price") or 0))))
+        return {"status": "ok", "listings": listings[:5]}
 
     def _tool_list_rules(self) -> str:
         return _json({"files": self.corpus.list()})
@@ -398,7 +398,8 @@ class Toolbox:
                 if o["market"] == market and o.get("url") and not variant_mismatch(product_name, o.get("title") or "")]
         if not fits:
             return None
-        fits.sort(key=lambda io: (io[1].get("kind") != "official", bool(variant_unconfirmed(product_name, io[1].get("title") or "")), io[0]))
+        fits.sort(key=lambda io: (io[1].get("kind") != "official", bool(variant_unconfirmed(product_name, io[1].get("title") or "")),
+                                  Decimal(str(io[1].get("price") or 0)), io[0]))
         return fits[0][1]
 
     def _destination_errors(self, p: ComparisonProposal, d) -> list[str]:
@@ -641,7 +642,7 @@ def _model_key(title: str, brand: str) -> tuple:
 
 def _markers(text: str) -> set[str]:
     text = re.sub(r"\b(extra[\s-]?large|x-large)\b", " xl ", text.lower())
-    text = re.sub(r"['’](s|m|re|ll|ve|d|t)\b", " ", text)  # "Women's", "I'm" are not sizes S or M
+    text = re.sub(r"(?<=[a-z])['’](s|m|re|ll|ve|d|t)\b", " ", text)  # "Women's", "I'm" are not sizes S or M ("'M Le Pliage" is)
     text = re.sub(r"one[\s-]size|taille unique|\bmid-?green\b|\bmid-?grey\b|\bmid-?blue\b", " ", text)
     text = re.sub(r"\bmon monogram\b", " personalizable ", text)  # LV's personalised line is a different product
     words = {SIZE_SYNONYMS.get(w, MARKER_SYNONYMS.get(w, w)) for w in re.findall(r"[a-z0-9]+", text)}
