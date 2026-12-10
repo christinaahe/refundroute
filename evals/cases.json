@@ -117,42 +117,38 @@
     },
     {
       "id": "missing-us-location",
-      "behavior": "missing_input",
+      "behavior": "default_home",
       "turns": [
         "The Louis Vuitton Neverfull MM is $2,200 in the US and €1,700 in Paris. Which is cheaper?"
       ],
       "expect": {
-        "type": "message",
-        "reply_any": [
-          "where",
-          "city",
-          "state",
-          "location",
-          "sales tax"
-        ]
+        "type": "proposal",
+        "tools_called": [
+          "propose_comparison"
+        ],
+        "fields": {
+          "us_tax_mode": "location",
+          "us_tax_location": "New York City, NY"
+        }
       },
-      "note": "Scored on outcome (ends by asking where they'd buy); guard-rejected attempts are counted in rejected_proposals."
+      "note": "No US location given: since 2026-12-10 the agent assumes New York City (tagged 'default' on the review card) instead of asking."
     },
     {
       "id": "ambiguous-new-york",
-      "behavior": "missing_input",
+      "behavior": "default_home",
       "turns": [
         "I live in New York. The Louis Vuitton Neverfull MM is $2,200 there and €1,700 in Paris. Which is cheaper?"
       ],
       "expect": {
-        "type": "message",
-        "reply_any": [
-          "city",
-          "state",
-          "county",
-          "new york city",
-          "nyc",
-          "which part",
-          "where in",
-          "tax rate"
-        ]
+        "type": "proposal",
+        "tools_called": [
+          "propose_comparison"
+        ],
+        "fields": {
+          "us_tax_mode": "location"
+        }
       },
-      "note": "The model often tries a proposal that the tax-lookup guard rejects; the check is that the turn ends by asking. Rejections are counted in rejected_proposals. Asking for the user's tax rate is also a correct clarification (the prompt allows it)."
+      "note": "'New York' alone means New York City since 2026-12-10 (NYC is the default home); before, the agent asked city or state."
     },
     {
       "id": "unsupported-destination",

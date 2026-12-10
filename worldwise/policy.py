@@ -160,7 +160,7 @@ def _sourced(entry: dict | None) -> Sourced | None:
 
 _LOCATION_ALIASES = {
     # Bare "new york" is deliberately absent: it may mean the state, where rates differ by county.
-    "new york city": {"nyc", "new york, ny", "manhattan", "brooklyn", "queens", "bronx", "staten island", "new york city, ny"},
+    "new york city": {"nyc", "new york", "new york, ny", "manhattan", "brooklyn", "queens", "bronx", "staten island", "new york city, ny"},
 }
 
 

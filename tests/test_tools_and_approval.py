@@ -65,7 +65,8 @@ def test_read_rule_tracks_citations(policy):
 def test_sales_tax_lookup(policy):
     box = toolbox(policy)
     assert json.loads(box.run("get_sales_tax", {"location": "NYC"}))["rate_percent"] == "8.87500"
-    assert json.loads(box.run("get_sales_tax", {"location": "New York"}))["rate"] is None  # city or state? ask
+    assert json.loads(box.run("get_sales_tax", {"location": "New York"}))["rate_percent"] == "8.87500"  # NYC (default home, 12/10)
+    assert json.loads(box.run("get_sales_tax", {"location": "Springfield"}))["rate"] is None  # not on file: ask
 
 
 def test_valid_proposal_is_held_for_approval(policy):
@@ -127,7 +128,7 @@ def test_model_cannot_drop_sales_tax_on_its_own(policy):
 
 def test_failed_tax_lookup_blocks_proposal_until_user_answers(policy):
     box = toolbox(policy)
-    box.run("get_sales_tax", {"location": "New York"})
+    box.run("get_sales_tax", {"location": "Springfield"})
     out = json.loads(box.run("propose_comparison", make_proposal(us_tax_mode="omitted", provenance={"us_tax_mode": "user"})))
     assert out["status"] == "invalid" and "ask the user" in out["errors"][0]
     # A rate the user stated is still allowed.
@@ -149,22 +150,22 @@ def test_natural_synonyms_are_accepted(policy):
 
 def test_failed_lookup_cleared_only_by_users_own_words(policy):
     box = toolbox(policy)
-    box.user_message = "I live in NYC. The bag is $2,200 in New York."
-    box.run("get_sales_tax", {"location": "New York"})  # ambiguous: fails
+    box.user_message = "I live in NYC. The bag is $2,200 in Springfield."
+    box.run("get_sales_tax", {"location": "Springfield"})  # not on file: fails
     box.run("get_sales_tax", {"location": "NYC"})  # the user's own words: clears
     assert json.loads(box.run("propose_comparison", make_proposal()))["status"] == "pending_user_approval"
 
     box = toolbox(policy)
-    box.user_message = "I live in New York."
-    box.run("get_sales_tax", {"location": "New York"})
-    box.run("get_sales_tax", {"location": "New York City"})  # model's reinterpretation: stays blocked
+    box.user_message = "I live in Springfield."
+    box.run("get_sales_tax", {"location": "Springfield"})
+    box.run("get_sales_tax", {"location": "New York City"})  # model swaps in another place: stays blocked
     assert json.loads(box.run("propose_comparison", make_proposal()))["status"] == "invalid"
 
 
 def test_location_state_suffix_is_ignored(policy):
     assert policy.sales_tax("NYC, NY") is not None
     assert policy.sales_tax("Brooklyn, New York") is not None
-    assert policy.sales_tax("New York") is None  # still ambiguous: city or state
+    assert policy.sales_tax("New York") is not None  # New York alone = NYC (default home, 2026-12-10)
     assert policy.sales_tax("New York, NY") is not None
 
 
@@ -244,7 +245,8 @@ def test_unknown_provenance_keys_dropped(policy):
 def test_multiple_location_suffixes(policy):
     assert policy.sales_tax("New York City, New York, USA") is not None
     assert policy.sales_tax("NYC, NY, United States") is not None
-    assert policy.sales_tax("New York, USA") is None  # bare New York stays ambiguous
+    assert policy.sales_tax("New York, USA") is not None  # New York alone = NYC
+    assert policy.sales_tax("Albany, New York") is None
 
 
 def test_approval_errors_are_plain_language(policy):
@@ -451,3 +453,13 @@ def test_cheapest_places_uses_a_same_model_listing_instead_of_dropping_a_country
     got = {d.country: d.price_url for d in box.proposal.destinations}
     assert got == {"fr": "https://r.fr/orig", "it": "https://r.it/orig"}
     assert "jp" in out["left_out"] and "es" in out["left_out"]
+
+
+def test_unstated_home_defaults_to_nyc(policy):
+    box = toolbox(policy)
+    box.user_message = box.user_text = "The bag is $3,000 in the US and €2,500 in Paris. Which is cheaper?"
+    p = make_proposal(us_tax_location="New York City, NY", provenance={"us_price_usd": "user", "fr_price_eur": "user", "us_tax_location": "default"})
+    assert json.loads(box.run("propose_comparison", p))["status"] == "pending_user_approval"
+    # Another place the model assumed is still rejected (only NYC is the default).
+    p = make_proposal(us_tax_location="Chicago", provenance={"us_price_usd": "user", "fr_price_eur": "user", "us_tax_location": "default"})
+    assert json.loads(box.run("propose_comparison", p))["status"] == "invalid"

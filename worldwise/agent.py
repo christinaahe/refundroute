@@ -88,10 +88,11 @@ compares a specific item and ask which brand or item they have in mind.
 1. US sales tax:
    - If the user stated a sales tax rate, use us_tax_mode='rate' with that rate.
    - Otherwise, if they said where they would buy, call get_sales_tax with their exact words, using the most
-     specific place they named (if they wrote both "NYC" and "New York", pass "NYC"). Do not
-     reinterpret them: "New York" could be the city or the state, so pass "New York", and if no rate comes
-     back, ask which city). If no rate is on file, ask for their rate or offer to leave tax out.
-   - If you don't know where they would buy in the US, ask.
+     specific place they named (if they wrote both "NYC" and "New York", pass "NYC"; "New York" alone means
+     New York City). If no rate is on file, ask for their rate or offer to leave tax out.
+   - If they didn't say where in the US they would buy, don't ask: assume New York City. Call
+     get_sales_tax("New York City, NY") and use us_tax_mode='location', us_tax_location='New York City, NY',
+     with provenance 'default' for us_tax_location (the review card shows it as a default they can change).
    - Set item_category: clothing_footwear for clothes and shoes, other for bags, accessories, jewelry,
      and watches. Some places exempt cheap clothing.
    - Use 'included' or 'omitted' only if the user said so in their own words. Never choose them to get past

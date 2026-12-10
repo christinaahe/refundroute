@@ -580,8 +580,10 @@ class Toolbox:
                 f"us_tax_mode='{p.us_tax_mode}' must come from the user (provenance 'user'). Only the user can say the price "
                 "includes tax or that tax should be left out. Ask where they would buy in the US, or their tax rate."
             ]
+        default_nyc = (p.provenance.get("us_tax_location") == "default"
+                       and (self.policy.sales_tax(p.us_tax_location or "") or ("",))[0] == (self.policy.sales_tax(DEFAULT_US_LOCATION) or ("-",))[0])
         if p.us_tax_mode == "location" and p.us_tax_location and self.policy.sales_tax(p.us_tax_location) \
-                and not self.policy.mentioned_in(p.us_tax_location, self.user_text):
+                and not self.policy.mentioned_in(p.us_tax_location, self.user_text) and not default_nyc:
             return [
                 f"The user never said they live or shop in '{p.us_tax_location}'. Do not assume a home location: "
                 "ask where in the US they would buy it (for the sales tax), or their tax rate."
@@ -592,6 +594,9 @@ class Toolbox:
                 "with us_tax_rate_percent; otherwise ask the user for their rate or whether to leave tax out."
             ]
         return []
+
+# Where a user who doesn't say otherwise is assumed to buy in the US (tagged 'default' on the review card).
+DEFAULT_US_LOCATION = "New York City, NY"
 
 # Destinations users ask about that Worldwise does not support (supported ones come from policy.json places).
 OTHER_DESTINATIONS = {

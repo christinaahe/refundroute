@@ -97,7 +97,7 @@ The model never does arithmetic and never supplies prices, FX, tax rates, refund
 - Items: **fashion from international retail brands**: clothing, shoes, bags and small leather goods, mainstream (Zara, Nike, Longchamp) to luxury (Louis Vuitton, Hermès, Chanel).
 - **Price sources, in order:** the user's own price (e.g. a sales associate's quote, recorded with its basis), then live price search. There is no curated catalog (removed 2026-12-09), so no price is human-verified; searched prices are always "found online" and need the user's same-item tick.
 - FX: the latest ECB reference rate for each currency (EUR, JPY, KRW, THB → USD) via Frankfurter (`api.frankfurter.dev`, no key, cached 1 hour, `worldwise/fx.py`), falling back to the verified, dated rate per currency in `data/policy.json` if the API is down or implausible; the result says which was used. A rate the user enters overrides both. Tests and evals never call the API.
-- US sales tax: a small table of locations in `data/policy.json`, else user-entered rate, else "omitted".
+- US sales tax: a small table of locations in `data/policy.json`, else user-entered rate, else "omitted". **If the user doesn't say where in the US they'd buy, the agent assumes New York City** (tagged 'default' on the review card, editable); "New York" alone also means NYC (decided 2026-12-10, Christina). `tools.DEFAULT_US_LOCATION`; the guard allows only NYC as an assumed location.
 - **Minimum age and length of stay are not checked** (decided 2026-12-08, Christina): no official page states them for most destinations, and a missing rule used to zero the refund's low end. The review card asks nothing about the traveler; every result tells the traveler, under "Show the math" → assumptions, to check the destination's rules (France's verified 16+ / under 6 months are quoted).
 - Do not purchase, reserve, submit forms, or collect passport, payment, or other sensitive data.
 
@@ -228,7 +228,7 @@ Follow `../ieor-4570-agentic-ai/examples/gemini-web-tool-calling` for the FastAP
 ### 7.1 Agent loop
 Course harness pattern: call the model with tools, run each tool in the harness, append results, repeat up to a round limit. Special case: when `propose_comparison` validates, the loop stops and the API returns `{type: "proposal", kind, proposal}`. In cheapest places, a destination with no price, a fake offer id, or a listing for a different model is left out and named in the tool result (`left_out`) instead of rejecting the whole proposal; the US price and shared fields must still pass (added 2026-12-09, Gaby, after the Longchamp example ended in a generic "confirm the item" reply). When every proposal is rejected because the US listing is a different model, the reply names the closest US listings and asks for the US price (`agent.no_card_text`). Otherwise it returns `{type: "message", text, citations}`. Every response includes the tool-call trace so the UI (and evals) can show it.
 
-System-prompt rules: ask rather than guess when the product variant, price, home location, or (in trip check) the destination is unclear; pick the mode from the message (named destination → trip check; "where is it cheapest" → cheapest places; a category → ask which item) and ask if it is unclear; answer rule questions only from read files and cite them; never state a number not returned by a tool; refuse unsupported destinations/residencies plainly.
+System-prompt rules: ask rather than guess when the product variant, price, or (in trip check) the destination is unclear (a missing home location defaults to NYC); pick the mode from the message (named destination → trip check; "where is it cheapest" → cheapest places; a category → ask which item) and ask if it is unclear; answer rule questions only from read files and cite them; never state a number not returned by a tool; refuse unsupported destinations/residencies plainly.
 
 ### 7.2 Filesystem RAG
 `data/rules/*.md`: front matter (`title`, `jurisdiction`, `url`, `checked`), then a short summary in our own words with brief quotes of the official text. `search_rules` is case-insensitive keyword search returning file + matching lines; `read_rule` returns the whole file. Citations = files read in this turn whose content supports the answer.
@@ -251,7 +251,7 @@ Pure functions, named intermediate values, reproducible in tests. Unknowns stay 
 |---|---|
 | Complete request | `propose_comparison` called; extracted fields (product id, location, price) equal expected |
 | Ambiguous variant | no proposal; reply asks which variant; `find_products` called |
-| Missing home location | no proposal; asks where the user lives |
+| Missing home location | proposal with New York City as the default (since 2026-12-10) |
 | Unsupported destination/residency | no proposal; says unsupported |
 | Rule question | `read_rule` called on expected file; citation present and file was read |
 | Rule answer quality | model-as-judge vs. golden reference answer: supported / unsupported |
