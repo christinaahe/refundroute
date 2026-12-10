@@ -9,7 +9,7 @@ You describe what you want in a sentence, and the agent works out which of two t
 
 The agent pins down the exact item and gets prices: yours, or a live search of shops in the countries involved. It asks when the variant, price or destination is unclear (if you don't say where in the US you'd buy, it assumes New York City, shown as a default you can change), then proposes a comparison. **You review and approve it before anything is calculated.** A deterministic calculator then gives a verdict such as **"Save about $470 in France"** (the middle of the estimated range, with the exact range in small print under it), a chart of the costs colored by where each number came from (official source, calculated, you, assumption, found online), the country's refund conditions, and a short checklist of official steps: in the shop, leaving the country, and arriving in the US. The full tables and assumptions are under **Show the math**.
 
-After a trip check in France you can add the item to a **trip cart**. The cart counts items from the same shop together toward France's €100 refund minimum, shares the $800 US exemption across the whole trip, and suggests which items to buy in Paris and which at home. It lives only in your browser tab.
+After a trip check, or from any country's row in a cheapest-places ranking, you can add the item to a **trip cart** for that country (one country per cart). The cart counts items from the same shop together toward that country's refund minimum, shares the $800 US exemption across the whole trip, and suggests which items to buy there and which at home. It lives only in your browser tab.
 
 **Live app:** <https://worldwise-727379569786.us-central1.run.app>
 

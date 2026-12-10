@@ -105,10 +105,12 @@ def approve_comparison(request: ApproveRequest) -> dict:
 @app.post("/api/cart")
 def cart(request: CartRequest) -> dict:
     """Trip cart analysis (France only). Stateless: the browser keeps the cart and sends it each time (nothing is stored)."""
-    result, errors = analyze_cart(request, agent.policy, current_rate(agent.policy, "EUR"))
+    country = request.items[0].country if request.items else "fr"
+    currency = agent.policy.country(country).currency if country in agent.policy.countries else "EUR"
+    result, errors = analyze_cart(request, agent.policy, current_rate(agent.policy, currency))
     if errors:
         return {"status": "invalid", "errors": errors}
-    log.info("cart items=%d in_france=%d", len(result.items), sum(i.buy_in_france for i in result.items))
+    log.info("cart items=%d abroad=%d", len(result.items), sum(i.buy_abroad for i in result.items))
     return {"status": "ok", "cart": result.model_dump(mode="json")}
 
 

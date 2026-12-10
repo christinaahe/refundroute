@@ -265,11 +265,12 @@ class RankingResult(BaseModel):
 # ---------- Trip cart ----------
 
 class CartItemIn(BaseModel):
-    """An item the user approved on a review card, plus where they plan to buy it in France."""
+    """An item the user approved on a review card, plus the country and shop where they plan to buy it."""
 
     proposal: dict
+    country: str = Field("fr", description="Which of the proposal's destinations this item is bought in. A cart holds one country.")
     brand: str = Field(min_length=1, max_length=80)
-    store: str = Field(min_length=1, max_length=80, description="The French shop. Items from the same shop count together toward the détaxe minimum (assumed bought in one visit).")
+    store: str = Field(min_length=1, max_length=80, description="The shop. Items from the same shop count together toward the country's refund minimum (assumed bought in one visit).")
 
 
 class CartRequest(BaseModel):
@@ -282,8 +283,8 @@ class CartItemResult(BaseModel):
     product_name: str
     brand: str
     store: str
-    fr_price_eur: Decimal
-    fr_price_usd: Decimal
+    price_local: Decimal
+    price_usd: Decimal
     us_total_usd: Decimal
     refund_low_usd: Decimal
     refund_high_usd: Decimal | None
@@ -292,17 +293,17 @@ class CartItemResult(BaseModel):
     savings_low_usd: Decimal | None
     savings_high_usd: Decimal | None
     savings_mid_usd: Decimal | None = None
-    buy_in_france: bool
+    buy_abroad: bool
     reason: str
 
 
 class CartStore(BaseModel):
     store: str
     items: list[int]
-    planned_total_eur: Decimal  # what the plan buys here; counts toward the minimum
-    minimum_eur: Decimal | None
+    planned_total_local: Decimal  # what the plan buys here; counts toward the minimum
+    minimum_local: Decimal | None
     meets_minimum: bool | None
-    short_by_eur: Decimal | None
+    short_by_local: Decimal | None
     tax_free: Literal["yes", "no", "unknown"]
     refund_low_usd: Decimal
     refund_high_usd: Decimal | None
@@ -331,6 +332,11 @@ class CartCustoms(BaseModel):
 
 
 class CartResult(BaseModel):
+    # Field names say fr/eur/france from when the cart was France-only; the amounts are in the cart country's
+    # currency and "buy_abroad" means "buy in the cart's country".
+    country: str = "fr"
+    country_name: str = "France"
+    currency: str = "EUR"
     verdict: Verdict
     headline: str
     items: list[CartItemResult]
@@ -338,8 +344,8 @@ class CartResult(BaseModel):
     brands: list[CartBrand]
     customs: CartCustoms
     plan_us_total_usd: Decimal
-    plan_fr_low_usd: Decimal | None
-    plan_fr_high_usd: Decimal | None
+    plan_abroad_low_usd: Decimal | None
+    plan_abroad_high_usd: Decimal | None
     savings_low_usd: Decimal | None
     savings_high_usd: Decimal | None
     savings_mid_usd: Decimal | None = None
