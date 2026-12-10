@@ -295,7 +295,7 @@ class Toolbox:
             return {"status": "unavailable", "message": "Price search isn't available right now: type a price you've seen."}
         listings = []
         for offer in result.get("offers", []):
-            if listing_mismatch(product_name, {**offer, "brand": brand}):
+            if listing_mismatch(product_name, {**offer, "brand": brand, "market": country}):
                 continue
             offer["offer_id"] = f"{country}{len(self.offers_seen) + 1}"
             self.offers_seen.append({**offer, "market": country, "found_at": result.get("found_at"), "brand": brand})
@@ -769,16 +769,18 @@ def _distinctive_words(product_name: str, brand: str) -> set[str]:
     return {w for w in re.findall(r"[a-z]+", re.sub(r"['’]s\b", "", product_name.lower())) if len(w) >= 3 and w not in drop}
 
 
-def model_mismatch(product_name: str, listing_title: str, url: str = "", brand: str = "") -> str:
+def model_mismatch(product_name: str, listing_title: str, url: str = "", brand: str = "", words_required: bool = True) -> str:
     """'' unless the listing is clearly another model: it lacks the product code the item names ('MU A53S'), or
-    (for a Latin-script title) it names none of the item's model words ('Ciel' sunglasses for 'Glimpse')."""
+    (for a Latin-script title, when words_required) it names none of the item's model words ('Ciel' sunglasses for
+    'Glimpse'). Words match on their stem ('Oversize' names 'oversized'). words_required is off outside the US: a
+    Spanish 'Blazer Cruzada Oversize' needn't contain the English 'double-breasted'."""
     haystack = re.sub(r"[^a-z0-9]", "", f"{listing_title} {url}".lower())
     codes = _code_tokens(product_name)
     if codes and not any(c in haystack for c in codes):
         return f"no {'/'.join(sorted(c.upper() for c in codes))} in the listing"
     words = _distinctive_words(product_name, brand) if brand else set()
     latin = not re.search(r"[^\x00-\u024f]", listing_title)
-    if words and latin and not any(w in haystack for w in words):
+    if words_required and words and latin and not any(w in haystack or w[:max(5, len(w) - 2)] in haystack for w in words):
         return f"the listing doesn't name {' or '.join(sorted(words))}"
     return ""
 
@@ -786,7 +788,9 @@ def model_mismatch(product_name: str, listing_title: str, url: str = "", brand: 
 def listing_mismatch(product_name: str, offer: dict) -> str:
     """variant_mismatch on the title, then model_mismatch on title, link and the searched brand."""
     title = offer.get("title") or ""
-    return variant_mismatch(product_name, title) or model_mismatch(product_name, title, offer.get("url") or "", offer.get("brand") or "")
+    # The model-word rule needs English titles, so it applies to US listings only (offers without a market: as before).
+    return variant_mismatch(product_name, title) or model_mismatch(product_name, title, offer.get("url") or "", offer.get("brand") or "",
+                                                                   words_required=offer.get("market", "us") == "us")
 
 
 def named_model_words(message: str, brand: str, item_type: str) -> list[str]:

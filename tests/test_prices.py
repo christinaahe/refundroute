@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -331,3 +332,19 @@ def test_a_pouch_or_wallet_is_not_the_handbag():
     assert variant_mismatch(bag, "LONGCHAMP Pochette 'Le Pliage Original'")
     assert variant_mismatch(bag, "Longchamp Le Pliage Original wallet")
     assert not variant_mismatch("Longchamp Le Pliage Original pouch", "LONGCHAMP Pochette 'Le Pliage Original'")
+
+
+def test_model_words_are_required_only_for_us_listings_and_match_on_stems():
+    from worldwise.tools import listing_mismatch
+    blazer = "Zara oversized double-breasted blazer"
+    es = {"title": "Zara - Blazer Cruzada Oversize - M - Negro - Mujer", "brand": "Zara", "market": "es"}
+    assert not listing_mismatch(blazer, es)                                   # Spanish title, Spanish market
+    assert not listing_mismatch(blazer, {**es, "title": "Zara Oversize Blazer", "market": "us"})  # stem: oversize ~ oversized
+    assert listing_mismatch("Miu Miu Glimpse sunglasses", {"title": "Miu Miu Ciel sunglasses", "brand": "Miu Miu", "market": "us"})
+
+
+def test_no_daily_cap_by_default(monkeypatch):
+    monkeypatch.setattr(prices, "DAILY_CAP", None)
+    monkeypatch.setattr(prices, "_daily", {datetime.now(timezone.utc).date().isoformat(): 10_000})
+    fetch = prices.fixture_fetch(FIXTURES)
+    assert prices.search_market("Longchamp Le Pliage uncached query", "Longchamp", "fr", fetch)["offers"] is not None

@@ -6,8 +6,8 @@ different variants, different products per country), so this module:
 - drops resale offers (used goods are not comparable), rentals, and prices far from the
   market's median (data errors), and reports how many of each were dropped;
 - puts official offers first;
-- caches results for 24 hours, and enforces a daily cap on live searches so the free
-  quota can't be exhausted by a loop or a stranger on the public URL;
+- caches results for 24 hours; a daily cap on live searches applies only if PRICESAPI_DAILY_CAP
+  is set (none by default since 2026-12-10);
 - throttles live searches to the plan's limit (6 per minute; a 7th parallel call gets HTTP 429),
   so a nine-market search waits for the window instead of failing.
 
@@ -32,7 +32,9 @@ from worldwise import ROOT
 API_URL = "https://api.pricesapi.io/api/v1/products/search"
 TIMEOUT_SECONDS = 90  # live searches take 15-40 s; a cold one can take longer
 CACHE_SECONDS = 24 * 3600
-DAILY_CAP = int(os.environ.get("PRICESAPI_DAILY_CAP", "40"))
+# No daily cap unless PRICESAPI_DAILY_CAP is set (removed 2026-12-10, Christina: the 40/day default ran out during
+# demo testing). The plan's own limits still apply: 6 searches a minute (throttled below) and its credits.
+DAILY_CAP = int(os.environ["PRICESAPI_DAILY_CAP"]) if os.environ.get("PRICESAPI_DAILY_CAP") else None
 MAX_OFFERS = 8
 MARKETS = {"us": "USD", "fr": "EUR", "it": "EUR", "es": "EUR", "nl": "EUR", "de": "EUR", "jp": "JPY", "kr": "KRW", "th": "THB"}
 RATE_LIMIT = int(os.environ.get("PRICESAPI_PER_MINUTE", "6"))
@@ -219,7 +221,7 @@ def search_market(query: str, brand: str, market: str, fetch=_fetch) -> dict:
         if hit and time.time() - hit[0] < CACHE_SECONDS:
             return {**clean(hit[1], brand, market), "cached": True}
         today = datetime.now(timezone.utc).date().isoformat()
-        if _daily.get(today, 0) >= DAILY_CAP:
+        if DAILY_CAP is not None and _daily.get(today, 0) >= DAILY_CAP:
             raise PriceSearchUnavailable("Daily price-search limit reached.")
         _daily[today] = _daily.get(today, 0) + 1
     if fetch is _fetch:  # only live calls count against the per-minute plan limit
