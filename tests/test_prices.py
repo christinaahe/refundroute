@@ -313,3 +313,13 @@ def test_a_listing_at_the_price_the_user_typed_stays_the_users_price(policy):
     assert b.proposal.provenance["us_price_usd"] == "user" and b.proposal.us_price_basis != "price_search"
     d = b.proposal.destinations[0]
     assert d.price_provenance == "user" and d.price_basis != "price_search" and d.price_local == Decimal(str(fr["price"]))
+
+
+def test_other_le_pliage_lines_and_aggregators_are_not_the_original():
+    from worldwise.tools import variant_mismatch
+    original = "Longchamp Le Pliage Original L handbag"
+    for title in ["Longchamp LE Pliage Energy Handbag L", "メッシュバッグ L Le Pliage Filet", "Le Pliage Club Tote L", "Le Pliage Xtra L",
+                  "Le Pliage Neo L tote", "Le Pliage Cuir L"]:
+        assert variant_mismatch(original, title), title
+    assert not variant_mismatch(original, "Longchamp Le Pliage Original Tote Bag L")
+    assert prices.classify({"seller": "Lyst.com FR", "product_title": "Longchamp Le Pliage Original L"}, "Longchamp") == "resale"

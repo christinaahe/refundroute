@@ -646,7 +646,9 @@ MODELS_WITH_SIZES = {
 
 # Words that mark a different model or size line. French synonyms map to the English word.
 VARIANT_MARKERS = {"one", "original", "lv8", "easyon", "flyease", "travel", "mini", "nano", "pm", "mm", "gm", "bb",
-                   "jumbo", "maxi", "high", "mid", "low", "kids", "toddler", "personalizable"}
+                   "jumbo", "maxi", "high", "mid", "low", "kids", "toddler", "personalizable",
+                   # Longchamp Le Pliage lines other than the Original (seen in live searches, 2026-12-10)
+                   "energy", "filet", "club", "xtra", "neo", "cuir"}
 MARKER_SYNONYMS = {"voyage": "travel", "enfant": "kids", "haute": "high", "basse": "low",
                    "personnalisable": "personalizable", "personalisable": "personalizable", "customizable": "personalizable"}
 
