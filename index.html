@@ -1379,7 +1379,9 @@ function addToCartForm(code) {
   const name = countryName(code);
   return `<div class="add-cart" data-country="${escapeAttr(code)}">
     <h3><svg class="ic"><use href="#i-bag"/></svg>Plan more than one purchase in ${escapeHtml(name)}?</h3>
-    <p class="note">Add this to your trip cart. Items from the <b>same shop</b> count together toward ${escapeHtml(name)}'s refund minimum (as long as you buy them in one visit), and the $800 duty-free allowance is shared across the whole trip. A cart holds one country.</p>
+    <p class="note">Add this to your trip cart. ${config.countries?.[code]?.no_minimum
+      ? `${escapeHtml(name)} has no minimum purchase for the tax refund, and the`
+      : `Items from the <b>same shop</b> count together toward ${escapeHtml(name)}'s refund minimum (as long as you buy them in one visit), and the`} $800 duty-free allowance is shared across the whole trip. A cart holds one country.</p>
     <div class="grid3">
       <label class="field">Brand<input data-cart-brand value="${escapeAttr(brand)}" placeholder="e.g. Zara"></label>
       <label class="field">Shop in ${escapeHtml(name)}

@@ -61,7 +61,9 @@ def config() -> dict:
     return {
         "required_answers": REQUIRED_ANSWERS,
         "fx": rates,
-        "countries": {code: {"name": c.name, "currency": c.currency}
+        "countries": {code: {"name": c.name, "currency": c.currency,
+                             # A verified minimum of 0 (Spain): the cart form doesn't talk about reaching a minimum.
+                             "no_minimum": bool(c.min_purchase()) and c.min_purchase()[0].value == 0}
                       for code, c in agent.policy.countries.items()},
         "tax_locations": agent.policy.known_tax_locations(),
     }
