@@ -330,7 +330,8 @@
   /* Review card: an online listing */
   .listing-card { margin-top: 6px; padding: 8px 10px; font: 13px/1.4 var(--sans); letter-spacing: normal; text-transform: none; color: var(--ink); background: var(--ticket); border: 1px solid var(--line); border-left: 4px solid var(--k-found); border-radius: 8px; }
   .listing-card.official { border-left-color: var(--k-sourced); }
-  .listing-card .lc-top, .listing-card .lc-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .listing-card .lc-top, .listing-card .lc-bottom { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .listing-card .lc-top a { flex: none; }
   .listing-card .lc-seller { font-weight: 700; }
   .listing-card .lc-title { margin: 2px 0 4px; color: var(--muted); font-size: 12.5px; }
   .listing-card .lc-warning { margin: 2px 0 4px; color: var(--warn); font-size: 12.5px; }
@@ -757,9 +758,10 @@ let proposalKind = "comparison";
 const FIELDS = {
   item: [
     ["product_name", "Product (exact variant)", "text"],
-    ["brand", "Brand", "text"],
+    // Price left, its source right: the same layout as each destination row, so the listing links line up.
     ["us_price_usd", "US list price (USD)", "number"],
     ["us_price_basis", "Where's the US price from?", "select", PRICE_BASIS_OPTIONS],
+    ["brand", "Brand", "text"],
   ],
   tax: [
     ["item_category", "Item type", "select", [["other", "Bag, accessory, jewelry, other"], ["clothing_footwear", "Clothing or footwear"]]],
@@ -816,8 +818,8 @@ function listingHtml(l, scope) {
   const official = l.kind === "official";
   const price = l.price != null && l.currency ? Number(l.price).toLocaleString("en-US", { style: "currency", currency: l.currency }) : "";
   return `<div class="listing-card" data-listing="${scope}">
-    <div><b>${escapeHtml(l.seller || "Online seller")}</b>${official ? " (brand's own store)" : ""} · ${escapeHtml(price)}${l.found_at ? ` · found ${escapeHtml(l.found_at)}` : ""}
-      · <a href="${escapeAttr(l.url)}" target="_blank" rel="noopener">Open listing ↗</a></div>
+    <div class="lc-top"><span><b>${escapeHtml(l.seller || "Online seller")}</b>${official ? " (brand's own store)" : ""} · ${escapeHtml(price)}${l.found_at ? ` · found ${escapeHtml(l.found_at)}` : ""}</span>
+      <a href="${escapeAttr(l.url)}" target="_blank" rel="noopener">Open listing ↗</a></div>
     <div class="lc-title">${escapeHtml(l.title || "")}</div>${l.warning ? `<div class="lc-warning">⚠ ${escapeHtml(l.warning)}</div>` : ""}</div>`;
 }
 
@@ -831,7 +833,8 @@ function renderUsListing() {
   const field = document.querySelector('[data-field="us_price_usd"]');
   if (!listing || !field) return;
   field.insertAdjacentHTML("beforeend", listingHtml(listing, "us"));
-  $("fields-item").insertAdjacentHTML("beforeend", confirmHtml("us-confirm", "US"));
+  // The tick goes right under the price row, before the brand field.
+  (document.querySelector('[data-field="us_price_basis"]') || field).insertAdjacentHTML("afterend", confirmHtml("us-confirm", "US"));
   $("us-confirm").addEventListener("change", (e) => { proposal.us_listing_confirmed = e.target.checked; updateNeedsYou(); });
 }
 

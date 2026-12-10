@@ -240,7 +240,8 @@ class Toolbox:
         named = named_model_words(self.user_message, brand, item_type)
         if named:
             return _json({"error": f"The user named a model ('{' '.join(named)}'), so don't browse: search for that model "
-                                   "(search_prices, with their words) and compare it. Ask its size or version first if it comes in several."})
+                                   "(search_prices, with their words) now, in this turn. Only ask first if you know its sizes (e.g. Neverfull PM/MM/GM). "
+                                   "If the listings differ in colour or version, list them (title, price, seller) and ask which."})
         if self.price_searches >= self.MAX_PRICE_SEARCHES_PER_TURN:
             return _json({"error": "Price search limit for this message reached. Ask the user which model they have in mind."})
         query = f"{brand} {item_type}".strip()
