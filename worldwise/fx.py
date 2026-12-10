@@ -23,6 +23,7 @@ from worldwise.policy import Policy
 FRANKFURTER_BASE = "https://api.frankfurter.dev/v2/providers/ecb/rate/{currency}/usd"
 FRANKFURTER_URL = FRANKFURTER_BASE.format(currency="eur")
 CACHE_SECONDS = 3600
+STALE_OK_SECONDS = 24 * 3600  # if a refresh fails, a live rate fetched this recently is still used
 TIMEOUT_SECONDS = 3
 MAX_AGE_DAYS = 7  # ECB skips weekends and holidays; older than this is suspicious
 # Sanity bounds only (reject garbage like a rate quoted the wrong way round); never used in a calculation.
@@ -76,13 +77,19 @@ def fallback(policy: Policy, currency: str = "EUR") -> FxQuote | None:
 
 
 def current_rate(policy: Policy, currency: str = "EUR") -> FxQuote | None:
-    """Live rate if available (cached), else the stored dated rate, else None."""
+    """Live rate if available (cached), else the last live rate from the past day, else the stored dated
+    rate, else None.
+
+    The API is tried twice: one dropped request shouldn't leave a destination unranked (seen for KRW,
+    whose stored rate is unverified and so can't be used)."""
     currency = currency.upper()
     hit = _cache.get(currency)
     if hit and time.monotonic() - hit[0] < CACHE_SECONDS:
         return hit[1]
-    quote = fetch_live(currency)
+    quote = fetch_live(currency) or fetch_live(currency)
     if quote:
         _cache[currency] = (time.monotonic(), quote)
         return quote
+    if hit and time.monotonic() - hit[0] < STALE_OK_SECONDS:
+        return hit[1]  # still an ECB rate, dated by as_of; fetch_live already rejected anything over a week old
     return fallback(policy, currency)  # not cached, so the next request retries the API

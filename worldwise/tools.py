@@ -206,7 +206,7 @@ class Toolbox:
         for market, r in results.items():
             for offer in r.get("offers", []):
                 offer["offer_id"] = f"{market}{len(self.offers_seen) + 1}"
-                self.offers_seen.append({**offer, "market": market, "found_at": r.get("found_at")})
+                self.offers_seen.append({**offer, "market": market, "found_at": r.get("found_at"), "brand": brand})
         out = {
             **results,
             "how_to_use": (
@@ -237,6 +237,10 @@ class Toolbox:
         if amounts_in_currency(self.user_message, "USD") | amounts_in_currency(self.user_message, "EUR") or re.search(r"[$€£¥₩฿]\s?\d", self.user_message):
             return _json({"error": "The user gave prices, so they have a specific item in mind: don't browse. Compare that item "
                                    "(ask its size or version first if it comes in several)."})
+        named = named_model_words(self.user_message, brand, item_type)
+        if named:
+            return _json({"error": f"The user named a model ('{' '.join(named)}'), so don't browse: search for that model "
+                                   "(search_prices, with their words) and compare it. Ask its size or version first if it comes in several."})
         if self.price_searches >= self.MAX_PRICE_SEARCHES_PER_TURN:
             return _json({"error": "Price search limit for this message reached. Ask the user which model they have in mind."})
         query = f"{brand} {item_type}".strip()
@@ -250,7 +254,7 @@ class Toolbox:
                 continue
             seen.append(key)
             offer["offer_id"] = f"us{len(self.offers_seen) + 1}"
-            self.offers_seen.append({**offer, "market": "us", "found_at": result.get("found_at")})
+            self.offers_seen.append({**offer, "market": "us", "found_at": result.get("found_at"), "brand": brand})
             models.append({k: offer.get(k) for k in ("offer_id", "title", "price", "currency", "seller", "kind", "url")})
             if len(models) == 5:
                 break
@@ -278,10 +282,10 @@ class Toolbox:
             return {"status": "unavailable", "message": "Price search isn't available right now: type a price you've seen."}
         listings = []
         for offer in result.get("offers", []):
-            if variant_mismatch(product_name, offer.get("title") or ""):
+            if listing_mismatch(product_name, {**offer, "brand": brand}):
                 continue
             offer["offer_id"] = f"{country}{len(self.offers_seen) + 1}"
-            self.offers_seen.append({**offer, "market": country, "found_at": result.get("found_at")})
+            self.offers_seen.append({**offer, "market": country, "found_at": result.get("found_at"), "brand": brand})
             listing = {k: offer.get(k) for k in ("offer_id", "seller", "kind", "title", "url", "price", "currency")}
             listing["found_at"] = result.get("found_at")
             warning = variant_unconfirmed(product_name, offer.get("title") or "")
@@ -395,7 +399,7 @@ class Toolbox:
         """The listing in that market most likely to be the same model: brand store first, then titles naming every
         model word, then search order. None if every listing names a different model."""
         fits = [(i, o) for i, o in enumerate(self.offers_seen)
-                if o["market"] == market and o.get("url") and not variant_mismatch(product_name, o.get("title") or "")]
+                if o["market"] == market and o.get("url") and not listing_mismatch(product_name, o)]
         if not fits:
             return None
         fits.sort(key=lambda io: (io[1].get("kind") != "official", bool(variant_unconfirmed(product_name, io[1].get("title") or "")),
@@ -490,7 +494,7 @@ class Toolbox:
 
     def _same_model_hint(self, market: str, product_name: str, price=None) -> str:
         """' us listings that could be the same model: us6 (185 USD, '...'). Pass the id as us_offer_id.' ('' if none fit)."""
-        fits = [o for o in self.offers_seen if o["market"] == market and not variant_mismatch(product_name, o.get("title") or "")
+        fits = [o for o in self.offers_seen if o["market"] == market and not listing_mismatch(product_name, o)
                 and (price is None or Decimal(str(o["price"])) == Decimal(str(price)))]
         if not fits:
             return (f" No {market} listing from the search fits this model: leave {market} out, or show the user the candidates and ask."
@@ -504,7 +508,7 @@ class Toolbox:
             return [f"{label}: price_url is not a listing returned by search_prices for {market}. Use an offer's exact url or offer_id."], None
         if Decimal(str(offer["price"])) != price:
             return [f"{label}: price {price} does not match that listing's price {offer['price']}."], None
-        mismatch = variant_mismatch(product_name, offer.get("title") or "")
+        mismatch = listing_mismatch(product_name, offer)
         if mismatch:
             return [f"The {market} listing '{offer.get('title')}' looks like a different model from '{product_name}' ({mismatch})."
                     + self._same_model_hint(market, product_name)], None
@@ -685,6 +689,72 @@ def variant_unconfirmed(product_name: str, listing_title: str) -> str:
         return ""
     words = " or ".join(f"'{w}'" for w in sorted(missing))
     return f"The listing title doesn't say {words}: open it and check it's the same model before you tick."
+
+
+# Kinds of item: they say what the thing is, not which model it is ('Glimpse sunglasses' vs 'Ciel sunglasses').
+ITEM_WORDS = {"sunglasses", "glasses", "eyewear", "tote", "totes", "crossbody", "shoulder", "backpack", "wallet", "purse",
+              "clutch", "belt", "pouch", "blazer", "jacket", "coat", "dress", "skirt", "shirt", "sweater", "jumper", "hoodie",
+              "cardigan", "jeans", "trousers", "pants", "shorts", "top", "tee", "heels", "heel", "pumps", "pump", "sandals",
+              "sandal", "loafers", "loafer", "boots", "boot", "trainers", "mules", "flats", "scarf", "hat", "cap", "sneaker",
+              "for", "her", "him", "pair", "unisex"}
+
+
+def _code_tokens(text: str) -> set[str]:
+    """Product codes: words with both letters and digits ('A53S', 'M46975'), not sizes ('49mm') or variant markers ('LV8')."""
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower())
+            if re.search(r"[a-z]", w) and re.search(r"\d", w) and len(w) >= 3
+            and w not in VARIANT_MARKERS and not re.fullmatch(r"\d+(mm|cm|ml|eu|us|uk|fr|it)", w)}
+
+
+def _distinctive_words(product_name: str, brand: str) -> set[str]:
+    """The product's model words: what's left after brand, kinds of item, colours, sizes and filler."""
+    drop = set(re.findall(r"[a-z]+", brand.lower())) | ITEM_WORDS | COLOUR_WORDS | GENERIC_WORDS | SIZE_MARKERS \
+        | VARIANT_MARKERS | {"woman", "women", "womens", "man", "men", "mens"}
+    return {w for w in re.findall(r"[a-z]+", re.sub(r"['’]s\b", "", product_name.lower())) if len(w) >= 3 and w not in drop}
+
+
+def model_mismatch(product_name: str, listing_title: str, url: str = "", brand: str = "") -> str:
+    """'' unless the listing is clearly another model: it lacks the product code the item names ('MU A53S'), or
+    (for a Latin-script title) it names none of the item's model words ('Ciel' sunglasses for 'Glimpse')."""
+    haystack = re.sub(r"[^a-z0-9]", "", f"{listing_title} {url}".lower())
+    codes = _code_tokens(product_name)
+    if codes and not any(c in haystack for c in codes):
+        return f"no {'/'.join(sorted(c.upper() for c in codes))} in the listing"
+    words = _distinctive_words(product_name, brand) if brand else set()
+    latin = not re.search(r"[^\x00-\u024f]", listing_title)
+    if words and latin and not any(w in haystack for w in words):
+        return f"the listing doesn't name {' or '.join(sorted(words))}"
+    return ""
+
+
+def listing_mismatch(product_name: str, offer: dict) -> str:
+    """variant_mismatch on the title, then model_mismatch on title, link and the searched brand."""
+    title = offer.get("title") or ""
+    return variant_mismatch(product_name, title) or model_mismatch(product_name, title, offer.get("url") or "", offer.get("brand") or "")
+
+
+def named_model_words(message: str, brand: str, item_type: str) -> list[str]:
+    """Words the user put between the brand and the kind of item ('miu miu glimpse sunglasses' -> ['glimpse']),
+    other than colours, materials and filler: a model name, so there's nothing to browse."""
+    text = re.sub(r"['’]s\b", "", message.lower())
+    words = re.findall(r"[a-z0-9]+", text)
+    brand_words = re.findall(r"[a-z0-9]+", brand.lower())
+    kind = re.findall(r"[a-z]+", item_type.lower())
+    if not brand_words or not kind:
+        return []
+    n = len(brand_words)
+    start = next((i + n for i in range(len(words) - n + 1) if words[i:i + n] == brand_words), None)
+    if start is None:
+        return []
+    stem = kind[-1][:4]
+    end = next((j for j in range(start, len(words)) if words[j].startswith(stem)), None)
+    if end is None:
+        return []
+    # Only the kind's last word (the noun) is filler: the model may fold a model name into item_type
+    # ('logo sunglasses'), which must still count as a named model.
+    filler = COLOUR_WORDS | GENERIC_WORDS | SIZE_MARKERS | ITEM_WORDS | {kind[-1]} | {"a", "an", "some", "pair", "woman", "women",
+                                                                                     "womens", "man", "men", "mens", "new"}
+    return [w for w in words[start:end] if w not in filler]
 
 
 def numbers_in(text: str) -> set[Decimal]:

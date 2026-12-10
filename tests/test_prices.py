@@ -117,8 +117,8 @@ def box(policy):
 
 
 def zara_us_offer(b):
-    b.run("search_prices", {"brand": "Zara", "query_us": "Zara straight fit blazer", "query_fr": "Zara blazer droit"})
-    return next(o for o in b.offers_seen if o["market"] == "us" and o["kind"] == "official")
+    b.run("search_prices", {"brand": "Zara", "query_us": "Zara straight fit blazer shoulder pads", "query_fr": "Zara blazer droit"})
+    return next(o for o in b.offers_seen if o["market"] == "us" and o["kind"] == "official" and "Straight-Fit" in o["title"])
 
 
 def test_searched_price_accepted_and_listing_attached(policy):
@@ -260,3 +260,29 @@ def test_quoted_size_is_not_taken_for_a_contraction():
     assert "m" in _markers("LONGCHAMP Sac porté épaule 'M Le Pliage Original'")
     assert variant_mismatch("Longchamp Le Pliage Original L handbag", "LONGCHAMP Sac porté épaule 'M Le Pliage Original'")
     assert "m" not in _markers("I'm in NYC") and "s" not in _markers("Women's tote")
+
+
+def test_listing_without_the_product_code_or_model_name_is_another_model():
+    # Live 2026-12-10: the US MU A53S paired with Miu Miu's own 'Ciel' sunglasses in Paris.
+    from worldwise.tools import listing_mismatch
+    ciel = {"title": "MiuMiu Lunettes De Soleil Ciel, Femme, Verres Tamarind", "brand": "Miu Miu",
+            "url": "https://www.miumiu.com/fr/fr/p/lunettes-de-soleil-ciel/SMUC01_E16K_FE20V_C_053"}
+    assert listing_mismatch("Miu Miu MU A53S Sunglasses", ciel)
+    assert listing_mismatch("Miu Miu Glimpse sunglasses", ciel)
+    assert not listing_mismatch("Miu Miu MU A53S Sunglasses", {"title": "Miu Miu Sunglasses MUA53S ZVN60O Pale Gold 49MM", "brand": "Miu Miu"})
+    assert not listing_mismatch("Miu Miu Glimpse sunglasses", {"title": "Miu Miu Glimpse Sunglasses, Woman", "brand": "Miu Miu"})
+    # Shortened titles and non-Latin titles still pass (the review card's tick is the check there).
+    assert not listing_mismatch("Longchamp Le Pliage Original L handbag", {"title": "Longchamp Le Pliage Large Tote Bag", "brand": "Longchamp"})
+    assert not listing_mismatch("Longchamp Le Pliage Original L handbag", {"title": "ロンシャン ル・プリアージュ L", "brand": "Longchamp"})
+
+
+def test_browse_refused_when_the_user_named_a_model():
+    from worldwise.tools import named_model_words
+    assert named_model_words("are the miu miu glimpse sunglasses cheaper there?", "Miu Miu", "sunglasses") == ["glimpse"]
+    assert named_model_words("I want Louis Vuitton heels", "Louis Vuitton", "heels") == []
+    assert named_model_words("a black leather Zara blazer", "Zara", "blazer") == []
+    assert named_model_words("I want some Nike women's sneakers", "Nike", "sneakers") == []
+    # A model name folded into item_type still counts.
+    msg = "i live in nyc and im going to paris. are the miu miu logo sunglasses cheaper in paris?"
+    assert named_model_words(msg, "Miu Miu", "logo sunglasses") == ["logo"]
+    assert named_model_words(msg, "Miu Miu", "sunglasses") == ["logo"]

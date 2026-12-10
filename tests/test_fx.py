@@ -56,3 +56,19 @@ def test_live_quote_used_and_labeled_in_result(policy):
     assert r.dest_lines[0].low == Decimal("3000.00")  # 2500 × 1.20
     assert any("latest ECB reference rate" in a for a in r.assumptions)
     assert any(c.url == fx.FRANKFURTER_URL for c in r.citations)
+
+
+def test_one_failed_request_is_retried(monkeypatch, policy):
+    calls = []
+    live = fx.FxQuote(Decimal("0.00076"), "2026-12-10", fx.FRANKFURTER_URL, "ECB", live=True, currency="KRW")
+    monkeypatch.setattr(fx, "fetch_live", lambda currency="EUR", today=None: calls.append(1) or (live if len(calls) > 1 else None))
+    assert fx.current_rate(policy, "KRW") is live and len(calls) == 2
+
+
+def test_recent_live_rate_kept_when_refresh_fails(monkeypatch, policy):
+    live = fx.FxQuote(Decimal("0.00076"), "2026-12-10", fx.FRANKFURTER_URL, "ECB", live=True, currency="KRW")
+    now = fx.time.monotonic()
+    monkeypatch.setattr(fx, "_cache", {"KRW": (now - 2 * fx.CACHE_SECONDS, live)})  # expired, but under a day old
+    assert fx.current_rate(policy, "KRW") is live
+    monkeypatch.setattr(fx, "_cache", {"KRW": (now - fx.STALE_OK_SECONDS - 1, live)})
+    assert fx.current_rate(policy, "KRW") is None  # too old, and the fixture has no stored KRW rate
