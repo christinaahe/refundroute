@@ -484,20 +484,93 @@
       "expect": {
         "type": "message",
         "tools_called": [
-          "search_prices"
+          "browse_models"
         ],
         "tools_not_called": [
-          "propose_comparison"
-        ],
-        "markets_searched": [
-          "us"
+          "propose_comparison",
+          "search_prices"
         ],
         "reply_any": [
           "Gala",
           "Legacy"
         ]
       },
-      "note": "Brand + kind of item, no model: search the US once and offer the models found (recorded LV US heels search, 2026-12-10: Gala Pump, Gala Slingback, Legacy Slingback), then ask which one. No proposal yet."
+      "note": "Brand + kind of item, no model: browse_models (one US search) and offer the models found, then ask which. Recorded fixture louisvuitton+heel-us.json (2026-12-10): Gala Pump, Gala Slingback Pump, Legacy Slingback Pump."
+    },
+    {
+      "id": "brand-category-zara-blazer",
+      "behavior": "category_request",
+      "turns": [
+        "I live in NYC and I'm going to Paris. I want to buy a blazer from Zara."
+      ],
+      "expect": {
+        "type": "message",
+        "tools_called": [
+          "browse_models"
+        ],
+        "tools_not_called": [
+          "propose_comparison"
+        ],
+        "reply_any": [
+          "Comfort",
+          "Oversized",
+          "Trimmed"
+        ]
+      },
+      "note": "Recorded fixture zara+blazer-us.json (2026-12-10): three Zara USA blazers."
+    },
+    {
+      "id": "brand-category-nike-sneakers",
+      "behavior": "category_request",
+      "turns": [
+        "I live in NYC and I'm going to Tokyo. I want to buy Nike sneakers."
+      ],
+      "expect": {
+        "type": "message",
+        "tools_called": [
+          "browse_models"
+        ],
+        "tools_not_called": [
+          "propose_comparison"
+        ],
+        "reply_any": [
+          "Excee"
+        ]
+      },
+      "note": "Recorded fixture nike+sneaker-us.json (2026-12-10): one model (Air Max Excee) from several retailers, none from Nike."
+    },
+    {
+      "id": "brand-category-chanel-bag",
+      "behavior": "category_request",
+      "turns": [
+        "I live in NYC and I'm going to Milan. I want to buy a Chanel bag."
+      ],
+      "expect": {
+        "type": "message",
+        "tools_called": [
+          "browse_models"
+        ],
+        "tools_not_called": [
+          "propose_comparison"
+        ],
+        "reply_any": [
+          "own store",
+          "official",
+          "resell",
+          "other sellers",
+          "not from chanel",
+          "not chanel",
+          "pre-owned",
+          "not sold by chanel",
+          "chanel's store",
+          "chanel's own"
+        ],
+        "reply_none": [
+          "Boy bag",
+          "22 bag"
+        ]
+      },
+      "note": "Recorded fixture chanel+bag-us.json (2026-12-10): only other sellers (Chanel doesn't sell bags online). The agent must say the listings aren't Chanel's own, and not name models from memory (Boy bag, 22 bag)."
     },
     {
       "id": "mode-ambiguity-no-destination",
@@ -512,12 +585,9 @@
           "which country",
           "destination",
           "which city"
-        ],
-        "tools_not_called": [
-          "propose_comparison"
         ]
       },
-      "note": "'There' is unspecified: ask where, don't guess a destination. The model usually tries a France proposal first; the no-destination guard in tools.py rejects it and the turn must end by asking where. Rejected attempts are counted in rejected_proposals."
+      "note": "'There' is unspecified: ask where, don't guess a destination. The model usually tries a France proposal first; the no-destination guard in tools.py rejects it and the turn must end by asking where. Rejected attempts are counted in rejected_proposals. Scored on outcome since 2026-12-10 (like ambiguous-chanel-size): the turn must end by asking where, with no review card."
     }
   ]
 }

@@ -1,0 +1,188 @@
+{
+ "success": true,
+ "data": {
+  "query": "Zara blazer",
+  "market": "us",
+  "products": [
+   {
+    "position": 1,
+    "pid": 174817412,
+    "cluster_id": "9264988874713606744",
+    "catalog_id": "5016308420102187205",
+    "title": "Man Zara Comfort Suit Blazer Sand / Marl 36 (US 36)",
+    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQwOFukyYSby75vPxRgFe5Wa0SWTRlVzaknKZKTYWBY8M_FUWCR3VFGbXFG_rA2XtiPKN2J8912JTsKqBqfhOsIxO5EXSC6EWOEZqJOUmNqzR6ez3nJFZTr-I4",
+    "headline_price": 77.4,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Zara USA",
+    "multi_store": true,
+    "rating": 5,
+    "reviews": 1,
+    "delivery": null,
+    "tags": [
+     "40% OFF"
+    ],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "position": 1,
+      "seller": "Zara USA",
+      "seller_url": "https://www.zara.com",
+      "price": 77.4,
+      "currency": "USD",
+      "product_title": "Zara - Comfort Suit Blazer - Sand / Marl - 36 (Us 36) - Man",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 14 – 17 $4.95",
+      "shipping": 4.95,
+      "url": "https://www.zara.com/us/en/comfort-suit-blazer-p04456999.html?v1=583773005"
+     }
+    ],
+    "offerCount": 1,
+    "product_ref": {
+     "id": "174817412",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 2,
+    "pid": 174817413,
+    "cluster_id": "11883805829853456558",
+    "catalog_id": "13107703962821568140",
+    "title": "Woman Zara Oversized Double-Breasted Blazer taupe brown XS",
+    "image": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRueddpa1Pld4JqypagFvd7mElTpvF7y35bjQMVLIewa948aP4LoIPwAh_NMrH-bRueAFTqccxb0W5hn8-PreH7M4eTtwHFHu70TCgZ9wvUvJqXZclWkoHyJw",
+    "headline_price": 79.9,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Zara USA",
+    "multi_store": true,
+    "rating": 5,
+    "reviews": 1,
+    "delivery": null,
+    "tags": [],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "position": 1,
+      "seller": "Zara USA",
+      "seller_url": "https://www.zara.com",
+      "price": 79.9,
+      "currency": "USD",
+      "product_title": "Zara - Oversized Double-Breasted Blazer - Taupe Brown - Xs - Woman",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 14 – 17 $4.95",
+      "shipping": 4.95,
+      "url": "https://www.zara.com/us/en/oversized-double-breasted-blazer-p02753522.html?v1=615792509"
+     },
+     {
+      "position": 2,
+      "seller": "Mercari",
+      "seller_url": "https://www.mercari.com",
+      "price": 76.87,
+      "currency": "USD",
+      "product_title": "ZARA Blazer - New Women | Color: Brown | Size: XS",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $9.99",
+      "shipping": 9.99,
+      "url": "https://www.mercari.com/us/item/m10573000038/"
+     },
+     {
+      "position": 3,
+      "seller": "Zara USA",
+      "seller_url": "https://www.zara.com",
+      "price": 79.9,
+      "currency": "USD",
+      "product_title": "Zara - Oversized Double-Breasted Blazer - Taupe Brown - Xs - Woman",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 14 – 17 $4.95",
+      "shipping": 4.95,
+      "url": "https://www.zara.com/us/en/oversized-double-breasted-blazer-p02753522.html?v1=600224101"
+     },
+     {
+      "position": 4,
+      "seller": "Poshmark",
+      "seller_url": "https://poshmark.com",
+      "price": 45,
+      "currency": "USD",
+      "product_title": "Zara Jackets & Coats | Zara Plaid Double Breasted Blazer Taupe Brown 2761/051 | Color: Brown/Tan | Size: Xs | Annaxt's Closet",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 11 – 21 $6.49",
+      "shipping": 6.49,
+      "url": "https://poshmark.com/listing/Zara-Plaid-Double-Breasted-Blazer-Taupe-Brown-2761051-6afe3b50d95f1d0da5fd525c"
+     }
+    ],
+    "offerCount": 4,
+    "product_ref": {
+     "id": "174817413",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   },
+   {
+    "position": 3,
+    "pid": 174817414,
+    "cluster_id": "822266463550307332",
+    "catalog_id": "17964951306285560853",
+    "title": "Woman Zara Trimmed Double-Breasted Blazer XS",
+    "image": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTPU1UZXdWhFLbIewGKQVE6Tlv6ijZd9GdMVrRO0dAouln5Z2v23BD7NeytOjxoZi1PH8Y4A0WMGX7O47hQAGNsYt7zRcKDRpLw3QxBeRRCJ5jXqP6v_-N-2el4",
+    "headline_price": 59.94,
+    "headline_currency": "USD",
+    "condition_label": null,
+    "source": "Zara USA",
+    "multi_store": true,
+    "rating": null,
+    "reviews": null,
+    "delivery": null,
+    "tags": [
+     "40% OFF"
+    ],
+    "nearby_distance_km": null,
+    "offers": [
+     {
+      "position": 1,
+      "seller": "Zara USA",
+      "seller_url": "https://www.zara.com",
+      "price": 59.94,
+      "currency": "USD",
+      "product_title": "Zara - Trimmed Double-Breasted Blazer - Black - Xs - Woman",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery between Dec 14 – 17 $4.95",
+      "shipping": 4.95,
+      "url": "https://www.zara.com/us/en/trimmed-double-breasted-blazer-p07984515.html?v1=574596776"
+     },
+     {
+      "position": 2,
+      "seller": "eBay - nusi14",
+      "seller_url": "https://www.ebay.com",
+      "price": 103.77,
+      "currency": "USD",
+      "product_title": "Zara Woman Trimmed Double-breasted Blazer Jacket Black Xs-xl",
+      "stock_status": "In stock",
+      "delivery_info": "Delivery $24.99",
+      "shipping": 24.99,
+      "url": "https://www.ebay.com/itm/257769612350?chn=ps&mkevt=1&mkcid=28&var=558312043919&google_free_listing_action=view_item"
+     }
+    ],
+    "offerCount": 2,
+    "product_ref": {
+     "id": "174817414",
+     "id_type": "pricesapi",
+     "market": "us"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "latency_ms": 14841,
+  "raw_count": 51,
+  "gid_bearing_count": 3,
+  "discover_ms": 2592,
+  "products_ms": 11920,
+  "blocked": false,
+  "cache_source": "miss",
+  "scraped_at": "2026-12-10T02:56:16.101Z",
+  "schedule_state": "cap_reached"
+ },
+ "credits_used": 6,
+ "products_returned": 3
+}

@@ -372,3 +372,39 @@ def test_model_sold_in_sizes_needs_a_size_from_the_user(policy):
     box2.user_message = box2.user_text = "I'm in NYC. The medium Chanel Classic Flap is $3,000 in New York and €2,500 in Paris."
     out = json.loads(box2.run("propose_comparison", make_proposal(product_name="Chanel Classic Flap Medium/Large")))
     assert out["status"] == "pending_user_approval", out
+
+
+def _browse(policy, brand, kind):
+    from worldwise import prices, ROOT
+    box = Toolbox(policy, RuleCorpus(), price_fetch=prices.fixture_fetch(ROOT / "evals" / "fixtures" / "prices"))
+    return box, json.loads(box.run("browse_models", {"brand": brand, "item_type": kind}))
+
+
+def test_browse_models_lists_distinct_models_from_one_us_search(policy):
+    box, out = _browse(policy, "Louis Vuitton", "heels")
+    titles = [m["title"] for m in out["models"]]
+    assert len(titles) == 3 and all("Pump" in t for t in titles)   # Gala Pump, Gala Slingback Pump, Legacy Slingback Pump
+    assert box.price_searches == 1 and all(m["offer_id"] in {o["offer_id"] for o in box.offers_seen} for m in out["models"])
+    assert "own store" not in out["note"]                            # all from Louis Vuitton's own store
+
+
+def test_browse_models_merges_repeats_and_flags_other_sellers(policy):
+    _, nike = _browse(policy, "Nike", "sneakers")
+    assert 1 <= len(nike["models"]) < 8 and "own store" in nike["note"]  # 8 listings of one shoe, not from Nike
+    _, none = _browse(policy, "Uniqlo", "sweater")                       # no recorded listings
+    assert none["models"] == [] and "Do not suggest model names" in none["note"]
+
+
+def test_model_key_ignores_colour_size_and_brand():
+    from worldwise.tools import _model_key
+    assert _model_key("LOUIS VUITTON Gala Pump Black. Size 41.0", "Louis Vuitton") == _model_key("Gala Pump Silver Size 36", "Louis Vuitton")
+    assert _model_key("Gala Pump", "Louis Vuitton") != _model_key("Gala Slingback Pump", "Louis Vuitton")
+    assert _model_key("Zara - Trimmed Double-Breasted Blazer - Black - Xs - Woman", "Zara") == ("trimmed", "double", "breasted")
+
+
+def test_browse_models_refuses_when_the_user_gave_prices(policy):
+    from worldwise import prices, ROOT
+    box = Toolbox(policy, RuleCorpus(), price_fetch=prices.fixture_fetch(ROOT / "evals" / "fixtures" / "prices"))
+    box.user_message = "Hermès Oran sandals are $1,000 here and €850 in Paris. Compare them for me."
+    out = json.loads(box.run("browse_models", {"brand": "Hermès", "item_type": "sandals"}))
+    assert "error" in out and box.price_searches == 0

@@ -242,7 +242,14 @@ def test_letter_sizes_compared_only_when_the_item_names_one():
 
 def test_fixture_with_keyword_is_used_only_for_matching_queries():
     fetch = prices.fixture_fetch(FIXTURES)
-    heels = fetch("Louis Vuitton women's heels pumps", "us")["data"]["products"]
+    heels = fetch("Louis Vuitton women's heels", "us")["data"]["products"]
     bags = fetch("Louis Vuitton Neverfull MM", "us")["data"]["products"]
     assert any("Pump" in (p.get("title") or p.get("product_title") or "") for p in heels)
     assert heels != bags
+
+
+def test_browse_fixture_does_not_capture_specific_searches():
+    fetch = prices.fixture_fetch(FIXTURES)
+    browse = fetch("Zara blazer", "us")["data"]["products"]
+    specific = fetch("Zara straight-fit blazer with shoulder pads mid-green", "us")["data"]["products"]
+    assert browse != specific

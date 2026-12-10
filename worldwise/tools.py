@@ -69,6 +69,18 @@ TOOLS = [
         },
         ["brand", "queries"],
     ),
+    _fn(
+        "browse_models",
+        "Use when the user names a brand and a kind of item but no model (e.g. 'Louis Vuitton heels', 'a Zara blazer', "
+        "'Nike sneakers'). Searches the brand's US listings once and returns up to 5 different models (name, US price, seller), "
+        "the brand's own store first. Show them to the user and ask which one they want. Never when the user named a model "
+        "(Oran sandals, Neverfull, Le Pliage, Air Force 1) or gave prices: compare that item (ask its size if it has several).",
+        {
+            "brand": {**_S, "description": "Brand name, e.g. 'Zara'."},
+            "item_type": {**_S, "description": "The kind of item in the user's words, in English, e.g. 'heels', 'blazer', 'sneakers', 'bag'."},
+        },
+        ["brand", "item_type"],
+    ),
     _fn("list_rules", "List the official rule documents available (tax refunds per country, US customs, sales tax).", {}, []),
     _fn(
         "search_rules",
@@ -218,6 +230,40 @@ class Toolbox:
                 "which markets had no listing and ask for those prices."
             )
         return _json(out)
+
+    def _tool_browse_models(self, brand: str, item_type: str) -> str:
+        """One US search for brand + kind of item; up to 5 distinct models for the user to pick from."""
+        if amounts_in_currency(self.user_message, "USD") | amounts_in_currency(self.user_message, "EUR") or re.search(r"[$€£¥₩฿]\s?\d", self.user_message):
+            return _json({"error": "The user gave prices, so they have a specific item in mind: don't browse. Compare that item "
+                                   "(ask its size or version first if it comes in several)."})
+        if self.price_searches >= self.MAX_PRICE_SEARCHES_PER_TURN:
+            return _json({"error": "Price search limit for this message reached. Ask the user which model they have in mind."})
+        query = f"{brand} {item_type}".strip()
+        self.price_searches += 1
+        kwargs = {"fetch": self.price_fetch} if self.price_fetch else {}
+        result = prices.search_many(brand, {"us": query}, **kwargs).get("us", {})
+        models, seen = [], []
+        for offer in result.get("offers", []):
+            key = _model_key(offer.get("title") or "", brand)
+            if not key or key in seen:
+                continue
+            seen.append(key)
+            offer["offer_id"] = f"us{len(self.offers_seen) + 1}"
+            self.offers_seen.append({**offer, "market": "us", "found_at": result.get("found_at")})
+            models.append({k: offer.get(k) for k in ("offer_id", "title", "price", "currency", "seller", "kind", "url")})
+            if len(models) == 5:
+                break
+        if not models:
+            return _json({"query": query, "models": [], "note": (
+                "No usable US listing was found (resale and rental listings are hidden). Tell the user that, and ask which "
+                "model they have in mind. Do not suggest model names from your own knowledge.")})
+        from_brand_store = any(m["kind"] == "official" for m in models)
+        note = ("List these to the user, one line each: model name (without size or colour), US price, seller. Ask which one they "
+                "want. Do not name models that are not in this list, and do not propose or search other countries until they pick.")
+        if not from_brand_store:
+            note = (f"Start your reply by saying none of these listings is from {brand}'s own store (they are other sellers, some "
+                    f"may be resellers, so prices may differ from {brand}'s). Then: " + note)
+        return _json({"query": query, "from_brand_store": from_brand_store, "models": models, "note": note})
 
     def _tool_list_rules(self) -> str:
         return _json({"files": self.corpus.list()})
@@ -513,6 +559,28 @@ MARKER_SYNONYMS = {"voyage": "travel", "enfant": "kids", "haute": "high", "basse
 # Letter sizes (Longchamp's S/M/L/XL, clothing sizes). Compared only when the item itself names a size.
 SIZE_MARKERS = {"xs", "s", "m", "l", "xl", "xxl"}
 SIZE_SYNONYMS = {"small": "s", "medium": "m", "large": "l", "petit": "s", "moyen": "m", "grand": "l"}
+
+
+COLOUR_WORDS = {"black", "white", "red", "blue", "green", "beige", "brown", "grey", "gray", "silver", "gold", "pink", "navy",
+                "cream", "ivory", "tan", "camel", "burgundy", "yellow", "orange", "purple", "khaki", "ecru", "multicolor"}
+
+
+# Words that don't tell one model from another: kinds of item, materials, sizes, shop filler.
+GENERIC_WORDS = {"shoe", "shoes", "sneaker", "sneakers", "casual", "regular", "each", "wmns", "bag", "bags", "handbag", "shop",
+                 "one", "us", "the", "in", "with", "and", "of", "lambskin", "caviar", "leather", "canvas", "nylon", "suede",
+                 "patent", "small", "medium", "large", "mini", "new", "authentic"}
+
+
+def _model_key(title: str, brand: str) -> tuple:
+    """A listing title reduced to its model words: brand, colours, sizes, numbers and generic words removed
+    and the first three words kept ('Gala Pump Black. Size 41' -> ('gala', 'pump')). Zara-style titles ('Zara - Model - Colour - Size') keep the model part."""
+    parts = [x.strip() for x in title.split(" - ")]
+    if len(parts) > 2:
+        title = next((x for x in parts if x.lower() != brand.lower()), title)
+    drop = set(re.findall(r"[a-z0-9]+", brand.lower())) | COLOUR_WORDS | SIZE_MARKERS | GENERIC_WORDS | {
+        "size", "women", "woman", "men", "man", "womens", "mens"}
+    words = [w for w in re.findall(r"[a-z]+", re.sub(r"['’]s\b", "", title.lower())) if w not in drop and len(w) > 2]
+    return tuple(words[:3])
 
 
 def _markers(text: str) -> set[str]:

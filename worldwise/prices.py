@@ -54,6 +54,8 @@ RESALE_SELLERS = {
     "sotheby", "christie", "luxbags", "known source", "lovintage", "dearluxe", "ann's fabulous finds",
     "royal bag spa", "the luxury exchange", "brand street tokyo", "elady", "brandville", "mine & yours",
     "hewi", "shopshops", "urban exchange", "goods luxury", "keeks designer", "lost designer",
+    # Pre-owned luxury dealers seen in a US "Chanel bag" search, 2026-12-10.
+    "the rare look", "luxedh", "lola saratoga", "affordable luxury", "madison and 5th", "shopmadisonand5th", "poshbag", "bam luxury", "allu公式",
     "959 deluxe", "atoutluxe", "a retro tale", "reloved again", "luxclusif", "joli closet", "jebwa",
 }
 RESALE_WORDS = re.compile(
@@ -119,6 +121,10 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
 
+# Dealers that put their name in the listing title rather than the seller field.
+RESALE_TITLE_NAMES = ("trésor privé", "tresor prive", "the collector edit")
+
+
 def classify(offer: dict, brand: str) -> str:
     """'official' if sold by the brand's own store, 'resale' for used/resale, 'rental' for
     rentals and subscriptions, else 'retailer'."""
@@ -126,7 +132,8 @@ def classify(offer: dict, brand: str) -> str:
     domain = urllib.parse.urlparse(offer.get("seller_url") or offer.get("url") or "").netloc.lower()
     title = offer.get("product_title") or offer.get("title") or ""
     brand_slug = _slug(brand)
-    if any(r in seller for r in RESALE_SELLERS) or RESALE_WORDS.search(title) or RESALE_WORDS.search(seller):
+    if (any(r in seller for r in RESALE_SELLERS) or RESALE_WORDS.search(title) or RESALE_WORDS.search(seller)
+            or any(d in title.lower() for d in RESALE_TITLE_NAMES)):
         return "resale"
     if any(r in seller for r in RENTAL_SELLERS) or RENTAL_WORDS.search(title):
         return "rental"
@@ -246,15 +253,16 @@ def fixture_fetch(directory: Path):
     """For evals: serve recorded live responses instead of calling the API.
 
     Files are named <brandslug>-<market>.json (e.g. zara-fr.json); a query containing the brand gets that file.
-    <brandslug>+<keyword>-<market>.json (e.g. louisvuitton+heel-us.json) is used only when the query also contains
-    the keyword, and is tried before the brand's plain file.
+    <brandslug>+<keyword>-<market>.json (e.g. louisvuitton+heel-us.json) is a browse search: used only when the query
+    ends with the keyword (or its plural), e.g. "Louis Vuitton women's heels", and tried before the brand's plain file.
     """
     def fetch(query: str, market: str) -> dict:
         q = _slug(query)
         paths = sorted(directory.glob(f"*-{market}.json"), key=lambda p: ("+" not in p.stem, p.stem))
         for path in paths:
             brand, _, keyword = path.stem.rsplit("-", 1)[0].partition("+")
-            if _slug(brand) in q and _slug(keyword) in q:
+            k = _slug(keyword)
+            if _slug(brand) in q and (not k or q.endswith(k) or q.endswith(k + "s")):
                 return json.loads(path.read_text())
         return {"data": {"products": []}}
     return fetch
