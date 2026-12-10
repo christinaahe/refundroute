@@ -1484,6 +1484,7 @@ function cartView(c) {
     ${verdictHtml(c.verdict, c.headline)}
     ${c.not_included.length ? `<div class="not-included"><strong>Not included:</strong> ${c.not_included.map(escapeHtml).join("; ")}</div>` : ""}
     <h3><svg class="ic"><use href="#i-ticket"/></svg>Your plan</h3>
+    <p class="note">Figures here are for the whole trip, so they can differ from each item's own result.</p>
     <div class="plan">
       <div><h4 class="paris">Buy in Paris · biggest saving first</h4>${paris.map((r, i) => row(r, i + 1)).join("") || `<p class="note">Nothing: every item is better bought at home.</p>`}</div>
       <div><h4>Buy at home</h4>${home.map(r => row(r, 0)).join("") || `<p class="note">Nothing: every item is worth buying in Paris.</p>`}</div>
