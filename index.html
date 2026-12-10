@@ -752,7 +752,6 @@ $("manual").addEventListener("click", () => showReview({
 
 const PRICE_BASIS_OPTIONS = [["", "Not specified"], ["sales_associate_quote", "Sales associate quote"], ["brand_website", "Brand website"], ["price_search", "Online price search"], ["other", "Other"]];
 const PROV_LABEL = { user: "you", price_search: "found online" };
-const TAX_FREE_OPTIONS = [["unknown", "I don't know"], ["yes", "Yes"], ["no", "No"]];
 let proposalKind = "comparison";
 
 const FIELDS = {
@@ -776,18 +775,19 @@ const FIELDS = {
 const DEST_FIELDS = [
   ["price_local", "Price ({cur}, tax included)", "number"],
   ["price_basis", "Where's this price from?", "select", PRICE_BASIS_OPTIONS],
-  ["shop_offers_tax_free", "Shop offers tax-free sales?", "select", TAX_FREE_OPTIONS],
-  ["same_store_total_local", "Total in that shop, incl. this item ({cur})", "number"],
-  ["quoted_refund_local", "Refund the shop quoted ({cur})", "number"],
-  ["usd_per_unit", "Your own rate (USD per 1 {cur})", "number"],
 ];
+// Not on the card (removed 2026-12-10): the shop total, the shop's quoted refund and your own exchange rate. The agent
+// still fills them in when the user says so; they show in the result's lines and assumptions.
 const countryName = (code) => (config.countries?.[code]?.name) || code.toUpperCase();
 const countryCur = (code) => (config.countries?.[code]?.currency) || "";
 
+let multiCountry = false;
 function showReview(p, kind = "comparison") {
   proposalKind = kind || "comparison";
   proposal = { ...p, provenance: { ...(p.provenance || {}) } };
   if (proposalKind === "comparison") proposal.destinations = (p.destinations || []).map(d => ({ ...d, listing_confirmed: null }));
+  // "Add a country" only for a several-country comparison (cheapest places), not a trip check of the one country named.
+  multiCountry = (p.destinations || []).length > 1;
   proposal.us_listing_confirmed = null;
   $("result").classList.add("hidden");
   $("review-errors").innerHTML = "";
@@ -844,13 +844,6 @@ function renderDestinations() {
       <button type="button" class="secondary small" data-remove="${i}" ${proposal.destinations.length === 1 ? "disabled" : ""}>Remove</button></div>`;
     const grid = document.createElement("div");
     grid.className = "grid";
-    // Price and its source up front; the rarely needed fields fold under "More options" (opened if one has a value).
-    const more = document.createElement("details");
-    more.className = "dest-more";
-    more.innerHTML = "<summary>More options</summary>";
-    const moreGrid = document.createElement("div");
-    moreGrid.className = "grid";
-    more.appendChild(moreGrid);
     DEST_FIELDS.forEach(([name, label, type, options]) => {
       const wrap = renderField(d, `d${i}.`, name, label.replaceAll("{cur}", cur), type, options);
       if (name === "price_local") {
@@ -858,9 +851,7 @@ function renderDestinations() {
         const b = wrap.querySelector(".badge");
         if (b && prov) { b.className = `badge ${prov}`; b.textContent = PROV_LABEL[prov] || prov; }
       }
-      const folded = !["price_local", "price_basis"].includes(name);
-      (folded ? moreGrid : grid).appendChild(wrap);
-      if (folded && name !== "shop_offers_tax_free" && d[name] !== null && d[name] !== undefined && d[name] !== "") more.open = true;
+      grid.appendChild(wrap);
     });
     row.appendChild(grid);
     if (d.price_listing) {
@@ -868,7 +859,6 @@ function renderDestinations() {
       grid.insertAdjacentHTML("beforeend", confirmHtml(`d${i}-confirm`, countryName(d.country)));
       grid.querySelector(`#d${i}-confirm`).addEventListener("change", (e) => { d.listing_confirmed = e.target.checked; updateNeedsYou(); });
     }
-    row.appendChild(more);
     box.appendChild(row);
   });
   box.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
@@ -877,7 +867,7 @@ function renderDestinations() {
   }));
   const used = new Set(proposal.destinations.map(d => d.country));
   const free = Object.keys(config.countries || {}).filter(c => !used.has(c));
-  $("dest-add").innerHTML = free.length ? `<select id="dest-add-select">${free.map(c => `<option value="${c}">${escapeHtml(countryName(c))}</option>`).join("")}</select>
+  $("dest-add").innerHTML = multiCountry && free.length ? `<select id="dest-add-select">${free.map(c => `<option value="${c}">${escapeHtml(countryName(c))}</option>`).join("")}</select>
     <button type="button" class="secondary" id="dest-add-btn">Add a country</button>` : "";
   $("dest-add-btn")?.addEventListener("click", () => {
     proposal.destinations.push({ country: $("dest-add-select").value, price_local: "", price_provenance: "user" });
@@ -1046,6 +1036,8 @@ function payload() {
     out.destinations = out.destinations.map(d => {
       const c = { ...d };
       for (const k of ["price_basis", "price_url", "same_store_total_local", "quoted_refund_local", "usd_per_unit"]) c[k] = blankToNull(c[k]);
+      // Not editable on the card: drop a value that isn't positive rather than fail validation the user can't fix.
+      for (const k of ["same_store_total_local", "quoted_refund_local", "usd_per_unit"]) if (c[k] !== null && !(Number(c[k]) > 0)) c[k] = null;
       return c;
     });
   }
